@@ -17,15 +17,13 @@ env.allowLocalModels = false;
 env.useBrowserCache = true;
 
 const MANTRA_INITIAL_PROMPT = [
-  'Om Namah Shivaya, Om Shri Hanumate Namaha, Om Batuk Bhairavaya Namaha,',
-  'Om Kaal Bhairavaya Namaha, Om Bhairavaya Namaha, Om Gam Ganapataye Namaha,',
-  'Om Namo Narayanaya, Om Shri Ramaya Namaha, Hare Krishna,',
-  'Om Dum Durgayei Namaha, Om Shreem Mahalakshmiyei Namaha,',
-  'Om Surya Devaya Namaha, Om Ghrini Suryaya Namaha, Om Chan Chandraye Namah,',
-  'Om Mam Mangalay Namah, Om Kram Kreem Krom, Om Bum Budhaya Namaha,',
-  'Om Brim Brihaspataye Namaha, Om Shum Shukraya Namaha, Om Sam Shanishcharaya Namah,',
-  'Om Rang Rahave Namah, Om Bhram Bhreem Bhraoum Rahave Namah,',
-  'Om Kem Ketave Namah, Om Mani Padme Hum, Om Tare Tuttare Ture Soha.'
+  'Om Namah Shivaya, Shri Hanumate Namaha, Batuk Bhairavaya, Kaal Bhairavaya,',
+  'Gam Ganapataye, Namo Narayanaya, Shri Ramaya, Hare Krishna,',
+  'Dum Durgayei, Shreem Mahalakshmiyei, Surya Devaya, Ghrini Suryaya,',
+  'Chan Chandraye, Mam Mangalay, Kram Kreem Krom, Bum Budhaya,',
+  'Brim Brihaspataye, Shum Shukraya, Sam Shanishcharaya,',
+  'Rang Rahave, Bhram Bhreem Bhraoum Rahave, Kem Ketave,',
+  'Om Mani Padme Hum, Tare Tuttare Ture Soha.'
 ].join(' ');
 
 let processor = null;
@@ -59,7 +57,7 @@ function buildDecoderPromptPrefix(proc, modelObj, modelId) {
   try {
     const encoded = tok.encode(' ' + MANTRA_INITIAL_PROMPT, { add_special_tokens: false });
     promptIds = Array.from(encoded || [], (n) => Number(n)).filter((n) => Number.isFinite(n));
-    if (promptIds.length > 180) promptIds = promptIds.slice(-180);
+    if (promptIds.length > 180) promptIds = promptIds.slice(0, 180);
   } catch {
     promptIds = [];
   }
