@@ -16,6 +16,13 @@ import {
 env.allowLocalModels = false;
 env.useBrowserCache = true;
 
+// Keep WASM single-threaded and proxy-free to drastically reduce peak RAM
+// (especially critical on iOS Safari / Chrome WebKit which kills tabs > ~300-500 MB)
+if (env.backends?.onnx?.wasm) {
+  env.backends.onnx.wasm.numThreads = 1;
+  env.backends.onnx.wasm.proxy = false;
+}
+
 const MANTRA_INITIAL_PROMPT = [
   'Om Namah Shivaya, Hanumate Namaha, Sundarkand, Guru Charan Saroj, Bajrang Baan,',
   'Bhairavaya, Ganapataye, Narayanaya, Jagdish Hare, Vishnu Sahasranamam,',
@@ -147,6 +154,14 @@ async function loadModel(modelId) {
     });
     return;
   }
+
+  // Explicitly free previous model weights before allocating new ones
+  if (model && typeof model.dispose === 'function') {
+    try { await model.dispose(); } catch {}
+  }
+  model = null;
+  processor = null;
+  cachedPromptPrefix = null;
 
   const cached = await isModelCachedLocally(modelId);
   self.postMessage({

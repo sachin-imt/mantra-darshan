@@ -8,9 +8,9 @@
  *    after the 5–10s window or immediately upon a confident match.
  */
 
-import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=26';
-import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=26';
-import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=26';
+import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=27';
+import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=27';
+import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=27';
 import {
   getAllCustomImages,
   addCustomImage,
@@ -21,6 +21,9 @@ import {
 } from './storage.js';
 import { fetchPublicDomainImages, generateSacredYantraDataUri } from './gallery.js';
 
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
 const SETTINGS_KEY = 'md_settings_v5';
 const ONBOARDING_KEY = 'md_onboarding_done_v1';
 const DEFAULT_SETTINGS = {
@@ -30,7 +33,7 @@ const DEFAULT_SETTINGS = {
   lang: 'en-IN',
   geminiApiKey: '',
   browserWhisperEnabled: false,
-  browserWhisperModel: 'Xenova/whisper-base.en',
+  browserWhisperModel: IS_IOS ? 'Xenova/whisper-tiny.en' : 'Xenova/whisper-base',
   browserWhisperCachedModels: [],
   wikiEnabled: false,
   eyesFreeGesture: true,
@@ -527,6 +530,10 @@ function startListeningSession() {
   if (els.debugAudioPlayer) {
     els.debugAudioPlayer.classList.add('hidden');
     els.debugAudioPlayer.removeAttribute('src');
+    if (state.lastDebugBlobUrl) {
+      URL.revokeObjectURL(state.lastDebugBlobUrl);
+      state.lastDebugBlobUrl = null;
+    }
   }
   els.btnRetryListen.classList.add('hidden');
   els.btnRecognizeNow.classList.remove('hidden');
@@ -574,11 +581,14 @@ async function startGeminiClipRecording() {
   }
 
   try {
+    // Disable echoCancellation & noiseSuppression so browsers don't strip resonant
+    // chanting ("Om" drones, steady vowels) as background noise.
     const stream = await navigator.mediaDevices.getUserMedia({
       audio: {
-        echoCancellation: true,
-        noiseSuppression: true,
-        autoGainControl: true
+        echoCancellation: false,
+        noiseSuppression: false,
+        autoGainControl: true,
+        channelCount: 1
       }
     });
     if (!state.listenActive || state.view !== 'listening') {
@@ -649,16 +659,29 @@ function initBrowserWhisper(force = false) {
   state.settings.browserWhisperEnabled = true;
   saveSettings();
 
-  const modelId = state.settings.browserWhisperModel || 'Xenova/whisper-base.en';
+  let modelId = state.settings.browserWhisperModel || (IS_IOS ? 'Xenova/whisper-tiny.en' : 'Xenova/whisper-base');
+  if (IS_IOS && /whisper-small/i.test(modelId)) {
+    modelId = 'Xenova/whisper-tiny.en';
+    state.settings.browserWhisperModel = modelId;
+    saveSettings();
+    showToast('Switched to Tiny EN on iPhone to prevent browser RAM crashes', 3500);
+  }
   const alreadyCached = (state.settings.browserWhisperCachedModels || []).includes(modelId);
-  const initialMsg = alreadyCached
-    ? 'Loading saved offline Whisper from device (no download)…'
-    : 'Downloading offline Whisper (one-time setup)…';
+
+  // Terminate any prior worker so two Whisper models never sit in RAM together
+  if (state.browserWhisperWorker) {
+    try { state.browserWhisperWorker.terminate(); } catch {}
+    state.browserWhisperWorker = null;
+  }
 
   // Ask browser for persistent storage so cached Whisper weights are never evicted
   if (navigator.storage?.persist) {
     navigator.storage.persist().catch(() => {});
   }
+
+  const initialMsg = alreadyCached
+    ? 'Loading saved offline Whisper from device (no download)…'
+    : 'Downloading offline Whisper (one-time setup)…';
 
   if (els.browserWhisperProgress) els.browserWhisperProgress.classList.remove('hidden');
   if (els.browserWhisperLabel) els.browserWhisperLabel.textContent = initialMsg;
@@ -668,7 +691,7 @@ function initBrowserWhisper(force = false) {
   if (els.obProgressFill) els.obProgressFill.style.width = alreadyCached ? '45%' : '8%';
 
   try {
-    const worker = new Worker('./browser-whisper-worker.js?v=24', { type: 'module' });
+    const worker = new Worker('./browser-whisper-worker.js?v=27', { type: 'module' });
     state.browserWhisperWorker = worker;
 
     worker.addEventListener('message', (event) => {
@@ -1496,6 +1519,20 @@ function bindSettingsControls() {
     });
   }
   if (sBrowserWhisperModel) {
+    if (IS_IOS) {
+      const smallOpt = sBrowserWhisperModel.querySelector('option[value="Xenova/whisper-small"]');
+      if (smallOpt) smallOpt.remove();
+      const note = el('ios-memory-note');
+      if (note) note.classList.remove('hidden');
+      const obNote = el('ob-ios-memory-note');
+      if (obNote) obNote.classList.remove('hidden');
+    }
+    if (IS_IOS && els.obWhisperModel) {
+      const obSmallOpt = els.obWhisperModel.querySelector('option[value="Xenova/whisper-small"]');
+      if (obSmallOpt) obSmallOpt.remove();
+    }
+    sBrowserWhisperModel.value = state.settings.browserWhisperModel || (IS_IOS ? 'Xenova/whisper-tiny.en' : 'Xenova/whisper-base');
+    if (els.obWhisperModel) els.obWhisperModel.value = sBrowserWhisperModel.value;
     sBrowserWhisperModel.addEventListener('change', () => {
       state.settings.browserWhisperModel = sBrowserWhisperModel.value;
       state.browserWhisperReady = false;
@@ -1902,7 +1939,7 @@ async function init() {
   }
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=26').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=27').then((reg) => {
       reg.update().catch(() => {});
     }).catch(() => {});
   }
