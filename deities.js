@@ -1173,7 +1173,8 @@ export const BUILTIN_DEITIES = [
     sampleChants: ['Waheguru Waheguru', 'Satnam Shri Waheguru', 'Ik Onkar Satnam', 'Sukhmani Sahib'],
     images: [],
     phrases: [
-      'ik onkar satnam', 'ek onkar satnam', 'satnam shri waheguru', 'satnam waheguru',
+      'ik onkar satnam', 'ek onkar satnam', 'ek omkar satnam', 'ik omkar satnam', 'ek omkar', 'ik omkar',
+      'wahe guru', 'satnam shri waheguru', 'satnam waheguru',
       'waheguru waheguru', 'waheguru ji ka khalsa', 'waheguru ji ki fateh',
       'aad sach jugad sach', 'nanak hosi bhi sach', 'sukhmani sukh amrit',
       'simrau simar simar sukh pavau', 'hamri karo haath dai racha', 'anand bhaya meri maye',
@@ -1182,7 +1183,8 @@ export const BUILTIN_DEITIES = [
     ],
     keywords: [
       { word: 'waheguru', weight: 15 }, { word: 'vaheguru', weight: 15 }, { word: 'satnam', weight: 14 },
-      { word: 'onkar', weight: 14 }, { word: 'oankar', weight: 14 }, { word: 'ekonkar', weight: 14 },
+      { word: 'onkar', weight: 14 }, { word: 'omkar', weight: 13 }, { word: 'oankar', weight: 14 },
+      { word: 'ekonkar', weight: 14 }, { word: 'ekomkar', weight: 14 }, { word: 'nibhau', weight: 13 },
       { word: 'ikonkar', weight: 14 }, { word: 'karta', weight: 7 }, { word: 'nirbhau', weight: 14 },
       { word: 'nirvair', weight: 14 }, { word: 'saibhang', weight: 14 }, { word: 'khalsa', weight: 12 },
       { word: 'fateh', weight: 10 }, { word: 'sukhmani', weight: 14 }, { word: 'japji', weight: 14 },

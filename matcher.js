@@ -293,7 +293,7 @@ function applyDisambiguationBoosts(rawLower, normalized, rawTokens, deityId, cur
 
   // Guru / Brihaspati (Jupiter) vs Hanuman Chalisa ("shri guru charan saroj raj"),
   // Padmasambhava ("vajra guru"), Dattatreya ("gurudev datta"), and Sikh Gurus
-  if (deityId === 'brihaspati' && rawHas(/\b(charan\s*saroj|saroj\s*raj|mukur\s*sudhari|raghubar|hanuman|bajrang|sundarkand|vajra\s*guru|benza\s*guru|padma\s*siddhi|rinpoche|datta|dattatreya|digambara|nanak|gobind|waheguru|vaheguru|satguru|gur\s*prasad|ik\s*onkar|ek\s*onkar)\b/)) {
+  if (deityId === 'brihaspati' && rawHas(/\b(charan\s*saroj|saroj\s*raj|mukur\s*sudhari|raghubar|hanuman|bajrang|sundarkand|vajra\s*guru|benza\s*guru|padma\s*siddhi|rinpoche|datta|dattatreya|digambara|nanak|gobind|wahe\s*guru|vahe\s*guru|waheguru|vaheguru|satguru|gur\s*prasad|ik\s*o[nm]kar|ek\s*o[nm]kar)\b/)) {
     score = 0;
   }
   if (deityId === 'brihaspati' && rawHas(/\b(brihaspat|brhaspat|bruhaspat|gurave|guruve|gum\s*gur\w*|gumbhav\w*|gurur\s*brahma|akhanda\s*mandal|devanam\s*cha|jupiter|om\s*brim|jai\s*brihaspati|jai\s*guru\s*deva)\b/)) {
@@ -306,7 +306,7 @@ function applyDisambiguationBoosts(rawLower, normalized, rawTokens, deityId, cur
   if (deityId === 'shiva' && rawHas(/\b(deh\s*shiva|bar\s*mohe|shubh\s*karman)\b/)) {
     score = 0;
   }
-  if (deityId === 'waheguru' && rawHas(/\b(waheguru|vaheguru|ik\s*onkar|ek\s*onkar|satnam|karta\s*purakh|nirbhau|nirvair|sukhmani|japji|chaupai\s*sahib|rehras|kirtan\s*sohila|anand\s*sahib)\b/)) {
+  if (deityId === 'waheguru' && rawHas(/\b(waheguru|vaheguru|wahe\s*guru|vahe\s*guru|ik\s*o[nm]kar|ek\s*o[nm]kar|satnam|karta\s*purak\w*|nirbhau|nibhau|nirvair|sukhmani|japji|chaupai\s*sahib|rehras|kirtan\s*sohila|anand\s*sahib)\b/)) {
     score += 32;
   }
   if (deityId === 'guru_nanak' && rawHas(/\b(dhan\s*guru\s*nanak|nanak\s*pargatya|nanak\s*naam\s*jahaj|pavan\s*guru\s*pani|satguru\s*nanak)\b/)) {
