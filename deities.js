@@ -113,12 +113,14 @@ export const BUILTIN_DEITIES = [
       { src: './assets/deities/ganesha_1.jpg?v=24', caption: 'Om Gam Ganapataye Namaha', attribution: 'From Your Drive' }
     ],
     phrases: [
-      'gam ganapataye namaha', 'ganapataye namah', 'vakratunda mahakaya',
-      'ganpati bappa morya', 'shri ganeshaya namaha', 'om ganeshaya',
+      'gam ganapataye namaha', 'ganapataye namah', 'om gammam gannapateanamaha', 'gannapateanamaha',
+      'om gum ganapataye', 'om gum gantapaye', 'gantapaye namah', 'om gammam',
+      'vakratunda mahakaya', 'ganpati bappa morya', 'shri ganeshaya namaha', 'om ganeshaya',
       'गं गणपतये नमः', 'वक्रतुण्ड महाकाय', 'गणपति बप्पा मोरया'
     ],
     keywords: [
-      { word: 'ganapataye', weight: 13 }, { word: 'ganpati', weight: 12 }, { word: 'ganapati', weight: 12 },
+      { word: 'ganapataye', weight: 13 }, { word: 'gannapateanamaha', weight: 15 }, { word: 'gannapate', weight: 14 },
+      { word: 'gantapaye', weight: 14 }, { word: 'ganpati', weight: 12 }, { word: 'ganapati', weight: 12 },
       { word: 'ganesha', weight: 12 }, { word: 'ganesh', weight: 11 }, { word: 'ganeshaya', weight: 12 },
       { word: 'vinayaka', weight: 11 }, { word: 'vinayak', weight: 10 }, { word: 'vakratunda', weight: 11 },
       { word: 'vighnaharta', weight: 11 }, { word: 'gajanana', weight: 10 }, { word: 'lambodara', weight: 10 },
@@ -758,15 +760,18 @@ export const BUILTIN_DEITIES = [
     images: [],
     phrases: [
       'gram greem graum sah gurave', 'om gram greem graum', 'om brim brihaspataye', 'brim brihaspataye namaha',
-      'om brihaspataye namaha', 'om brihaspati', 'om gurave namaha', 'om guruve namaha', 'gurave namah', 'guruve namah',
+      'om brihaspataye namaha', 'om brihaspati', 'om gurave namaha', 'om guruve namaha',
+      'om gum guruve namah', 'om gum gurave namah', 'gum guruve', 'gum gurave',
+      'om gumbhavaena maha', 'gumbhavaena', 'gumbhavae', 'gumbhav', 'gurave namah', 'guruve namah',
       'gurur brahma gurur vishnuh', 'akhanda mandalakaram', 'devanam cha rishinam cha',
       'om jai brihaspati deva', 'om jai guru deva', 'jai guru dev', 'guru dev', 'deva guru',
-      'गुरुवे नमः', 'गुरवे नमः', 'बृहस्पतये नमः', 'ॐ बृं बृहस्पतये नमः', 'गुरुर्ब्रह्मा गुरुर्विष्णुः'
+      'गुरुवे नमः', 'गुरवे नमः', 'बृहस्पतये नमः', 'ॐ बृं बृहस्पतये नमः', 'ॐ गुं गुरुवे नमः', 'गुरुर्ब्रह्मा गुरुर्विष्णुः'
     ],
     keywords: [
       { word: 'brihaspati', weight: 14 }, { word: 'brihaspataye', weight: 14 }, { word: 'brihaspatye', weight: 14 },
       { word: 'brhaspati', weight: 14 }, { word: 'bruhaspati', weight: 14 }, { word: 'gurave', weight: 13 },
-      { word: 'guruve', weight: 13 }, { word: 'gurav', weight: 12 }, { word: 'devaguru', weight: 13 },
+      { word: 'guruve', weight: 13 }, { word: 'gurav', weight: 12 }, { word: 'gumbhavaena', weight: 15 },
+      { word: 'gumbhavae', weight: 14 }, { word: 'devaguru', weight: 13 },
       { word: 'gurudev', weight: 10 }, { word: 'gurur', weight: 12 }, { word: 'guru', weight: 9 },
       { word: 'jupiter', weight: 11 }, { word: 'brim', weight: 8 },
       { word: 'बृहस्पति', weight: 13 }, { word: 'बृहस्पतये', weight: 14 }, { word: 'गुरवे', weight: 13 }, { word: 'गुरु', weight: 10 }
@@ -848,14 +853,16 @@ export const BUILTIN_DEITIES = [
     ],
     phrases: [
       'om rang rahave', 'rang rahave namah', 'rang rahave', 'om ram rahave',
+      'om rangrave namaham', 'om rangrave namah', 'rangrave', 'rangrahve', 'ranrave',
       'ram rahave namah', 'raam rahave', 'rahave namah', 'rahave namaha',
       'bhram bhreem bhraum sah rahave', 'om rahave namaha', 'om rang rah',
       'om ran rahave', 'om raang rahave', 'राहवे नमः', 'ॐ रां राहवे नमः', 'ॐ रं राहवे नमः'
     ],
     keywords: [
       { word: 'rahave', weight: 15 }, { word: 'rahve', weight: 14 }, { word: 'rahav', weight: 14 },
-      { word: 'rahu', weight: 14 }, { word: 'rahava', weight: 14 }, { word: 'rahaway', weight: 13 },
-      { word: 'rahuve', weight: 14 }, { word: 'rang', weight: 8 },
+      { word: 'rangrave', weight: 15 }, { word: 'rangrahve', weight: 15 }, { word: 'ranrave', weight: 14 },
+      { word: 'rangrav', weight: 14 }, { word: 'rahu', weight: 14 }, { word: 'rahava', weight: 14 },
+      { word: 'rahaway', weight: 13 }, { word: 'rahuve', weight: 14 }, { word: 'rang', weight: 8 },
       { word: 'राहु', weight: 13 }, { word: 'राहवे', weight: 15 }, { word: 'रां', weight: 9 }
     ]
   },
@@ -878,6 +885,7 @@ export const BUILTIN_DEITIES = [
     ],
     phrases: [
       'om kem ketve', 'kem ketve namah', 'om kem ketave', 'kem ketave namah',
+      'omkeemketrenama', 'keemketre', 'ketrenama', 'om keem ketre', 'kemketave', 'kemketve',
       'ketve namah', 'ketave namah', 'om ketve namah', 'om ketave namaha',
       'om ke tu', 'ke tu namah', 'stram streem straum sah ketave', 'sram sreem sraum sah ketave',
       'om kem', 'om cane ket', 'om ken ketve', 'om k2',
@@ -885,6 +893,7 @@ export const BUILTIN_DEITIES = [
     ],
     keywords: [
       { word: 'ketave', weight: 15 }, { word: 'ketve', weight: 15 }, { word: 'ketva', weight: 14 },
+      { word: 'omkeemketrenama', weight: 15 }, { word: 'keemketre', weight: 15 }, { word: 'ketre', weight: 14 },
       { word: 'ketava', weight: 14 }, { word: 'ketway', weight: 14 }, { word: 'ketu', weight: 14 },
       { word: 'kettu', weight: 13 }, { word: 'keto', weight: 12 }, { word: 'kitu', weight: 12 },
       { word: 'khetu', weight: 13 }, { word: 'khetve', weight: 13 }, { word: 'kem', weight: 8 },

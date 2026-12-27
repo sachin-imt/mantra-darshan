@@ -14,7 +14,7 @@
  * Returns { deity, matchedMantra, confidence, score, matchedToken } or null.
  */
 
-import { getMantrasForDeity } from './mantra-library.js?v=24';
+import { getMantrasForDeity } from './mantra-library.js?v=25';
 
 // Words shared across dozens of mantras — excluded from distinctive token overlap
 const GENERIC_MANTRA_TOKENS = new Set([
@@ -235,11 +235,11 @@ function applyDisambiguationBoosts(rawLower, normalized, rawTokens, deityId, cur
     score = 0;
   }
 
-  // Rahu vs Rama ("Om Ram/Rang Rahave Namaha")
-  if (deityId === 'rahu' && has(/\b(rahave|rahve|rahav|rahu|rang|raang|nagad?hvaj|nagad?vaj)\b/)) {
-    score += 20;
+  // Rahu vs Rama ("Om Ram/Rang Rahave Namaha", Whisper "Om Rangrave Namaham")
+  if (deityId === 'rahu' && (has(/\b(rahave|rahve|rahav|rahu|rang|raang|nagad?hvaj|nagad?vaj)\b/) || rawHas(/\b(rangrav\w*|rangrahv\w*|ranrav\w*)\b/))) {
+    score += 22;
   }
-  if (deityId === 'rama' && has(/\b(rahave|rahve|rahu|rang)\b/) && !has(/\b(ramaya|ramachandra|raghu|sita|dasharatha)\b/)) {
+  if (deityId === 'rama' && (has(/\b(rahave|rahve|rahu|rang)\b/) || rawHas(/\b(rangrav\w*|rangrahv\w*|ranrav\w*)\b/)) && !has(/\b(ramaya|ramachandra|raghu|sita|dasharatha)\b/)) {
     score = 0;
   }
 
@@ -260,8 +260,12 @@ function applyDisambiguationBoosts(rawLower, normalized, rawTokens, deityId, cur
   if (deityId === 'shukra' && has(/\b(danurhast|dhanurhast|shukra|sukra|shukrah|sukrah|sukraya|shukraya|shum)\b/)) {
     score += 22;
   }
-  if (deityId === 'ketu' && has(/\b(sulahast|shoolahast|shulahast|ketave|ketve|ketum|krinvannaketave|kem)\b/)) {
-    score += 20;
+  if (deityId === 'ketu' && (has(/\b(sulahast|shoolahast|shulahast|ketave|ketve|ketum|krinvannaketave|kem)\b/) || rawHas(/k[ei]+m?\s*k[ei]t[aevr]/))) {
+    score += 24;
+  }
+  // Glued/STT variants for Ganesha ("Om Gammam Gannapateanamaha", "Om Gum Gantapaye Namah")
+  if (deityId === 'ganesha' && rawHas(/(gan+apat\w*|gantapay\w*|gammam)/)) {
+    score += 26;
   }
 
   // Shiva vs Kartikeya (both Gayatri start with "Tatpurushaya Vidmahe")
@@ -292,8 +296,8 @@ function applyDisambiguationBoosts(rawLower, normalized, rawTokens, deityId, cur
   if (deityId === 'brihaspati' && rawHas(/\b(charan\s*saroj|saroj\s*raj|mukur\s*sudhari|raghubar|hanuman|bajrang|sundarkand|vajra\s*guru|benza\s*guru|padma\s*siddhi|rinpoche|datta|dattatreya|digambara|nanak|gobind|waheguru|vaheguru|satguru|gur\s*prasad|ik\s*onkar|ek\s*onkar)\b/)) {
     score = 0;
   }
-  if (deityId === 'brihaspati' && rawHas(/\b(brihaspat|brhaspat|bruhaspat|gurave|guruve|gurur\s*brahma|akhanda\s*mandal|devanam\s*cha|jupiter|om\s*brim|jai\s*brihaspati|jai\s*guru\s*deva)\b/)) {
-    score += 26;
+  if (deityId === 'brihaspati' && rawHas(/\b(brihaspat|brhaspat|bruhaspat|gurave|guruve|gum\s*gur\w*|gumbhav\w*|gurur\s*brahma|akhanda\s*mandal|devanam\s*cha|jupiter|om\s*brim|jai\s*brihaspati|jai\s*guru\s*deva)\b/)) {
+    score += 28;
   }
   // Sikh / Gurbani disambiguation (prevents "Deh Shiva Bar Mohe Ehai" hitting Hindu Shiva or "Satguru" hitting Brihaspati)
   if (deityId === 'guru_gobind_singh' && rawHas(/\b(deh\s*shiva|bar\s*mohe|bole\s*so\s*nihal|sat\s*sri\s*akal|pritham\s*bhagauti|chandi\s*di\s*var|jaap\s*sahib|savaiye|mitar\s*pyare|mureedan|gobind\s*singh)\b/)) {

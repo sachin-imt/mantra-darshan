@@ -269,6 +269,7 @@ export const MANTRA_LIBRARY = {
     { type: 'Short Beej', text: 'Om Brim Brihaspataye Namaha', devanagari: 'ॐ बृं बृहस्पतये नमः' },
     { type: 'Puranic / Nama', text: 'Om Gurave Namaha', devanagari: 'ॐ गुरवे नमः' },
     { type: 'Guru Variant', text: 'Om Guruve Namaha', devanagari: 'ॐ गुरुवे नमः' },
+    { type: 'Short Beej (Gum)', text: 'Om Gum Guruve Namah', devanagari: 'ॐ गुं गुरुवे नमः' },
     { type: 'Navagraha Stotram', text: 'Devanam Cha Rishinam Cha Gurum Kanchan Sannibham Buddhi Bhutam Trilokesham Tam Namami Brihaspatim', devanagari: 'देवानां च ऋषीणां च गुरुं काञ्चनसंनिभम्' },
     { type: 'Guru Stotram', text: 'Gurur Brahma Gurur Vishnuh Gurur Devo Maheshvarah Guru Sakshat Para Brahma Tasmai Shri Gurave Namah', devanagari: 'गुरुर्ब्रह्मा गुरुर्विष्णुः गुरुर्देवो महेश्वरः' },
     { type: 'Guru Vandana', text: 'Akhanda Mandalakaram Vyaptam Yena Characharam Tatpadam Darshitam Yena Tasmai Shri Gurave Namah', devanagari: 'अखण्डमण्डलाकारं व्याप्तं येन चराचरम्' },
