@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
   <link rel="apple-touch-icon" href="./assets/icons/icon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=20" />
+  <link rel="stylesheet" href="./styles.css?v=22" />
 </head>
 <body>
   <div id="app" class="app" data-view="home">
@@ -28,7 +28,7 @@
           <img src="./assets/icons/icon.svg" alt="" class="brand-icon" />
           <div>
             <div class="brand-title">Mantra Darshan</div>
-            <div class="brand-sub">44 Deities · v20</div>
+            <div class="brand-sub">44 Deities · v22</div>
           </div>
         </div>
         <div class="top-actions">
@@ -55,8 +55,12 @@
           <span id="home-engine-text">Mic off until you tap · Listens only <strong id="home-window-label">7s</strong></span>
         </div>
         <button id="btn-home-setup-gemini" class="ghost-btn-sm hidden" type="button">
-          Enable Gemini 2.5 Flash Audio →
+          Enable Free Offline Whisper (In-Browser) →
         </button>
+        <div id="browser-whisper-progress" class="whisper-progress hidden">
+          <div class="whisper-progress-label" id="browser-whisper-label">Downloading offline Whisper…</div>
+          <div class="whisper-progress-bar"><div id="browser-whisper-fill" class="whisper-progress-fill"></div></div>
+        </div>
 
         <div class="mandala-btn-wrap">
           <div class="mandala-ring ring-outer" aria-hidden="true"></div>
@@ -334,6 +338,25 @@
             </select>
           </label>
 
+          <label class="setting-row toggle-row">
+            <div>
+              <div class="setting-title">In-Browser Offline Whisper (Free)</div>
+              <div class="setting-desc">Runs privately in your browser (WebAssembly) — works even if browser Speech API is blocked</div>
+            </div>
+            <input id="set-browser-whisper" type="checkbox" class="toggle" />
+          </label>
+
+          <label class="setting-row">
+            <div>
+              <div class="setting-title">Offline Whisper Model</div>
+              <div class="setting-desc">Cached once in browser storage for instant offline reuse</div>
+            </div>
+            <select id="set-browser-whisper-model">
+              <option value="Xenova/whisper-base.en">Base (~75 MB · Better Sanskrit)</option>
+              <option value="Xenova/whisper-tiny.en">Tiny (~40 MB · Fastest)</option>
+            </select>
+          </label>
+
           <label class="field">
             <span>Gemini API Key (Gemini 2.5 Flash Audio)</span>
             <div class="fallback-input-row">
@@ -404,6 +427,6 @@
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   </div>
 
-  <script type="module" src="./app.js?v=20"></script>
+  <script type="module" src="./app.js?v=22"></script>
 </body>
 </html>

@@ -69,13 +69,15 @@ html, body {
   display: flex;
   flex-direction: column;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
   transform: scale(1.015);
-  transition: opacity 0.45s ease, transform 0.55s ease;
+  transition: opacity 0.45s ease, transform 0.55s ease, visibility 0.45s ease;
   z-index: 1;
 }
 .view.active {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
   transform: scale(1);
 }
@@ -192,6 +194,31 @@ html, body {
   width: 100%;
   height: 36px;
   border-radius: 10px;
+}
+
+.whisper-progress {
+  width: 100%;
+  max-width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.whisper-progress-label {
+  font-size: 11.5px;
+  color: var(--gold-bright);
+  text-align: center;
+}
+.whisper-progress-bar {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+.whisper-progress-fill {
+  height: 100%;
+  width: 8%;
+  background: linear-gradient(90deg, var(--saffron), var(--gold-bright));
+  transition: width 0.25s ease;
 }
 
 .mandala-btn-wrap {

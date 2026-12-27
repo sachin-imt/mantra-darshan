@@ -8,9 +8,9 @@
  *    after the 5–10s window or immediately upon a confident match.
  */
 
-import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=20';
-import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=20';
-import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=20';
+import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=22';
+import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=22';
+import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=22';
 import {
   getAllCustomImages,
   addCustomImage,
@@ -21,13 +21,15 @@ import {
 } from './storage.js';
 import { fetchPublicDomainImages, generateSacredYantraDataUri } from './gallery.js';
 
-const SETTINGS_KEY = 'md_settings_v4';
+const SETTINGS_KEY = 'md_settings_v5';
 const DEFAULT_SETTINGS = {
   listenSec: 7,
   slideSec: 12,
   fadeSec: 2.5,
   lang: 'en-IN',
   geminiApiKey: '',
+  browserWhisperEnabled: false,
+  browserWhisperModel: 'Xenova/whisper-base.en',
   wikiEnabled: false,
   eyesFreeGesture: true,
   chimeEnabled: true,
@@ -65,6 +67,10 @@ const state = {
   hasServerGeminiKey: false,
   hasLocalWhisper: false,
   whisperModel: null,
+  browserWhisperWorker: null,
+  browserWhisperReady: false,
+  browserWhisperLoading: false,
+  browserWhisperPending: {},
   mediaStream: null,
   mediaRecorder: null,
   audioChunks: [],
@@ -89,6 +95,9 @@ const els = {
   homeEngineDot: el('home-engine-dot'),
   homeEngineText: el('home-engine-text'),
   btnHomeSetupGemini: el('btn-home-setup-gemini'),
+  browserWhisperProgress: el('browser-whisper-progress'),
+  browserWhisperLabel: el('browser-whisper-label'),
+  browserWhisperFill: el('browser-whisper-fill'),
   debugAudioPlayer: el('debug-audio-player'),
   geminiKeyStatus: el('gemini-key-status'),
   quickChips: el('quick-chips'),
@@ -151,7 +160,17 @@ function isAudioServerMode() {
 }
 
 function isGeminiActive() {
-  return isAudioServerMode() || Boolean((state.settings.geminiApiKey || '').trim());
+  return isAudioServerMode() || state.browserWhisperReady || Boolean((state.settings.geminiApiKey || '').trim());
+}
+
+function collapseRepeatedPhrases(rawText) {
+  return String(rawText || '')
+    .split(/\s*[,.;।]+\s*/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .filter((s, i, arr) => i === 0 || s.toLowerCase() !== arr[i - 1].toLowerCase())
+    .slice(0, 4)
+    .join(' · ');
 }
 
 function applySettingsToUI() {
@@ -162,15 +181,21 @@ function applySettingsToUI() {
   if (els.homeEngineText) {
     els.homeEngineText.innerHTML = state.hasLocalWhisper
       ? `Local Whisper Ready (FREE · Offline) · Listens <strong>${state.settings.listenSec}s</strong>`
-      : state.hasServerGeminiKey
-        ? `Gemini Audio Ready (env) · Mic off until tap · Listens <strong>${state.settings.listenSec}s</strong>`
-        : hasEngine
-          ? `Gemini Audio Ready · Mic off until tap · Listens <strong>${state.settings.listenSec}s</strong>`
-          : `Basic Browser Mic · Mic off until tap · Listens <strong>${state.settings.listenSec}s</strong>`;
+      : state.browserWhisperReady
+        ? `In-Browser Whisper Ready (FREE · Offline) · Listens <strong>${state.settings.listenSec}s</strong>`
+        : state.hasServerGeminiKey
+          ? `Gemini Audio Ready (env) · Mic off until tap · Listens <strong>${state.settings.listenSec}s</strong>`
+          : Boolean((state.settings.geminiApiKey || '').trim())
+            ? `Gemini Audio Ready · Mic off until tap · Listens <strong>${state.settings.listenSec}s</strong>`
+            : `Basic Browser Mic · Mic off until tap · Listens <strong>${state.settings.listenSec}s</strong>`;
   }
-  if (els.btnHomeSetupGemini) els.btnHomeSetupGemini.classList.toggle('hidden', hasEngine);
+  if (els.btnHomeSetupGemini) {
+    els.btnHomeSetupGemini.classList.toggle('hidden', hasEngine || state.browserWhisperLoading);
+  }
   if (els.geminiKeyStatus && state.hasLocalWhisper) {
-    els.geminiKeyStatus.textContent = `✓ Local offline Whisper (${state.whisperModel || 'small'}) is active — 100% free, zero API key needed.`;
+    els.geminiKeyStatus.textContent = `✓ Local offline Whisper (${state.whisperModel || 'base'}) is active — 100% free, zero API key needed.`;
+  } else if (els.geminiKeyStatus && state.browserWhisperReady) {
+    els.geminiKeyStatus.textContent = `✓ In-browser offline Whisper (${state.settings.browserWhisperModel}) is ready & cached locally.`;
   } else if (els.geminiKeyStatus && state.hasServerGeminiKey) {
     els.geminiKeyStatus.textContent = '✓ Using GEMINI_API_KEY from server environment (key stays off the browser).';
   }
@@ -430,15 +455,17 @@ function startListeningSession() {
   els.countdownArc.style.strokeDasharray = String(circumference);
   els.countdownArc.style.strokeDashoffset = '0';
   els.listenStatus.textContent = state.hasLocalWhisper
-    ? `Recording continuous clip for Local Whisper…`
-    : usingGemini
-      ? 'Recording continuous clip for Gemini…'
-      : `Browser Speech API (${state.settings.lang}) — basic mode`;
-  els.liveTranscript.textContent = state.hasLocalWhisper
-    ? 'Chant continuously — your unbroken recording is transcribed 100% offline on this Mac right after the mic stops.'
+    ? 'Recording continuous clip for Local Whisper…'
+    : state.browserWhisperReady
+      ? 'Recording continuous clip for Offline Whisper…'
+      : usingGemini
+        ? 'Recording continuous clip for Gemini…'
+        : `Browser Speech API (${state.settings.lang}) — basic mode`;
+  els.liveTranscript.textContent = (state.hasLocalWhisper || state.browserWhisperReady)
+    ? 'Chant continuously — your unbroken recording is transcribed 100% offline right after the mic stops.'
     : usingGemini
       ? 'Chant continuously for the full window — the entire unbroken recording is sent once to Gemini when the mic stops.'
-      : 'Chant now… (Tip: add a Gemini API key in Settings or install free local Whisper for unbroken chant recognition.)';
+      : 'Chant now… (Tip: enable free In-Browser Offline Whisper on Home for zero network errors.)';
   els.listenFallbackBox.classList.add('hidden');
   if (els.debugAudioPlayer) {
     els.debugAudioPlayer.classList.add('hidden');
@@ -549,7 +576,139 @@ async function startGeminiClipRecording() {
   }
 }
 
+/* ============================================================================
+   IN-BROWSER OFFLINE WHISPER (TRANSFORMERS.JS WEB WORKER)
+   ============================================================================ */
+function initBrowserWhisper(force = false) {
+  if (state.hasLocalWhisper) return;
+  if (!force && !state.settings.browserWhisperEnabled) return;
+  if (state.browserWhisperReady || state.browserWhisperLoading) return;
+  if (typeof Worker === 'undefined') {
+    showToast('Web Workers unavailable in this browser');
+    return;
+  }
+
+  state.browserWhisperLoading = true;
+  state.settings.browserWhisperEnabled = true;
+  saveSettings();
+
+  if (els.browserWhisperProgress) els.browserWhisperProgress.classList.remove('hidden');
+  if (els.browserWhisperLabel) els.browserWhisperLabel.textContent = 'Preparing offline Whisper model…';
+  if (els.browserWhisperFill) els.browserWhisperFill.style.width = '8%';
+
+  try {
+    const worker = new Worker('./browser-whisper-worker.js?v=22', { type: 'module' });
+    state.browserWhisperWorker = worker;
+
+    worker.addEventListener('message', (event) => {
+      const msg = event.data || {};
+      if (msg.type === 'progress') {
+        const pct = typeof msg.progress === 'number' ? msg.progress : null;
+        if (pct !== null) {
+          if (els.browserWhisperFill) els.browserWhisperFill.style.width = `${Math.max(8, pct)}%`;
+          if (els.browserWhisperLabel) {
+            els.browserWhisperLabel.textContent = `Downloading offline Whisper… ${pct}%`;
+          }
+        }
+      } else if (msg.type === 'ready') {
+        state.browserWhisperLoading = false;
+        state.browserWhisperReady = true;
+        if (els.browserWhisperFill) els.browserWhisperFill.style.width = '100%';
+        setTimeout(() => {
+          if (els.browserWhisperProgress) els.browserWhisperProgress.classList.add('hidden');
+        }, 700);
+        applySettingsToUI();
+        showToast('Offline Whisper ready! Zero network needed.');
+      } else if (msg.type === 'error') {
+        state.browserWhisperLoading = false;
+        state.browserWhisperReady = false;
+        if (els.browserWhisperProgress) els.browserWhisperProgress.classList.add('hidden');
+        showToast(`Offline Whisper failed: ${msg.error}`, 3500);
+        applySettingsToUI();
+      } else if (msg.type === 'result' && msg.requestId) {
+        const pending = state.browserWhisperPending[msg.requestId];
+        if (pending) {
+          delete state.browserWhisperPending[msg.requestId];
+          if (msg.error) pending.reject(new Error(msg.error));
+          else pending.resolve(msg);
+        }
+      }
+    });
+
+    worker.addEventListener('error', (err) => {
+      state.browserWhisperLoading = false;
+      state.browserWhisperReady = false;
+      if (els.browserWhisperProgress) els.browserWhisperProgress.classList.add('hidden');
+      showToast(`Whisper worker error: ${err?.message || 'load failed'}`, 3500);
+      applySettingsToUI();
+    });
+
+    worker.postMessage({ type: 'load', model: state.settings.browserWhisperModel || 'Xenova/whisper-base.en' });
+  } catch (err) {
+    state.browserWhisperLoading = false;
+    if (els.browserWhisperProgress) els.browserWhisperProgress.classList.add('hidden');
+    showToast(`Could not start offline Whisper: ${err.message}`, 3500);
+    applySettingsToUI();
+  }
+}
+
+async function decodeBlobTo16kFloat32(blob) {
+  const arrayBuf = await blob.arrayBuffer();
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  const ctx = new AudioContextClass();
+  try {
+    const decoded = await ctx.decodeAudioData(arrayBuf.slice(0));
+    const targetRate = 16000;
+    const frameCount = Math.max(1, Math.ceil(decoded.duration * targetRate));
+    const offline = new OfflineAudioContext(1, frameCount, targetRate);
+    const source = offline.createBufferSource();
+    source.buffer = decoded;
+    source.connect(offline.destination);
+    source.start(0);
+    const resampled = await offline.startRendering();
+    return resampled.getChannelData(0);
+  } finally {
+    ctx.close().catch(() => {});
+  }
+}
+
+async function transcribeWithBrowserWhisper(blob) {
+  if (!state.browserWhisperWorker || !state.browserWhisperReady) {
+    throw new Error('In-browser Whisper is not ready yet');
+  }
+  const pcm16k = await decodeBlobTo16kFloat32(blob);
+  const requestId = `req_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+  return await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      delete state.browserWhisperPending[requestId];
+      reject(new Error('In-browser Whisper timed out (45s)'));
+    }, 45000);
+    state.browserWhisperPending[requestId] = {
+      resolve: (res) => { clearTimeout(timer); resolve(res); },
+      reject: (err) => { clearTimeout(timer); reject(err); }
+    };
+    state.browserWhisperWorker.postMessage(
+      {
+        type: 'transcribe',
+        requestId,
+        audio: pcm16k,
+        model: state.settings.browserWhisperModel || 'Xenova/whisper-base.en'
+      },
+      [pcm16k.buffer]
+    );
+  });
+}
+
 async function classifyClipWithGemini(blob) {
+  if (state.browserWhisperReady && !isAudioServerMode()) {
+    const res = await transcribeWithBrowserWhisper(blob);
+    return {
+      deityId: null,
+      transcript: collapseRepeatedPhrases(res.text || ''),
+      confidence: 92,
+      model: state.settings.browserWhisperModel
+    };
+  }
   const apiKey = (state.settings.geminiApiKey || '').trim();
   const base64 = await blobToBase64(blob);
   const mimeType = (blob.type || 'audio/webm').split(';')[0];
@@ -871,7 +1030,7 @@ async function finishListeningWindow() {
     const txStart = performance.now();
     const txTimer = setInterval(() => {
       const s = Math.max(1, Math.round((performance.now() - txStart) / 1000));
-      els.listenStatus.textContent = state.hasLocalWhisper
+      els.listenStatus.textContent = (state.hasLocalWhisper || state.browserWhisperReady)
         ? `Mic off · Transcribing offline (${s}s)…`
         : `Mic off · Analyzing chant (${s}s)…`;
     }, 500);
@@ -1196,6 +1355,8 @@ function bindSettingsControls() {
   const sSlide = el('set-slide-sec');
   const vSlide = el('val-slide-sec');
   const sFade = el('set-fade-sec');
+  const sBrowserWhisper = el('set-browser-whisper');
+  const sBrowserWhisperModel = el('set-browser-whisper-model');
   const sGeminiKey = el('set-gemini-key');
   const sLang = el('set-lang');
   const sWiki = el('set-wiki');
@@ -1209,6 +1370,8 @@ function bindSettingsControls() {
   sSlide.value = state.settings.slideSec;
   vSlide.textContent = `${state.settings.slideSec}s`;
   sFade.value = String(state.settings.fadeSec);
+  if (sBrowserWhisper) sBrowserWhisper.checked = Boolean(state.settings.browserWhisperEnabled);
+  if (sBrowserWhisperModel) sBrowserWhisperModel.value = state.settings.browserWhisperModel || 'Xenova/whisper-base.en';
   sGeminiKey.value = state.settings.geminiApiKey || '';
   sLang.value = state.settings.lang;
   sWiki.checked = state.settings.wikiEnabled;
@@ -1216,6 +1379,26 @@ function bindSettingsControls() {
   sChime.checked = state.settings.chimeEnabled;
   sWake.checked = state.settings.wakeLockEnabled;
   sJapa.checked = state.settings.showJapaCounter;
+
+  if (sBrowserWhisper) {
+    sBrowserWhisper.addEventListener('change', () => {
+      state.settings.browserWhisperEnabled = sBrowserWhisper.checked;
+      saveSettings();
+      if (sBrowserWhisper.checked) initBrowserWhisper(true);
+      else {
+        state.browserWhisperReady = false;
+        applySettingsToUI();
+      }
+    });
+  }
+  if (sBrowserWhisperModel) {
+    sBrowserWhisperModel.addEventListener('change', () => {
+      state.settings.browserWhisperModel = sBrowserWhisperModel.value;
+      state.browserWhisperReady = false;
+      saveSettings();
+      if (state.settings.browserWhisperEnabled) initBrowserWhisper(true);
+    });
+  }
 
   const saveGeminiKey = (quiet = false) => {
     state.settings.geminiApiKey = sGeminiKey.value.trim();
@@ -1412,8 +1595,9 @@ function wireEvents() {
   el('btn-open-settings').addEventListener('click', () => openSheet(els.sheetSettings));
   if (els.btnHomeSetupGemini) {
     els.btnHomeSetupGemini.addEventListener('click', () => {
-      openSheet(els.sheetSettings);
-      setTimeout(() => el('set-gemini-key')?.focus(), 200);
+      initBrowserWhisper(true);
+      const bw = el('set-browser-whisper');
+      if (bw) bw.checked = true;
     });
   }
   el('btn-close-settings').addEventListener('click', () => closeSheet(els.sheetSettings));
@@ -1496,6 +1680,13 @@ function wireEvents() {
 }
 
 async function detectServerGeminiKey() {
+  // Skip local backend check on static hosts (GitHub Pages / Netlify / Cloudflare) to avoid 404
+  if (/\.github\.io$|\.netlify\.app$|\.pages\.dev$|\.vercel\.app$/i.test(location.hostname)) {
+    state.hasServerGeminiKey = false;
+    state.hasLocalWhisper = false;
+    applySettingsToUI();
+    return;
+  }
   try {
     const res = await fetch('./api/config', { cache: 'no-store' });
     if (res.ok) {
@@ -1522,9 +1713,12 @@ async function init() {
   }
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=20').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=22').then((reg) => {
       reg.update().catch(() => {});
     }).catch(() => {});
+  }
+  if (!state.hasLocalWhisper && state.settings.browserWhisperEnabled) {
+    initBrowserWhisper(false);
   }
 }
 
