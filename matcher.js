@@ -14,7 +14,7 @@
  * Returns { deity, matchedMantra, confidence, score, matchedToken } or null.
  */
 
-import { getMantrasForDeity } from './mantra-library.js?v=23';
+import { getMantrasForDeity } from './mantra-library.js?v=24';
 
 // Words shared across dozens of mantras — excluded from distinctive token overlap
 const GENERIC_MANTRA_TOKENS = new Set([
@@ -196,10 +196,21 @@ function applyDisambiguationBoosts(rawLower, normalized, rawTokens, deityId, cur
   if (deityId === 'durga' && has(/\bmangala[iy]?\b/) && !rawHas(/\b(sarva|durga|durge|shive|narayani|gauri|tryambake)\b/)) {
     score = 0;
   }
-  if (deityId === 'mangala' && has(/\bmangala[iy]?\b/) && rawHas(/\b(sarva|narayani|shive|mangalye|tryambake|gauri)\b/)) {
+  if (deityId === 'mangala' && has(/\bmangal[a-z]*\b/) && rawHas(/\b(sarva|narayani|shive|mangalye|tryambake|gauri|pavan\s*tanay|murti\s*roop|ki\s*seva|sun\s*meri\s*devi|girija\s*suvan)\b/)) {
     score = 0;
   } else if (deityId === 'mangala' && has(/\bmangala[iy]?\b/)) {
     score += 22;
+  }
+  // Prevent Durga Saptashati "Namo Devyai Mahadevyai Shivayai" from matching Lord Shiva
+  if (deityId === 'shiva' && rawHas(/\b(mahadevyai|shivayai|prakrityai|bhadrayai|devyai)\b/) && !rawHas(/\b(om\s*namah\s*shivaya|mahadevaya)\b/)) {
+    score = 0;
+  }
+  if (deityId === 'durga' && rawHas(/\b(mahadevyai|namo\s*devyai|shivayai\s*satatam|prakrityai)\b/)) {
+    score += 32;
+  }
+  // Kali Aarti ("Mangal Ki Seva Sun Meri Devi")
+  if (deityId === 'kali' && rawHas(/\b(mangal\s*ki\s*seva|sun\s*meri\s*devi|kalkatte\s*wali)\b/)) {
+    score += 32;
   }
 
   // Raw bhram/bhreem/bhraoum always belongs to Rahu (never Rama or Budha)
@@ -274,6 +285,71 @@ function applyDisambiguationBoosts(rawLower, normalized, rawTokens, deityId, cur
   // White Tara vs Green Tara (both begin with "Om Tare Tuttare Ture")
   if (deityId === 'white_tara' && has(/\b(ayuh|ayur|punye|punya|jnana|pustim|pushtim|sitatara|white\s*tara|dolkar)\b/)) {
     score += 24;
+  }
+
+  // Guru / Brihaspati (Jupiter) vs Hanuman Chalisa ("shri guru charan saroj raj"),
+  // Padmasambhava ("vajra guru"), Dattatreya ("gurudev datta"), and Sikh Gurus
+  if (deityId === 'brihaspati' && rawHas(/\b(charan\s*saroj|saroj\s*raj|mukur\s*sudhari|raghubar|hanuman|bajrang|sundarkand|vajra\s*guru|benza\s*guru|padma\s*siddhi|rinpoche|datta|dattatreya|digambara|nanak|gobind|waheguru|vaheguru|satguru|gur\s*prasad|ik\s*onkar|ek\s*onkar)\b/)) {
+    score = 0;
+  }
+  if (deityId === 'brihaspati' && rawHas(/\b(brihaspat|brhaspat|bruhaspat|gurave|guruve|gurur\s*brahma|akhanda\s*mandal|devanam\s*cha|jupiter|om\s*brim|jai\s*brihaspati|jai\s*guru\s*deva)\b/)) {
+    score += 26;
+  }
+  // Sikh / Gurbani disambiguation (prevents "Deh Shiva Bar Mohe Ehai" hitting Hindu Shiva or "Satguru" hitting Brihaspati)
+  if (deityId === 'guru_gobind_singh' && rawHas(/\b(deh\s*shiva|bar\s*mohe|bole\s*so\s*nihal|sat\s*sri\s*akal|pritham\s*bhagauti|chandi\s*di\s*var|jaap\s*sahib|savaiye|mitar\s*pyare|mureedan|gobind\s*singh)\b/)) {
+    score += 34;
+  }
+  if (deityId === 'shiva' && rawHas(/\b(deh\s*shiva|bar\s*mohe|shubh\s*karman)\b/)) {
+    score = 0;
+  }
+  if (deityId === 'waheguru' && rawHas(/\b(waheguru|vaheguru|ik\s*onkar|ek\s*onkar|satnam|karta\s*purakh|nirbhau|nirvair|sukhmani|japji|chaupai\s*sahib|rehras|kirtan\s*sohila|anand\s*sahib)\b/)) {
+    score += 32;
+  }
+  if (deityId === 'guru_nanak' && rawHas(/\b(dhan\s*guru\s*nanak|nanak\s*pargatya|nanak\s*naam\s*jahaj|pavan\s*guru\s*pani|satguru\s*nanak)\b/)) {
+    score += 34;
+  }
+  if (deityId === 'harmandir_gurbani' && rawHas(/\b(tu\s*mera\s*pita|tera\s*kiya\s*meetha|aukhi\s*ghadi|dukh\s*bhanjani|sarbat\s*da\s*bhala|chardi\s*kala|lakh\s*khushian|jo\s*mange\s*thakur)\b/)) {
+    score += 34;
+  }
+  // Hanuman Chalisa / Bajrang Baan / Sundarkand opening line protection
+  if (deityId === 'hanuman' && rawHas(/\b(charan\s*saroj|gyan\s*gun\s*sagar|buddhiheen|nishchay\s*prem|bajrang\s*baan|hanuman\s*lala|bal\s*samay\s*ravi|pavan\s*tanay|sankat\s*haran|sundarkand|sundar\s*kand|shantam\s*shashvatam|atulit\s*baladhamam|jamvant|prabisi\s*nagar|kausalpur)\b/)) {
+    score += 30;
+  }
+  // Vishnu ("Om Jai Jagdish Hare", "Shuklam Baradharam", "Vishnu Sahasranamam") vs Brahma/Shiva/Lakshmi
+  if (deityId === 'vishnu' && rawHas(/\b(jagdish\s*hare|jagadeesh\s*hare|shuklam\s*baradharam|vishvam\s*vishnur|sahasranam|bhakt\s*jano\s*ke|shantakaram)\b/)) {
+    score += 32;
+  }
+  // Durga Saptashati / Aarti / Chalisa protection
+  if (deityId === 'durga' && rawHas(/\b(saptashati|ya\s*devi\s*sarva|jayanti\s*mangala|ayi\s*giri\s*nandini|ai\s*giri\s*nandini|jai\s*ambe\s*gauri|namo\s*namo\s*durge|jagdambe\s*kali)\b/)) {
+    score += 30;
+  }
+  // Shiva Chalisa ("Jai Ganesh Girija Suvan") & Shiva Aarti ("Om Jai Shiv Omkara") & Tandava
+  if (deityId === 'shiva' && rawHas(/\b(girija\s*suvan|girija\s*pati|shiv\s*omkara|jatatavi|namamisha|lingam|tridalam|bilvam|nagendra\s*haraya)\b/)) {
+    score += 30;
+  }
+  if (deityId === 'ganesha' && rawHas(/\bgirija\s*suvan\b/)) {
+    score = 0;
+  }
+  // Ganesha Aarti / Chalisa
+  if (deityId === 'ganesha' && rawHas(/\b(jai\s*ganesh\s*deva|sukh\s*karta\s*dukh\s*harta|sadgun\s*sadan|pranamya\s*shirasa|atharvashirsha)\b/)) {
+    score += 30;
+  }
+  // Lakshmi / Saraswati / Shani / Rama / Krishna major prayers
+  if (deityId === 'lakshmi' && rawHas(/\b(jai\s*lakshmi\s*mata|namastestu\s*mahamaye|kanakadhara|hiranyavarnam|sri\s*suktam)\b/)) {
+    score += 30;
+  }
+  if (deityId === 'krishna' && rawHas(/\b(kunj\s*bihari|adharam\s*madhuram|achyutam\s*keshavam|banshi\s*shobhit|govindam\s*adi)\b/)) {
+    score += 30;
+  }
+  if (deityId === 'rama' && rawHas(/\b(kripalu\s*bhajman|charitam\s*raghunath|ramayan\s*ji\s*ki|raghubir\s*bhakt)\b/)) {
+    score += 30;
+  }
+  // Shukra Navagraha verse mentions "Paramam Gurum" — keep with Shukra, not Guru!
+  if (deityId === 'shukra' && rawHas(/\b(hima\s*kunda|mrinalabham|daityanam|bhargavam)\b/)) {
+    score += 28;
+  }
+  if (deityId === 'brihaspati' && rawHas(/\b(hima\s*kunda|daityanam|bhargavam)\b/)) {
+    score = 0;
   }
 
   // Suppress generic "ram" inside "shram", "dram", "bram", "kram", "hram" etc.

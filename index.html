@@ -11,13 +11,69 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
   <link rel="apple-touch-icon" href="./assets/icons/icon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=23" />
+  <link rel="stylesheet" href="./styles.css?v=24" />
 </head>
 <body>
   <div id="app" class="app" data-view="home">
 
     <!-- Ambient warm background glow -->
     <div class="ambient-glow" aria-hidden="true"></div>
+
+    <!-- ================================================================
+         VIEW 0: FIRST-RUN ONBOARDING (ONE-TIME OFFLINE WHISPER SETUP)
+         ================================================================ -->
+    <section id="view-onboarding" class="view view-onboarding" aria-label="Welcome and Offline Setup">
+      <div class="onboarding-wrap">
+        <img src="./assets/icons/icon.svg" alt="" class="onboarding-icon" />
+        <h1 class="onboarding-title">Welcome to Mantra Darshan</h1>
+        <p class="onboarding-sub">
+          Chant any mantra or opening prayer across <strong>Hindu</strong>, <strong>Navagraha (incl. Guru)</strong>, <strong>Bhairav</strong>, <strong>Buddhist</strong>, and <strong>Sikh / Gurbani</strong> traditions — and watch sacred artwork appear in real time.
+        </p>
+
+        <div class="onboarding-card">
+          <div class="onboarding-points">
+            <div class="ob-point">
+              <span class="ob-badge">1</span>
+              <div>
+                <strong>100% Private Listening</strong>
+                <span>Mic stays completely off until you tap Begin or Next Chant.</span>
+              </div>
+            </div>
+            <div class="ob-point">
+              <span class="ob-badge">2</span>
+              <div>
+                <strong>One-Time Free Offline Model</strong>
+                <span>Download Whisper once to this device for accurate Sanskrit, Hindi, Punjabi &amp; English chant recognition — no API key, no subscription.</span>
+              </div>
+            </div>
+          </div>
+
+          <label class="field onboarding-model-field">
+            <span>Choose Offline Speech Model</span>
+            <select id="ob-whisper-model">
+              <option value="Xenova/whisper-base.en">Base EN (~75 MB · Recommended · Fast &amp; Prompted)</option>
+              <option value="Xenova/whisper-base">Base Multilingual (~75 MB · Hindi / Sanskrit / Punjabi)</option>
+              <option value="Xenova/whisper-tiny.en">Tiny EN (~40 MB · Fastest on older phones)</option>
+            </select>
+          </label>
+
+          <div id="ob-progress" class="whisper-progress onboarding-progress hidden">
+            <div id="ob-progress-label" class="whisper-progress-label">Preparing offline Whisper model…</div>
+            <div class="whisper-progress-bar"><div id="ob-progress-fill" class="whisper-progress-fill"></div></div>
+          </div>
+
+          <button id="btn-ob-download" type="button" class="gold-btn full-width">
+            Download Offline Model &amp; Begin
+          </button>
+          <button id="btn-ob-continue" type="button" class="ghost-btn full-width hidden">
+            Continue to App While Downloading
+          </button>
+          <button id="btn-ob-skip" type="button" class="text-btn onboarding-skip">
+            Skip for now (use basic mode)
+          </button>
+        </div>
+      </div>
+    </section>
 
     <!-- ================================================================
          VIEW 1: HOME / SANCTUARY
@@ -28,7 +84,7 @@
           <img src="./assets/icons/icon.svg" alt="" class="brand-icon" />
           <div>
             <div class="brand-title">Mantra Darshan</div>
-            <div class="brand-sub">44 Deities · v23</div>
+            <div class="brand-sub">48 Deities · v24</div>
           </div>
         </div>
         <div class="top-actions">
@@ -77,7 +133,7 @@
         </div>
 
         <p class="home-hint">
-          Say any mantra across <strong>Hindu</strong>, <strong>Bhairav</strong>, <strong>Navagraha</strong>, or <strong>Tibetan/Buddhist</strong> traditions—the microphone turns off automatically once recognized.
+          Say any mantra, chalisa, aarti, Sundarkand, or shabad across <strong>Hindu</strong>, <strong>Bhairav</strong>, <strong>Navagraha</strong>, <strong>Buddhist</strong>, or <strong>Sikh</strong> traditions—the mic turns off automatically once recognized.
         </p>
 
         <div class="quick-try">
@@ -140,7 +196,7 @@
         <div class="listen-actions">
           <button id="btn-recognize-now" class="gold-btn">Match Now</button>
           <button id="btn-retry-listen" class="ghost-btn hidden">Listen Again</button>
-          <button id="btn-pick-from-listen" class="ghost-btn">Browse All 44</button>
+          <button id="btn-pick-from-listen" class="ghost-btn">Browse All 48</button>
         </div>
       </main>
     </section>
@@ -238,7 +294,7 @@
         <div class="sheet-header">
           <div>
             <h2>Deity Repository</h2>
-            <p class="sheet-sub">Hindu · Bhairav · Navagraha · Tibetan &amp; Buddhist</p>
+            <p class="sheet-sub">Hindu · Bhairav · Navagraha · Buddhist · Sikh / Gurbani</p>
           </div>
           <button id="btn-close-repo" class="icon-btn" aria-label="Close repository">✕</button>
         </div>
@@ -291,6 +347,7 @@
               <option value="bhairav">Bhairav</option>
               <option value="navagraha">Navagraha</option>
               <option value="buddhist">Tibetan / Buddhist</option>
+              <option value="sikh">Sikh / Gurbani</option>
             </select>
           </label>
           <label class="field">
@@ -422,6 +479,7 @@
             <input id="set-japa" type="checkbox" class="toggle" />
           </label>
 
+          <button id="btn-replay-onboarding" type="button" class="ghost-btn-sm">Open First-Run Setup Page</button>
           <button id="btn-force-refresh" type="button" class="ghost-btn-sm">Force Refresh App &amp; Images (Clears Cache)</button>
           <button id="btn-clear-custom" class="danger-link">Clear custom photos &amp; cached museum links</button>
         </div>
@@ -432,6 +490,6 @@
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   </div>
 
-  <script type="module" src="./app.js?v=23"></script>
+  <script type="module" src="./app.js?v=24"></script>
 </body>
 </html>

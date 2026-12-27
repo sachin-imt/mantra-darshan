@@ -17,13 +17,12 @@ env.allowLocalModels = false;
 env.useBrowserCache = true;
 
 const MANTRA_INITIAL_PROMPT = [
-  'Om Namah Shivaya, Shri Hanumate Namaha, Batuk Bhairavaya, Kaal Bhairavaya,',
-  'Gam Ganapataye, Namo Narayanaya, Shri Ramaya, Hare Krishna,',
-  'Dum Durgayei, Shreem Mahalakshmiyei, Surya Devaya, Ghrini Suryaya,',
-  'Chan Chandraye, Mam Mangalay, Kram Kreem Krom, Bum Budhaya,',
-  'Brim Brihaspataye, Shum Shukraya, Sam Shanishcharaya,',
-  'Rang Rahave, Bhram Bhreem Bhraoum Rahave, Kem Ketave,',
-  'Om Mani Padme Hum, Tare Tuttare Ture Soha.'
+  'Om Namah Shivaya, Hanumate Namaha, Sundarkand, Guru Charan Saroj, Bajrang Baan,',
+  'Bhairavaya, Ganapataye, Narayanaya, Jagdish Hare, Vishnu Sahasranamam,',
+  'Ramaya, Hare Krishna, Durgayei, Durga Saptashati, Mahalakshmiyei,',
+  'Suryaya, Chandraye, Mangalay, Kram Kreem Krom, Budhaya,',
+  'Gurave, Brihaspataye, Shukraya, Shanishcharaya, Rahave, Ketave,',
+  'Mani Padme Hum, Tare Tuttare, Waheguru, Ik Onkar Satnam, Guru Nanak, Guru Gobind Singh.'
 ].join(' ');
 
 let processor = null;
@@ -126,17 +125,42 @@ function cleanTranscript(raw) {
     .trim();
 }
 
+async function isModelCachedLocally(modelId) {
+  try {
+    if (typeof caches === 'undefined') return false;
+    const cache = await caches.open('transformers-cache');
+    const keys = await cache.keys();
+    const slug = String(modelId || '').toLowerCase();
+    return keys.some((req) => req.url.toLowerCase().includes(slug) && req.url.includes('.onnx'));
+  } catch {
+    return false;
+  }
+}
+
 async function loadModel(modelId) {
   if (processor && model && loadedModel === modelId) {
-    self.postMessage({ type: 'ready', model: modelId, promptTokenCount: cachedPromptPrefix?.promptTokenCount || 0 });
+    self.postMessage({
+      type: 'ready',
+      model: modelId,
+      fromCache: true,
+      promptTokenCount: cachedPromptPrefix?.promptTokenCount || 0
+    });
     return;
   }
 
-  self.postMessage({ type: 'status', message: `Loading ${modelId}…` });
+  const cached = await isModelCachedLocally(modelId);
+  self.postMessage({
+    type: 'status',
+    fromCache: cached,
+    message: cached
+      ? 'Loading saved model from device (no download)…'
+      : `Downloading ${modelId} (one-time)…`
+  });
   const progressCb = (info) => {
     if (info && (info.status === 'progress' || info.status === 'download' || info.status === 'ready')) {
       self.postMessage({
         type: 'progress',
+        fromCache: cached,
         status: info.status,
         file: info.file || '',
         progress: typeof info.progress === 'number' ? Math.round(info.progress) : null
@@ -158,6 +182,7 @@ async function loadModel(modelId) {
   self.postMessage({
     type: 'ready',
     model: modelId,
+    fromCache: cached,
     promptTokenCount: cachedPromptPrefix.promptTokenCount,
     isMultilingual: cachedPromptPrefix.isMultilingual
   });

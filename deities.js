@@ -15,11 +15,12 @@
  */
 
 export const CATEGORIES = [
-  { id: 'all', label: 'All (44)' },
+  { id: 'all', label: 'All' },
   { id: 'hindu', label: 'Hindu' },
   { id: 'bhairav', label: 'Bhairav' },
   { id: 'navagraha', label: 'Navagraha' },
-  { id: 'buddhist', label: 'Tibetan / Buddhist' }
+  { id: 'buddhist', label: 'Buddhist / Tibetan' },
+  { id: 'sikh', label: 'Sikh / Gurbani' }
 ];
 
 export const BUILTIN_DEITIES = [
@@ -39,11 +40,11 @@ export const BUILTIN_DEITIES = [
     wikiQuery: 'Hanuman painting Indian art',
     sampleChants: ['Om Shri Hanumate Namaha', 'Om Ham Hanumate Namaha', 'Jai Bajrang Bali'],
     images: [
-      { src: './assets/deities/hanuman_upload_1.jpg?v=23', caption: 'Seated in Temple Sanctum', attribution: 'Uploaded Artwork' },
-      { src: './assets/deities/hanuman_drive_2.jpg?v=23', caption: 'Golden Dawn Namaste', attribution: 'Uploaded Artwork' },
-      { src: './assets/deities/hanuman_drive_1.jpg?v=23', caption: 'Journey to Ashoka Vatika', attribution: 'Uploaded Artwork' },
-      { src: './assets/deities/hanuman_2.jpg?v=23', caption: 'Serene Dhyana in Saffron Glow', attribution: 'Bundled Devotional Art' },
-      { src: './assets/deities/hanuman_1.jpg?v=23', caption: 'Bearing Sanjeevani at Sunrise', attribution: 'Bundled Devotional Art' }
+      { src: './assets/deities/hanuman_upload_1.jpg?v=24', caption: 'Seated in Temple Sanctum', attribution: 'Uploaded Artwork' },
+      { src: './assets/deities/hanuman_drive_2.jpg?v=24', caption: 'Golden Dawn Namaste', attribution: 'Uploaded Artwork' },
+      { src: './assets/deities/hanuman_drive_1.jpg?v=24', caption: 'Journey to Ashoka Vatika', attribution: 'Uploaded Artwork' },
+      { src: './assets/deities/hanuman_2.jpg?v=24', caption: 'Serene Dhyana in Saffron Glow', attribution: 'Bundled Devotional Art' },
+      { src: './assets/deities/hanuman_1.jpg?v=24', caption: 'Bearing Sanjeevani at Sunrise', attribution: 'Bundled Devotional Art' }
     ],
     phrases: [
       'hanumate namaha', 'hanumate namah', 'om ham hanumate', 'om han hanumate', 'om hum hanumate',
@@ -74,9 +75,9 @@ export const BUILTIN_DEITIES = [
     wikiQuery: 'Shiva meditating Kailash painting',
     sampleChants: ['Om Namah Shivaya', 'Om Tryambakam Yajamahe', 'Har Har Mahadev'],
     images: [
-      { src: './assets/deities/shiva_drive_1.jpg?v=23', caption: 'Om Namah Shivaya Cave Dhyana', attribution: 'From Your Drive' },
-      { src: './assets/deities/shiva_1.jpg?v=23', caption: 'Meditation on Mount Kailash', attribution: 'Bundled Devotional Art' },
-      { src: './assets/deities/shiva_2.jpg?v=23', caption: 'Dawn by the Sacred Ganga', attribution: 'Bundled Devotional Art' }
+      { src: './assets/deities/shiva_drive_1.jpg?v=24', caption: 'Om Namah Shivaya Cave Dhyana', attribution: 'From Your Drive' },
+      { src: './assets/deities/shiva_1.jpg?v=24', caption: 'Meditation on Mount Kailash', attribution: 'Bundled Devotional Art' },
+      { src: './assets/deities/shiva_2.jpg?v=24', caption: 'Dawn by the Sacred Ganga', attribution: 'Bundled Devotional Art' }
     ],
     phrases: [
       'om namah shivaya', 'om hraum namah shivaya', 'namah shivay', 'namah shiva', 'har har mahadev',
@@ -109,7 +110,7 @@ export const BUILTIN_DEITIES = [
     wikiQuery: 'Ganesha Indian painting',
     sampleChants: ['Om Gam Ganapataye Namaha', 'Vakratunda Mahakaya', 'Ganpati Bappa Morya'],
     images: [
-      { src: './assets/deities/ganesha_1.jpg?v=23', caption: 'Om Gam Ganapataye Namaha', attribution: 'From Your Drive' }
+      { src: './assets/deities/ganesha_1.jpg?v=24', caption: 'Om Gam Ganapataye Namaha', attribution: 'From Your Drive' }
     ],
     phrases: [
       'gam ganapataye namaha', 'ganapataye namah', 'vakratunda mahakaya',
@@ -138,8 +139,8 @@ export const BUILTIN_DEITIES = [
     wikiQuery: 'Krishna flute painting Indian miniature',
     sampleChants: ['Om Namo Bhagavate Vasudevaya', 'Hare Krishna Hare Krishna', 'Radhe Krishna'],
     images: [
-      { src: './assets/deities/krishna_1.jpg?v=23', caption: 'Flute Melody in Vrindavan', attribution: 'Bundled Devotional Art' },
-      { src: './assets/deities/krishna_2.jpg?v=23', caption: 'Moonlight on the Yamuna', attribution: 'Bundled Devotional Art' }
+      { src: './assets/deities/krishna_1.jpg?v=24', caption: 'Flute Melody in Vrindavan', attribution: 'Bundled Devotional Art' },
+      { src: './assets/deities/krishna_2.jpg?v=24', caption: 'Moonlight on the Yamuna', attribution: 'Bundled Devotional Art' }
     ],
     phrases: [
       'namo bhagavate vasudevaya', 'hare krishna', 'hari krishna', 'radhe krishna',
@@ -168,9 +169,9 @@ export const BUILTIN_DEITIES = [
     wikiQuery: 'Durga painting Raja Ravi Varma',
     sampleChants: ['Om Dum Durgayei Namaha', 'Ya Devi Sarva Bhuteshu', 'Jai Mata Di'],
     images: [
-      { src: './assets/deities/durga_drive_1.jpg?v=23', caption: 'Himalayan Lion Sanctuary', attribution: 'From Your Drive' },
-      { src: './assets/deities/durga_1.jpg?v=23', caption: 'Radiant Compassion of Maa Durga', attribution: 'Bundled Devotional Art' },
-      { src: './assets/deities/durga_2.jpg?v=23', caption: 'Golden Dawn Above the Peaks', attribution: 'Bundled Devotional Art' }
+      { src: './assets/deities/durga_drive_1.jpg?v=24', caption: 'Himalayan Lion Sanctuary', attribution: 'From Your Drive' },
+      { src: './assets/deities/durga_1.jpg?v=24', caption: 'Radiant Compassion of Maa Durga', attribution: 'Bundled Devotional Art' },
+      { src: './assets/deities/durga_2.jpg?v=24', caption: 'Golden Dawn Above the Peaks', attribution: 'Bundled Devotional Art' }
     ],
     phrases: [
       'dum durgayei namaha', 'om durgayai namah', 'ya devi sarva bhuteshu', 'jai mata di',
@@ -197,8 +198,8 @@ export const BUILTIN_DEITIES = [
     wikiQuery: 'Lakshmi Raja Ravi Varma painting',
     sampleChants: ['Om Shreem Mahalakshmiyei Namaha', 'Jai Maa Lakshmi'],
     images: [
-      { src: './assets/deities/lakshmi_1.jpg?v=23', caption: 'Grace Upon the Golden Lotus', attribution: 'Bundled Devotional Art' },
-      { src: './assets/deities/lakshmi_2.jpg?v=23', caption: 'Morning Temple Light', attribution: 'Bundled Devotional Art' }
+      { src: './assets/deities/lakshmi_1.jpg?v=24', caption: 'Grace Upon the Golden Lotus', attribution: 'Bundled Devotional Art' },
+      { src: './assets/deities/lakshmi_2.jpg?v=24', caption: 'Morning Temple Light', attribution: 'Bundled Devotional Art' }
     ],
     phrases: [
       'shreem mahalakshmiyei namaha', 'mahalakshmyai namaha', 'lakshmi namaha',
@@ -271,7 +272,7 @@ export const BUILTIN_DEITIES = [
     wikiQuery: 'Rama Sita Raja Ravi Varma painting',
     sampleChants: ['Om Shri Ramaya Namaha', 'Shri Ram Jai Ram Jai Jai Ram', 'Jai Shri Ram'],
     images: [
-      { src: './assets/deities/rama_1.jpg?v=23', caption: 'Temple Sanctum Darshan', attribution: 'From Your Drive' }
+      { src: './assets/deities/rama_1.jpg?v=24', caption: 'Temple Sanctum Darshan', attribution: 'From Your Drive' }
     ],
     phrases: [
       'shri ram jai ram', 'jai shri ram', 'om shri ramaya namaha', 'om ram ramaya namaha',
@@ -298,8 +299,8 @@ export const BUILTIN_DEITIES = [
     wikiQuery: 'Vishnu Sheshanaga painting Indian art',
     sampleChants: ['Om Namo Narayanaya', 'Om Vishnave Namaha', 'Shantakaram Bhujagashayanam'],
     images: [
-      { src: './assets/deities/vishnu_upload_1.jpg?v=23', caption: 'Seated on Sheshanaga', attribution: 'Uploaded Artwork' },
-      { src: './assets/deities/vishnu_1.jpg?v=23', caption: 'Sheshanaga Cosmic Sanctuary', attribution: 'Uploaded Artwork' }
+      { src: './assets/deities/vishnu_upload_1.jpg?v=24', caption: 'Seated on Sheshanaga', attribution: 'Uploaded Artwork' },
+      { src: './assets/deities/vishnu_1.jpg?v=24', caption: 'Sheshanaga Cosmic Sanctuary', attribution: 'Uploaded Artwork' }
     ],
     phrases: [
       'om namo narayanaya', 'namo narayana', 'shantakaram bhujagashayanam',
@@ -412,8 +413,8 @@ export const BUILTIN_DEITIES = [
     wikiQuery: 'Parvati painting Indian miniature',
     sampleChants: ['Om Uma Maheswarabhyam Namaha', 'Om Parvatyai Namaha'],
     images: [
-      { src: './assets/deities/parvati_1.jpg?v=23', caption: 'Calm Presence in Temple Glow', attribution: 'Bundled Devotional Art' },
-      { src: './assets/deities/parvati_2.jpg?v=23', caption: 'Himalayan Morning Lotus', attribution: 'Bundled Devotional Art' }
+      { src: './assets/deities/parvati_1.jpg?v=24', caption: 'Calm Presence in Temple Glow', attribution: 'Bundled Devotional Art' },
+      { src: './assets/deities/parvati_2.jpg?v=24', caption: 'Himalayan Morning Lotus', attribution: 'Bundled Devotional Art' }
     ],
     phrases: [
       'om parvatyai namaha', 'om hreem yogini yogeswari', 'swayamvara parvati',
@@ -552,8 +553,8 @@ export const BUILTIN_DEITIES = [
     wikiQuery: 'Kala Bhairava painting British Museum',
     sampleChants: ['Om Kaal Bhairavaya Namaha', 'Kalabhairava Ashtakam', 'Om Hreem Bhairavaya Namaha'],
     images: [
-      { src: './assets/deities/kaal_bhairav_drive_1.jpg?v=23', caption: 'Cosmic Protector with Shvan', attribution: 'From Your Drive' },
-      { src: './assets/deities/kaal_bhairav_1.jpg?v=23', caption: 'Seated in Temple Sanctuary Glow', attribution: 'Bundled Devotional Art' }
+      { src: './assets/deities/kaal_bhairav_drive_1.jpg?v=24', caption: 'Cosmic Protector with Shvan', attribution: 'From Your Drive' },
+      { src: './assets/deities/kaal_bhairav_1.jpg?v=24', caption: 'Seated in Temple Sanctuary Glow', attribution: 'Bundled Devotional Art' }
     ],
     phrases: [
       'kaal bhairavaya namaha', 'om bhairavaya namaha', 'om bhram bhairavaya', 'kal bhairav',
@@ -584,8 +585,8 @@ export const BUILTIN_DEITIES = [
     wikiQuery: 'Batuka Bhairava sculpture painting',
     sampleChants: ['Om Hreem Batukaya Apad Uddharanaya', 'Om Batuk Bhairavaya Namaha'],
     images: [
-      { src: './assets/deities/batuk_bhairav_drive_1.jpg?v=23', caption: 'Youthful Protector with Damaru', attribution: 'From Your Drive' },
-      { src: './assets/deities/batuk_bhairav_1.jpg?v=23', caption: 'Calm Protective Presence', attribution: 'Bundled Devotional Art' }
+      { src: './assets/deities/batuk_bhairav_drive_1.jpg?v=24', caption: 'Youthful Protector with Damaru', attribution: 'From Your Drive' },
+      { src: './assets/deities/batuk_bhairav_1.jpg?v=24', caption: 'Calm Protective Presence', attribution: 'Bundled Devotional Art' }
     ],
     phrases: [
       'batuk bhairav', 'batuka bhairava', 'batuk bhairvaya', 'batuk bharav', 'batuk bhairavaya',
@@ -637,8 +638,8 @@ export const BUILTIN_DEITIES = [
     wikiQuery: 'Surya sun god painting chariot Hindu',
     sampleChants: ['Om Ghrini Suryaya Namaha', 'Om Suryaya Namaha', 'Om Hraam Hreem Hraum Sah Suryaya Namaha'],
     images: [
-      { src: './assets/deities/surya_1.jpg?v=23', caption: 'Radiant Dawn Halo', attribution: 'Bundled Devotional Art' },
-      { src: './assets/deities/surya_2.jpg?v=23', caption: 'Golden Rays Over Clouds', attribution: 'Bundled Devotional Art' }
+      { src: './assets/deities/surya_1.jpg?v=24', caption: 'Radiant Dawn Halo', attribution: 'Bundled Devotional Art' },
+      { src: './assets/deities/surya_2.jpg?v=24', caption: 'Golden Rays Over Clouds', attribution: 'Bundled Devotional Art' }
     ],
     phrases: [
       'hram hreem hraum sah suryaya', 'om ghrini suryaya', 'ghrini suryaya namaha',
@@ -669,9 +670,9 @@ export const BUILTIN_DEITIES = [
     wikiQuery: 'Chandra moon god Hindu painting',
     sampleChants: ['Om Som Somaya Namaha', 'Om Chandraya Namaha', 'Om Shraam Shreem Shraum Sah Chandraya Namaha'],
     images: [
-      { src: './assets/deities/chandra_drive_1.jpg?v=23', caption: 'White Lotus Under Full Moon', attribution: 'From Your Drive' },
-      { src: './assets/deities/chandra_1.jpg?v=23', caption: 'Full Moon Lotus Serenity', attribution: 'Bundled Devotional Art' },
-      { src: './assets/deities/chandra_2.jpg?v=23', caption: 'Moonlight on Misty Waters', attribution: 'Bundled Devotional Art' }
+      { src: './assets/deities/chandra_drive_1.jpg?v=24', caption: 'White Lotus Under Full Moon', attribution: 'From Your Drive' },
+      { src: './assets/deities/chandra_1.jpg?v=24', caption: 'Full Moon Lotus Serenity', attribution: 'Bundled Devotional Art' },
+      { src: './assets/deities/chandra_2.jpg?v=24', caption: 'Moonlight on Misty Waters', attribution: 'Bundled Devotional Art' }
     ],
     phrases: [
       'shram shreem shraum sah chandraya', 'om chan chandraye', 'chan chandraye namah',
@@ -700,9 +701,9 @@ export const BUILTIN_DEITIES = [
     wikiQuery: 'Mangala Mars deity Hindu Navagraha',
     sampleChants: ['Om Mam Mangalaya Namaha', 'Om Ang Angarakaya Namaha', 'Om Kram Kreem Kraum Sah Bhaumaya Namaha'],
     images: [
-      { src: './assets/deities/mangala_drive_1.jpg?v=23', caption: 'Seated with Sacred Ram', attribution: 'From Your Drive' },
-      { src: './assets/deities/mangala_1.jpg?v=23', caption: 'Courageous Dawn Glow', attribution: 'Bundled Devotional Art' },
-      { src: './assets/deities/mangala_2.jpg?v=23', caption: 'Sacred Terracotta Light', attribution: 'Bundled Devotional Art' }
+      { src: './assets/deities/mangala_drive_1.jpg?v=24', caption: 'Seated with Sacred Ram', attribution: 'From Your Drive' },
+      { src: './assets/deities/mangala_1.jpg?v=24', caption: 'Courageous Dawn Glow', attribution: 'Bundled Devotional Art' },
+      { src: './assets/deities/mangala_2.jpg?v=24', caption: 'Sacred Terracotta Light', attribution: 'Bundled Devotional Art' }
     ],
     phrases: [
       'kram kreem kraum sah bhaumaya', 'om mam mangalaya', 'om mam mangalay', 'mam mangalay namah',
@@ -746,24 +747,29 @@ export const BUILTIN_DEITIES = [
     id: 'brihaspati',
     category: 'navagraha',
     tradition: 'Navagraha (Jupiter)',
-    name: 'Brihaspati / Guru (Jupiter)',
-    sanskritName: 'बृहस्पति / गुरु देव',
+    name: 'Guru / Brihaspati (Jupiter)',
+    sanskritName: 'गुरु / बृहस्पति देव',
     primaryMantra: 'Om Gram Greem Graum Sah Gurave Namaha',
     devanagariMantra: 'ॐ ग्रां ग्रीं ग्रौं सः गुरवे नमः',
     accent: '#ebb946',
     yantra: 'sriyantra',
     wikiQuery: 'Brihaspati Guru deity Hindu Navagraha',
-    sampleChants: ['Om Brim Brihaspataye Namaha', 'Om Gurave Namaha', 'Om Gram Greem Graum Sah Gurave Namaha'],
+    sampleChants: ['Om Gurave Namaha', 'Om Brim Brihaspataye Namaha', 'Gurur Brahma Gurur Vishnuh', 'Om Gram Greem Graum Sah Gurave Namaha'],
     images: [],
     phrases: [
-      'gram greem graum sah gurave', 'om brim brihaspataye', 'brim brihaspataye namaha',
-      'om brihaspataye namaha', 'om gurave namaha', 'gurave namah',
-      'गुरुवे नमः', 'गुरवे नमः', 'बृहस्पतये नमः', 'ॐ बृं बृहस्पतये नमः'
+      'gram greem graum sah gurave', 'om gram greem graum', 'om brim brihaspataye', 'brim brihaspataye namaha',
+      'om brihaspataye namaha', 'om brihaspati', 'om gurave namaha', 'om guruve namaha', 'gurave namah', 'guruve namah',
+      'gurur brahma gurur vishnuh', 'akhanda mandalakaram', 'devanam cha rishinam cha',
+      'om jai brihaspati deva', 'om jai guru deva', 'jai guru dev', 'guru dev', 'deva guru',
+      'गुरुवे नमः', 'गुरवे नमः', 'बृहस्पतये नमः', 'ॐ बृं बृहस्पतये नमः', 'गुरुर्ब्रह्मा गुरुर्विष्णुः'
     ],
     keywords: [
-      { word: 'brihaspati', weight: 14 }, { word: 'brihaspataye', weight: 14 }, { word: 'gurave', weight: 13 },
-      { word: 'gurav', weight: 12 }, { word: 'devaguru', weight: 12 }, { word: 'jupiter', weight: 10 },
-      { word: 'बृहस्पति', weight: 13 }, { word: 'बृहस्पतये', weight: 14 }, { word: 'गुरवे', weight: 13 }
+      { word: 'brihaspati', weight: 14 }, { word: 'brihaspataye', weight: 14 }, { word: 'brihaspatye', weight: 14 },
+      { word: 'brhaspati', weight: 14 }, { word: 'bruhaspati', weight: 14 }, { word: 'gurave', weight: 13 },
+      { word: 'guruve', weight: 13 }, { word: 'gurav', weight: 12 }, { word: 'devaguru', weight: 13 },
+      { word: 'gurudev', weight: 10 }, { word: 'gurur', weight: 12 }, { word: 'guru', weight: 9 },
+      { word: 'jupiter', weight: 11 }, { word: 'brim', weight: 8 },
+      { word: 'बृहस्पति', weight: 13 }, { word: 'बृहस्पतये', weight: 14 }, { word: 'गुरवे', weight: 13 }, { word: 'गुरु', weight: 10 }
     ]
   },
   {
@@ -802,9 +808,9 @@ export const BUILTIN_DEITIES = [
     wikiQuery: 'Shani Saturn deity Navagraha Hindu',
     sampleChants: ['Om Sam Shanishcharaya Namaha', 'Om Sham Shanishcharaya Namaha', 'Om Pram Preem Praum Sah Shanaischaraya Namaha'],
     images: [
-      { src: './assets/deities/shani_drive_1.jpg?v=23', caption: 'Black Lotus Beneath Saturn Rings', attribution: 'From Your Drive' },
-      { src: './assets/deities/shani_1.jpg?v=23', caption: 'Royal Sapphire Stillness', attribution: 'Bundled Devotional Art' },
-      { src: './assets/deities/shani_2.jpg?v=23', caption: 'Meditation Beneath the Stars', attribution: 'Bundled Devotional Art' }
+      { src: './assets/deities/shani_drive_1.jpg?v=24', caption: 'Black Lotus Beneath Saturn Rings', attribution: 'From Your Drive' },
+      { src: './assets/deities/shani_1.jpg?v=24', caption: 'Royal Sapphire Stillness', attribution: 'Bundled Devotional Art' },
+      { src: './assets/deities/shani_2.jpg?v=24', caption: 'Meditation Beneath the Stars', attribution: 'Bundled Devotional Art' }
     ],
     phrases: [
       'om sam shanishcharaya', 'sam shanishcharaya namah', 'sam shanishcharaya',
@@ -836,9 +842,9 @@ export const BUILTIN_DEITIES = [
     wikiQuery: 'Rahu Navagraha Hindu painting',
     sampleChants: ['Om Rang Rahave Namaha', 'Om Ram Rahave Namaha', 'Om Bhram Bhreem Bhraum Sah Rahave Namaha'],
     images: [
-      { src: './assets/deities/rahu_drive_1.jpg?v=23', caption: 'Serpent Throne & Cosmic Sky', attribution: 'From Your Drive' },
-      { src: './assets/deities/rahu_1.jpg?v=23', caption: 'Beneath the Shadowed Moon', attribution: 'Bundled Devotional Art' },
-      { src: './assets/deities/rahu_2.jpg?v=23', caption: 'Deep Indigo Meditation', attribution: 'Bundled Devotional Art' }
+      { src: './assets/deities/rahu_drive_1.jpg?v=24', caption: 'Serpent Throne & Cosmic Sky', attribution: 'From Your Drive' },
+      { src: './assets/deities/rahu_1.jpg?v=24', caption: 'Beneath the Shadowed Moon', attribution: 'Bundled Devotional Art' },
+      { src: './assets/deities/rahu_2.jpg?v=24', caption: 'Deep Indigo Meditation', attribution: 'Bundled Devotional Art' }
     ],
     phrases: [
       'om rang rahave', 'rang rahave namah', 'rang rahave', 'om ram rahave',
@@ -866,9 +872,9 @@ export const BUILTIN_DEITIES = [
     wikiQuery: 'Ketu Navagraha Hindu painting',
     sampleChants: ['Om Kem Ketave Namaha', 'Om Kem Ketve Namaha', 'Om Stram Streem Straum Sah Ketave Namaha'],
     images: [
-      { src: './assets/deities/ketu_drive_1.jpg?v=23', caption: 'Cosmic Lotus Meditation', attribution: 'From Your Drive' },
-      { src: './assets/deities/ketu_1.jpg?v=23', caption: 'Serene Cosmic Meditation', attribution: 'Bundled Devotional Art' },
-      { src: './assets/deities/ketu_2.jpg?v=23', caption: 'Smoky Indigo Temple Glow', attribution: 'Bundled Devotional Art' }
+      { src: './assets/deities/ketu_drive_1.jpg?v=24', caption: 'Cosmic Lotus Meditation', attribution: 'From Your Drive' },
+      { src: './assets/deities/ketu_1.jpg?v=24', caption: 'Serene Cosmic Meditation', attribution: 'Bundled Devotional Art' },
+      { src: './assets/deities/ketu_2.jpg?v=24', caption: 'Smoky Indigo Temple Glow', attribution: 'Bundled Devotional Art' }
     ],
     phrases: [
       'om kem ketve', 'kem ketve namah', 'om kem ketave', 'kem ketave namah',
@@ -1138,6 +1144,118 @@ export const BUILTIN_DEITIES = [
     keywords: [
       { word: 'mahakala', weight: 14 }, { word: 'bernagchen', weight: 13 }, { word: 'gonpo', weight: 11 },
       { word: 'महाकाल', weight: 14 }
+    ]
+  },
+
+  // =========================================================================
+  // SIKH / GURBANI (4)
+  // =========================================================================
+  {
+    id: 'waheguru',
+    category: 'sikh',
+    tradition: 'Sikh / Gurbani',
+    name: 'Waheguru (Ek Onkar)',
+    sanskritName: 'ੴ ਵਾਹਿਗੁਰੂ',
+    primaryMantra: 'Ik Onkar Satnam Karta Purakh',
+    devanagariMantra: 'ੴ ਸਤਿ ਨਾਮੁ ਕਰਤਾ ਪੁਰਖੁ · वाहेगुरु',
+    accent: '#f0a93a',
+    yantra: 'sun',
+    wikiQuery: 'Golden Temple Amritsar Harmandir Sahib sunset',
+    sampleChants: ['Waheguru Waheguru', 'Satnam Shri Waheguru', 'Ik Onkar Satnam', 'Sukhmani Sahib'],
+    images: [],
+    phrases: [
+      'ik onkar satnam', 'ek onkar satnam', 'satnam shri waheguru', 'satnam waheguru',
+      'waheguru waheguru', 'waheguru ji ka khalsa', 'waheguru ji ki fateh',
+      'aad sach jugad sach', 'nanak hosi bhi sach', 'sukhmani sukh amrit',
+      'simrau simar simar sukh pavau', 'hamri karo haath dai racha', 'anand bhaya meri maye',
+      'kirtan sohila', 'japji sahib', 'rehras sahib', 'chaupai sahib', 'sukhmani sahib', 'anand sahib',
+      'ੴ', 'वाहेगुरु', 'सतनाम वाहेगुरु', 'एक ओंकार'
+    ],
+    keywords: [
+      { word: 'waheguru', weight: 15 }, { word: 'vaheguru', weight: 15 }, { word: 'satnam', weight: 14 },
+      { word: 'onkar', weight: 14 }, { word: 'oankar', weight: 14 }, { word: 'ekonkar', weight: 14 },
+      { word: 'ikonkar', weight: 14 }, { word: 'karta', weight: 7 }, { word: 'nirbhau', weight: 14 },
+      { word: 'nirvair', weight: 14 }, { word: 'saibhang', weight: 14 }, { word: 'khalsa', weight: 12 },
+      { word: 'fateh', weight: 10 }, { word: 'sukhmani', weight: 14 }, { word: 'japji', weight: 14 },
+      { word: 'chaupai', weight: 12 }, { word: 'rehras', weight: 14 }, { word: 'sohila', weight: 13 },
+      { word: 'ਵਾਹਿਗੁਰੂ', weight: 15 }, { word: 'ਸਤਿਨਾਮ', weight: 14 }, { word: 'वाहेगुरु', weight: 15 }
+    ]
+  },
+  {
+    id: 'guru_nanak',
+    category: 'sikh',
+    tradition: 'Sikh / Gurbani',
+    name: 'Guru Nanak Dev Ji',
+    sanskritName: 'ਗੁਰੂ ਨਾਨਕ ਦੇਵ ਜੀ',
+    primaryMantra: 'Dhan Guru Nanak · Satguru Nanak Pargatya',
+    devanagariMantra: 'ਧੰਨ ਗੁਰੂ ਨਾਨਕ · धन गुरु नानक',
+    accent: '#e8b954',
+    yantra: 'lotus',
+    wikiQuery: 'Guru Nanak Dev Ji miniature painting Sikh art',
+    sampleChants: ['Dhan Guru Nanak', 'Satguru Nanak Pargatya', 'Pavan Guru Pani Pita'],
+    images: [],
+    phrases: [
+      'dhan guru nanak', 'satguru nanak pargatya', 'miti dhundh jag chanan hoa',
+      'nanak naam jahaj hai', 'pavan guru pani pita', 'mata dharat mahat',
+      'tera tera', 'jai guru nanak', 'धन गुरु नानक', 'ਗੁਰੂ ਨਾਨਕ'
+    ],
+    keywords: [
+      { word: 'nanak', weight: 15 }, { word: 'pargatya', weight: 14 }, { word: 'dhundh', weight: 12 },
+      { word: 'jahaj', weight: 10 }, { word: 'kartarpur', weight: 11 },
+      { word: 'ਨਾਨਕ', weight: 15 }, { word: 'नानक', weight: 14 }
+    ]
+  },
+  {
+    id: 'guru_gobind_singh',
+    category: 'sikh',
+    tradition: 'Sikh / Gurbani',
+    name: 'Guru Gobind Singh Ji',
+    sanskritName: 'ਗੁਰੂ ਗੋਬਿੰਦ ਸਿੰਘ ਜੀ',
+    primaryMantra: 'Deh Shiva Bar Mohe Ehai · Bole So Nihal',
+    devanagariMantra: 'ਦੇਹ ਸਿਵਾ ਬਰੁ ਮੋਹਿ ਇਹੈ · ਬੋਲੇ ਸੋ ਨਿਹਾਲ',
+    accent: '#d98c2b',
+    yantra: 'star',
+    wikiQuery: 'Guru Gobind Singh Sikh painting art',
+    sampleChants: ['Deh Shiva Bar Mohe Ehai', 'Bole So Nihal Sat Sri Akal', 'Jaap Sahib'],
+    images: [],
+    phrases: [
+      'deh shiva bar mohe ehai', 'shubh karman te kabhu na taron',
+      'bole so nihal', 'sat sri akal', 'sat shri akal',
+      'pritham bhagauti simar kai', 'chandi di var', 'jaap sahib',
+      'chakkar chihan ar baran jat', 'tav prasad savaiye', 'sravag sudh samuh sidhan',
+      'mitar pyare nu', 'haal mureedan da kehna', 'guru gobind singh',
+      'बोले सो निहाल', 'सत श्री अकाल', 'ਦੇਹ ਸਿਵਾ'
+    ],
+    keywords: [
+      { word: 'gobind', weight: 14 }, { word: 'nihal', weight: 14 }, { word: 'akal', weight: 11 },
+      { word: 'bhagauti', weight: 14 }, { word: 'chandi', weight: 10 }, { word: 'savaiye', weight: 14 },
+      { word: 'mureedan', weight: 13 }, { word: 'taron', weight: 10 }, { word: 'shiva bar', weight: 13 },
+      { word: 'ਗੋਬਿੰਦ', weight: 15 }, { word: 'गोबिंद', weight: 14 }
+    ]
+  },
+  {
+    id: 'harmandir_gurbani',
+    category: 'sikh',
+    tradition: 'Sikh / Gurbani',
+    name: 'Gurbani Shabads & Ardas',
+    sanskritName: 'ਗੁਰਬਾਣੀ / ਅਰਦਾਸ',
+    primaryMantra: 'Tu Mera Pita Tu Hai Mera Mata',
+    devanagariMantra: 'ਤੂ ਮੇਰਾ ਪਿਤਾ ਤੂਹੈ ਮੇਰਾ ਮਾਤਾ · ਤੂ ਮੇਰਾ ਰਾਖਾ',
+    accent: '#e0a943',
+    yantra: 'mandala',
+    wikiQuery: 'Sikh Gurdwara Harmandir Sahib art',
+    sampleChants: ['Tu Mera Pita Tu Hai Mera Mata', 'Tera Kiya Meetha Lage', 'Aukhi Ghadi Na Dekhan Deyi'],
+    images: [],
+    phrases: [
+      'tu mera pita tu hai mera mata', 'tera kiya meetha lage', 'aukhi ghadi na dekhan deyi',
+      'dukh bhanjani sahib', 'jo mange thakur apne te', 'lakh khushian patshahian',
+      'nanak naam chardi kala', 'tere bhane sarbat da bhala', 'ardas', 'gurbani'
+    ],
+    keywords: [
+      { word: 'gurbani', weight: 15 }, { word: 'ardas', weight: 14 }, { word: 'shabad', weight: 13 },
+      { word: 'sarbat', weight: 14 }, { word: 'chardi', weight: 13 }, { word: 'patshahian', weight: 14 },
+      { word: 'bhanjani', weight: 13 }, { word: 'meetha', weight: 9 }, { word: 'aukhi', weight: 13 },
+      { word: 'ਗੁਰਬਾਣੀ', weight: 15 }, { word: 'अरदास', weight: 14 }
     ]
   }
 ];

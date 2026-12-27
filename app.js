@@ -8,9 +8,9 @@
  *    after the 5–10s window or immediately upon a confident match.
  */
 
-import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=23';
-import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=23';
-import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=23';
+import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=24';
+import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=24';
+import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=24';
 import {
   getAllCustomImages,
   addCustomImage,
@@ -22,6 +22,7 @@ import {
 import { fetchPublicDomainImages, generateSacredYantraDataUri } from './gallery.js';
 
 const SETTINGS_KEY = 'md_settings_v5';
+const ONBOARDING_KEY = 'md_onboarding_done_v1';
 const DEFAULT_SETTINGS = {
   listenSec: 7,
   slideSec: 12,
@@ -30,6 +31,7 @@ const DEFAULT_SETTINGS = {
   geminiApiKey: '',
   browserWhisperEnabled: false,
   browserWhisperModel: 'Xenova/whisper-base.en',
+  browserWhisperCachedModels: [],
   wikiEnabled: false,
   eyesFreeGesture: true,
   chimeEnabled: true,
@@ -87,10 +89,18 @@ const el = (id) => document.getElementById(id);
 const els = {
   app: el('app'),
   views: {
+    onboarding: el('view-onboarding'),
     home: el('view-home'),
     listening: el('view-listening'),
     darshan: el('view-darshan')
   },
+  obWhisperModel: el('ob-whisper-model'),
+  obProgress: el('ob-progress'),
+  obProgressLabel: el('ob-progress-label'),
+  obProgressFill: el('ob-progress-fill'),
+  btnObDownload: el('btn-ob-download'),
+  btnObContinue: el('btn-ob-continue'),
+  btnObSkip: el('btn-ob-skip'),
   homeWindowLabel: el('home-window-label'),
   homeEngineDot: el('home-engine-dot'),
   homeEngineText: el('home-engine-text'),
@@ -180,15 +190,21 @@ function applySettingsToUI() {
   const hasEngine = isGeminiActive();
   if (els.homeEngineDot) els.homeEngineDot.classList.toggle('active-gemini', hasEngine);
   if (els.homeEngineText) {
+    const modelId = state.settings.browserWhisperModel || 'Xenova/whisper-base.en';
+    const isCached = (state.settings.browserWhisperCachedModels || []).includes(modelId);
     els.homeEngineText.innerHTML = state.hasLocalWhisper
       ? `Local Whisper Ready (FREE · Offline) · Listens <strong>${state.settings.listenSec}s</strong>`
       : state.browserWhisperReady
         ? `In-Browser Whisper Ready (FREE · Offline) · Listens <strong>${state.settings.listenSec}s</strong>`
-        : state.hasServerGeminiKey
-          ? `Gemini Audio Ready (env) · Mic off until tap · Listens <strong>${state.settings.listenSec}s</strong>`
-          : Boolean((state.settings.geminiApiKey || '').trim())
-            ? `Gemini Audio Ready · Mic off until tap · Listens <strong>${state.settings.listenSec}s</strong>`
-            : `Basic Browser Mic · Mic off until tap · Listens <strong>${state.settings.listenSec}s</strong>`;
+        : (state.browserWhisperLoading && isCached)
+          ? `Loading saved Whisper from device (no download)…`
+          : state.browserWhisperLoading
+            ? `Saving offline Whisper (one-time setup)…`
+            : state.hasServerGeminiKey
+              ? `Gemini Audio Ready (env) · Mic off until tap · Listens <strong>${state.settings.listenSec}s</strong>`
+              : Boolean((state.settings.geminiApiKey || '').trim())
+                ? `Gemini Audio Ready · Mic off until tap · Listens <strong>${state.settings.listenSec}s</strong>`
+                : `Basic Browser Mic · Mic off until tap · Listens <strong>${state.settings.listenSec}s</strong>`;
   }
   if (els.btnHomeSetupGemini) {
     els.btnHomeSetupGemini.classList.toggle('hidden', hasEngine || state.browserWhisperLoading);
@@ -305,11 +321,12 @@ function getPreviewThumb(deity) {
 }
 
 function renderQuickChips() {
-  // Show every deity that has local paintings right on Home with live thumbnails
+  // Show all photographed deities + Guru (Jupiter) + Waheguru right on Home
   const featuredIds = [
     'hanuman', 'shiva', 'ganesha', 'rama', 'vishnu', 'krishna',
     'durga', 'lakshmi', 'parvati', 'kaal_bhairav', 'batuk_bhairav',
-    'surya', 'chandra', 'mangala', 'shani', 'rahu', 'ketu'
+    'surya', 'chandra', 'mangala', 'brihaspati', 'shani', 'rahu', 'ketu',
+    'waheguru'
   ];
   const featured = featuredIds
     .map((id) => state.allDeities.find((d) => d.id === id))
@@ -318,9 +335,14 @@ function renderQuickChips() {
   els.quickChips.innerHTML = featured
     .map((d) => {
       const thumb = getPreviewThumb(d);
-      const shortName = d.name.replace(/\s*\(.*?\)/, '').replace(/^(Lord|Goddess)\s+/, '');
+      const shortName = d.id === 'brihaspati'
+        ? 'Guru (Jupiter)'
+        : d.id === 'waheguru'
+          ? 'Waheguru'
+          : d.name.replace(/\s*\(.*?\)/, '').replace(/^(Lord|Goddess)\s+/, '');
       const count = (d.images?.length || 0) + (state.customImagesByDeity[d.id]?.length || 0);
-      return `<button class="quick-chip quick-chip-photo" data-deity-id="${d.id}" title="${escapeHtml(d.name)} (${count} paintings)">
+      const artTitle = count > 0 ? `${count} paintings` : 'Sacred yantra';
+      return `<button class="quick-chip quick-chip-photo" data-deity-id="${d.id}" title="${escapeHtml(d.name)} (${artTitle})">
         <img src="${thumb}" alt="" class="chip-thumb" />
         <span>${escapeHtml(shortName)}</span>
       </button>`;
@@ -341,7 +363,8 @@ function renderRepoTabs() {
     hindu: state.allDeities.filter((d) => d.category === 'hindu').length,
     bhairav: state.allDeities.filter((d) => d.category === 'bhairav').length,
     navagraha: state.allDeities.filter((d) => d.category === 'navagraha').length,
-    buddhist: state.allDeities.filter((d) => d.category === 'buddhist').length
+    buddhist: state.allDeities.filter((d) => d.category === 'buddhist').length,
+    sikh: state.allDeities.filter((d) => d.category === 'sikh').length
   };
 
   els.repoTabs.innerHTML = CATEGORIES.map(
@@ -358,6 +381,32 @@ function renderRepoTabs() {
       renderRepoList();
     });
   });
+}
+
+const RELIGION_GROUPS = [
+  { id: 'hindu', label: 'Hinduism — Gods & Goddesses' },
+  { id: 'bhairav', label: 'Bhairav Tradition' },
+  { id: 'navagraha', label: 'Navagraha — All 9 Planets (incl. Guru)' },
+  { id: 'buddhist', label: 'Buddhism & Tibetan Deities' },
+  { id: 'sikh', label: 'Sikhism — Gurbani & Shabads' }
+];
+
+function renderDeityCardHtml(d) {
+  const localCount = (d.images?.length || 0) + (state.customImagesByDeity[d.id]?.length || 0);
+  const mantraCount = getMantrasForDeity(d.id).length || 1;
+  const artText = localCount > 0 ? `${localCount} painting${localCount > 1 ? 's' : ''}` : 'Sacred yantra';
+  const countText = `${mantraCount} mantra${mantraCount > 1 ? 's' : ''} · ${artText}`;
+  return `
+    <div class="deity-card">
+      <img class="deity-thumb" src="${getPreviewThumb(d)}" alt="${escapeHtml(d.name)}" data-open="${d.id}" loading="lazy" />
+      <div class="deity-card-body" data-open="${d.id}">
+        <div class="deity-card-name">${escapeHtml(d.name)}</div>
+        <div class="deity-card-meta">${escapeHtml(d.tradition)} · ${countText}</div>
+        <div class="deity-card-mantra">${escapeHtml(d.primaryMantra)}</div>
+      </div>
+      <button class="card-add-photo" data-add-photo="${d.id}" title="Add your own photo">+ Photo</button>
+    </div>
+  `;
 }
 
 function renderRepoList() {
@@ -395,25 +444,26 @@ function renderRepoList() {
     );
   });
 
-  els.repoList.innerHTML = list
-    .map((d) => {
-      const localCount = (d.images?.length || 0) + (state.customImagesByDeity[d.id]?.length || 0);
-      const mantraCount = getMantrasForDeity(d.id).length || 1;
-      const artText = localCount > 0 ? `${localCount} painting${localCount > 1 ? 's' : ''}` : 'Sacred yantra';
-      const countText = `${mantraCount} mantra${mantraCount > 1 ? 's' : ''} · ${artText}`;
+  if (state.repoCategory === 'all') {
+    const sectionsHtml = RELIGION_GROUPS.map((group) => {
+      const items = list.filter((d) => d.category === group.id);
+      if (!items.length) return '';
       return `
-        <div class="deity-card">
-          <img class="deity-thumb" src="${getPreviewThumb(d)}" alt="${escapeHtml(d.name)}" data-open="${d.id}" loading="lazy" />
-          <div class="deity-card-body" data-open="${d.id}">
-            <div class="deity-card-name">${escapeHtml(d.name)}</div>
-            <div class="deity-card-meta">${escapeHtml(d.tradition)} · ${countText}</div>
-            <div class="deity-card-mantra">${escapeHtml(d.primaryMantra)}</div>
-          </div>
-          <button class="card-add-photo" data-add-photo="${d.id}" title="Add your own photo">+ Photo</button>
+        <div class="repo-section-header">
+          <span>${escapeHtml(group.label)}</span>
+          <span class="repo-section-count">${items.length}</span>
         </div>
+        ${items.map(renderDeityCardHtml).join('')}
       `;
-    })
-    .join('');
+    }).join('');
+    const otherItems = list.filter((d) => !RELIGION_GROUPS.some((g) => g.id === d.category));
+    const otherHtml = otherItems.length
+      ? `<div class="repo-section-header"><span>Other / Custom</span><span class="repo-section-count">${otherItems.length}</span></div>${otherItems.map(renderDeityCardHtml).join('')}`
+      : '';
+    els.repoList.innerHTML = sectionsHtml + otherHtml || `<div class="setting-desc" style="padding:18px;text-align:center;">No matching deities or prayers found.</div>`;
+  } else {
+    els.repoList.innerHTML = list.map(renderDeityCardHtml).join('') || `<div class="setting-desc" style="padding:18px;text-align:center;">No matching deities or prayers found.</div>`;
+  }
 
   els.repoList.querySelectorAll('[data-open]').forEach((node) => {
     node.addEventListener('click', () => {
@@ -599,38 +649,76 @@ function initBrowserWhisper(force = false) {
   state.settings.browserWhisperEnabled = true;
   saveSettings();
 
+  const modelId = state.settings.browserWhisperModel || 'Xenova/whisper-base.en';
+  const alreadyCached = (state.settings.browserWhisperCachedModels || []).includes(modelId);
+  const initialMsg = alreadyCached
+    ? 'Loading saved offline Whisper from device (no download)…'
+    : 'Downloading offline Whisper (one-time setup)…';
+
+  // Ask browser for persistent storage so cached Whisper weights are never evicted
+  if (navigator.storage?.persist) {
+    navigator.storage.persist().catch(() => {});
+  }
+
   if (els.browserWhisperProgress) els.browserWhisperProgress.classList.remove('hidden');
-  if (els.browserWhisperLabel) els.browserWhisperLabel.textContent = 'Preparing offline Whisper model…';
-  if (els.browserWhisperFill) els.browserWhisperFill.style.width = '8%';
+  if (els.browserWhisperLabel) els.browserWhisperLabel.textContent = initialMsg;
+  if (els.browserWhisperFill) els.browserWhisperFill.style.width = alreadyCached ? '45%' : '8%';
+  if (els.obProgress) els.obProgress.classList.remove('hidden');
+  if (els.obProgressLabel) els.obProgressLabel.textContent = initialMsg;
+  if (els.obProgressFill) els.obProgressFill.style.width = alreadyCached ? '45%' : '8%';
 
   try {
-    const worker = new Worker('./browser-whisper-worker.js?v=23', { type: 'module' });
+    const worker = new Worker('./browser-whisper-worker.js?v=24', { type: 'module' });
     state.browserWhisperWorker = worker;
 
     worker.addEventListener('message', (event) => {
       const msg = event.data || {};
-      if (msg.type === 'progress') {
+      if (msg.type === 'status' && msg.message) {
+        if (els.browserWhisperLabel) els.browserWhisperLabel.textContent = msg.message;
+        if (els.obProgressLabel) els.obProgressLabel.textContent = msg.message;
+      } else if (msg.type === 'progress') {
         const pct = typeof msg.progress === 'number' ? msg.progress : null;
         if (pct !== null) {
-          if (els.browserWhisperFill) els.browserWhisperFill.style.width = `${Math.max(8, pct)}%`;
-          if (els.browserWhisperLabel) {
-            els.browserWhisperLabel.textContent = `Downloading offline Whisper… ${pct}%`;
-          }
+          const w = `${Math.max(8, pct)}%`;
+          const lbl = msg.fromCache
+            ? `Loading saved Whisper from device… ${pct}%`
+            : `Downloading offline Whisper (one-time)… ${pct}%`;
+          if (els.browserWhisperFill) els.browserWhisperFill.style.width = w;
+          if (els.browserWhisperLabel) els.browserWhisperLabel.textContent = lbl;
+          if (els.obProgressFill) els.obProgressFill.style.width = w;
+          if (els.obProgressLabel) els.obProgressLabel.textContent = lbl;
         }
       } else if (msg.type === 'ready') {
         state.browserWhisperLoading = false;
         state.browserWhisperReady = true;
+        const cachedList = new Set(state.settings.browserWhisperCachedModels || []);
+        if (msg.model) cachedList.add(msg.model);
+        state.settings.browserWhisperCachedModels = Array.from(cachedList);
+        saveSettings();
         if (els.browserWhisperFill) els.browserWhisperFill.style.width = '100%';
+        if (els.obProgressFill) els.obProgressFill.style.width = '100%';
+        if (els.obProgressLabel) els.obProgressLabel.textContent = 'Offline Whisper ready!';
         setTimeout(() => {
           if (els.browserWhisperProgress) els.browserWhisperProgress.classList.add('hidden');
-        }, 700);
+        }, 500);
         applySettingsToUI();
-        const pInfo = msg.promptTokenCount ? ` (mantra bias: ${msg.promptTokenCount} tokens)` : '';
-        showToast(`Offline Whisper ready${pInfo}! Zero network needed.`);
+        if (!msg.fromCache) {
+          const pInfo = msg.promptTokenCount ? ` (mantra bias: ${msg.promptTokenCount} tokens)` : '';
+          showToast(`Offline Whisper saved locally${pInfo}! Zero future downloads.`);
+        }
+        if (state.view === 'onboarding') {
+          try { localStorage.setItem(ONBOARDING_KEY, '1'); } catch {}
+          setTimeout(() => switchView('home'), 450);
+        }
       } else if (msg.type === 'error') {
         state.browserWhisperLoading = false;
         state.browserWhisperReady = false;
         if (els.browserWhisperProgress) els.browserWhisperProgress.classList.add('hidden');
+        if (els.obProgressLabel) els.obProgressLabel.textContent = `Download error: ${msg.error}`;
+        if (els.btnObDownload) {
+          els.btnObDownload.disabled = false;
+          els.btnObDownload.textContent = 'Retry Download';
+        }
         showToast(`Offline Whisper failed: ${msg.error}`, 3500);
         applySettingsToUI();
       } else if (msg.type === 'result' && msg.requestId) {
@@ -1521,6 +1609,23 @@ function bindSettingsControls() {
     saveSettings();
   });
 
+  const btnReplayOnboarding = el('btn-replay-onboarding');
+  if (btnReplayOnboarding) {
+    btnReplayOnboarding.addEventListener('click', () => {
+      closeSheet(els.sheetSettings);
+      if (els.obWhisperModel) els.obWhisperModel.value = state.settings.browserWhisperModel || 'Xenova/whisper-base.en';
+      if (els.btnObDownload) {
+        els.btnObDownload.disabled = false;
+        els.btnObDownload.textContent = state.browserWhisperReady
+          ? 'Model Ready — Enter App'
+          : 'Download Offline Model & Begin';
+      }
+      if (els.btnObContinue) els.btnObContinue.classList.add('hidden');
+      if (els.obProgress) els.obProgress.classList.toggle('hidden', !state.browserWhisperLoading);
+      switchView('onboarding');
+    });
+  }
+
   const btnForceRefresh = el('btn-force-refresh');
   if (btnForceRefresh) {
     btnForceRefresh.addEventListener('click', async () => {
@@ -1539,7 +1644,7 @@ function bindSettingsControls() {
         // continue with forced reload
       }
       const u = new URL(location.href);
-      u.searchParams.set('v', '23');
+      u.searchParams.set('v', '24');
       location.replace(u.toString());
     });
   }
@@ -1697,7 +1802,7 @@ function wireEvents() {
     const deity = {
       id,
       category,
-      tradition: category === 'buddhist' ? 'Tibetan / Buddhist' : category === 'navagraha' ? 'Navagraha' : 'Custom',
+      tradition: category === 'buddhist' ? 'Tibetan / Buddhist' : category === 'sikh' ? 'Sikh / Gurbani' : category === 'navagraha' ? 'Navagraha' : 'Custom',
       name,
       sanskritName: name,
       primaryMantra: mantra,
@@ -1723,6 +1828,42 @@ function wireEvents() {
   }
     showToast(`Saved ${name} to your repository`);
   });
+
+  if (els.btnObDownload) {
+    els.btnObDownload.addEventListener('click', () => {
+      if (state.browserWhisperReady) {
+        try { localStorage.setItem(ONBOARDING_KEY, '1'); } catch {}
+        switchView('home');
+        return;
+      }
+      if (els.obWhisperModel) {
+        state.settings.browserWhisperModel = els.obWhisperModel.value;
+        const setSel = el('set-browser-whisper-model');
+        if (setSel) setSel.value = els.obWhisperModel.value;
+      }
+      state.settings.browserWhisperEnabled = true;
+      saveSettings();
+      const bwToggle = el('set-browser-whisper');
+      if (bwToggle) bwToggle.checked = true;
+      els.btnObDownload.disabled = true;
+      els.btnObDownload.textContent = 'Downloading Model…';
+      if (els.btnObContinue) els.btnObContinue.classList.remove('hidden');
+      try { localStorage.setItem(ONBOARDING_KEY, '1'); } catch {}
+      initBrowserWhisper(true);
+    });
+  }
+  if (els.btnObContinue) {
+    els.btnObContinue.addEventListener('click', () => {
+      try { localStorage.setItem(ONBOARDING_KEY, '1'); } catch {}
+      switchView('home');
+    });
+  }
+  if (els.btnObSkip) {
+    els.btnObSkip.addEventListener('click', () => {
+      try { localStorage.setItem(ONBOARDING_KEY, '1'); } catch {}
+      switchView('home');
+    });
+  }
 
   setupStageGestures();
 }
@@ -1761,11 +1902,18 @@ async function init() {
   }
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=23').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=24').then((reg) => {
       reg.update().catch(() => {});
     }).catch(() => {});
   }
-  if (!state.hasLocalWhisper && state.settings.browserWhisperEnabled) {
+
+  // First-run onboarding prompt for downloading the one-time free offline Whisper model
+  let onboardingDone = false;
+  try { onboardingDone = localStorage.getItem(ONBOARDING_KEY) === '1'; } catch {}
+  if (!onboardingDone && !state.hasLocalWhisper && !state.browserWhisperReady && !state.settings.browserWhisperEnabled) {
+    if (els.obWhisperModel) els.obWhisperModel.value = state.settings.browserWhisperModel || 'Xenova/whisper-base.en';
+    switchView('onboarding');
+  } else if (!state.hasLocalWhisper && state.settings.browserWhisperEnabled) {
     initBrowserWhisper(false);
   }
 }
