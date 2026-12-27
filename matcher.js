@@ -14,7 +14,7 @@
  * Returns { deity, matchedMantra, confidence, score, matchedToken } or null.
  */
 
-import { getMantrasForDeity } from './mantra-library.js?v=25';
+import { getMantrasForDeity } from './mantra-library.js?v=26';
 
 // Words shared across dozens of mantras — excluded from distinctive token overlap
 const GENERIC_MANTRA_TOKENS = new Set([
@@ -196,7 +196,7 @@ function applyDisambiguationBoosts(rawLower, normalized, rawTokens, deityId, cur
   if (deityId === 'durga' && has(/\bmangala[iy]?\b/) && !rawHas(/\b(sarva|durga|durge|shive|narayani|gauri|tryambake)\b/)) {
     score = 0;
   }
-  if (deityId === 'mangala' && has(/\bmangal[a-z]*\b/) && rawHas(/\b(sarva|narayani|shive|mangalye|tryambake|gauri|pavan\s*tanay|murti\s*roop|ki\s*seva|sun\s*meri\s*devi|girija\s*suvan)\b/)) {
+  if (deityId === 'mangala' && has(/\bmangal[a-z]*\b/) && rawHas(/\b(sarva|narayani|shive|mangalye|tryambake|gauri|pavan\s*tanay|murti\s*roop|ki\s*seva|sun\s*meri\s*devi|girija\s*suvan|jaidev|jai\s*dev|mangal\s*murti)\b/)) {
     score = 0;
   } else if (deityId === 'mangala' && has(/\bmangala[iy]?\b/)) {
     score += 22;
@@ -327,16 +327,26 @@ function applyDisambiguationBoosts(rawLower, normalized, rawTokens, deityId, cur
   if (deityId === 'durga' && rawHas(/\b(saptashati|ya\s*devi\s*sarva|jayanti\s*mangala|ayi\s*giri\s*nandini|ai\s*giri\s*nandini|jai\s*ambe\s*gauri|namo\s*namo\s*durge|jagdambe\s*kali)\b/)) {
     score += 30;
   }
-  // Shiva Chalisa ("Jai Ganesh Girija Suvan") & Shiva Aarti ("Om Jai Shiv Omkara") & Tandava
-  if (deityId === 'shiva' && rawHas(/\b(girija\s*suvan|girija\s*pati|shiv\s*omkara|jatatavi|namamisha|lingam|tridalam|bilvam|nagendra\s*haraya)\b/)) {
-    score += 30;
+  // Shiva Chalisa ("Jai Ganesh Girija Suvan"), Shiva Aarti, Tandava, & Rudrashtakam ("Namamish Ishan Nirvan Rupam")
+  if (deityId === 'shiva' && rawHas(/\b(girija\s*suvan|girija\s*pati|shiv\s*omkara|jatatavi|namamish\w*|ishan\s*nirvan|nirvan\w*\s*rupam|lingam|tridalam|bilvam|nagendra\s*haraya|tryambakam)\b/)) {
+    score += 32;
   }
   if (deityId === 'ganesha' && rawHas(/\bgirija\s*suvan\b/)) {
     score = 0;
   }
-  // Ganesha Aarti / Chalisa
-  if (deityId === 'ganesha' && rawHas(/\b(jai\s*ganesh\s*deva|sukh\s*karta\s*dukh\s*harta|sadgun\s*sadan|pranamya\s*shirasa|atharvashirsha)\b/)) {
-    score += 30;
+  // Ganesha Aarti / Chalisa / Marathi Aarti ("Jaidev Jaidev Jai Mangal Murti", "Sukharta Dokkharata")
+  if (deityId === 'ganesha' && rawHas(/\b(jai\s*ganesh\s*deva|sukh\s*karta\s*dukh\s*harta|sukharta|dokk?harata|vaiknachi|vighnachi|jaidev\s*jaidev|jai\s*dev\s*jai\s*dev|mangal\s*murti|sadgun\s*sadan|pranamya\s*shirasa|atharvashirsha)\b/)) {
+    score += 34;
+  }
+  // Gayatri Mahamantra routes to Lord Surya (per user preference) unless Gayatri Mata Aarti/Chalisa is chanted
+  if (rawHas(/\b(bhur\s*bhuvah|savit+ur|varen[ei]yam|bhargo\s*devasya|dhiyo\s*yo\s*nah)\b/) && !rawHas(/\b(gayatri\s*mata|gayatri\s*chalisa|jayati\s*jay\s*gayatri)\b/)) {
+    if (deityId === 'surya') score += 36;
+    if (deityId === 'gayatri') score = 0;
+  }
+  // "Om Namo Bhagavate Vasudevaya" & "Shriman Narayan Narayan Hari Hari" route to Lord Vishnu
+  if (rawHas(/\b(namo\s*bhagavate\s*vasudevaya|shriman\s*narayan\w*|narayan\w*\s*hari\s*hari)\b/) && !rawHas(/\b(hare\s*krishna|govinda|murari|damodara|kunj\s*bihari|kleem)\b/)) {
+    if (deityId === 'vishnu') score += 36;
+    if (deityId === 'krishna') score = 0;
   }
   // Lakshmi / Saraswati / Shani / Rama / Krishna major prayers
   if (deityId === 'lakshmi' && rawHas(/\b(jai\s*lakshmi\s*mata|namastestu\s*mahamaye|kanakadhara|hiranyavarnam|sri\s*suktam)\b/)) {

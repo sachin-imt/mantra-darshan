@@ -115,12 +115,15 @@ export const BUILTIN_DEITIES = [
     phrases: [
       'gam ganapataye namaha', 'ganapataye namah', 'om gammam gannapateanamaha', 'gannapateanamaha',
       'om gum ganapataye', 'om gum gantapaye', 'gantapaye namah', 'om gammam',
+      'jaidev jaidev jai mangal murti', 'jai dev jai dev jai mangal murti', 'jai mangal murti', 'mangal murti',
+      'sukharta dokkharata dhyachah vaiknachi', 'sukharta dokkharata', 'sukh karta dukh harta', 'vaiknachi',
       'vakratunda mahakaya', 'ganpati bappa morya', 'shri ganeshaya namaha', 'om ganeshaya',
-      'गं गणपतये नमः', 'वक्रतुण्ड महाकाय', 'गणपति बप्पा मोरया'
+      'गं गणपतये नमः', 'वक्रतुण्ड महाकाय', 'गणपति बप्पा मोरया', 'जय देव जय देव जय मंगल मूर्ति'
     ],
     keywords: [
       { word: 'ganapataye', weight: 13 }, { word: 'gannapateanamaha', weight: 15 }, { word: 'gannapate', weight: 14 },
-      { word: 'gantapaye', weight: 14 }, { word: 'ganpati', weight: 12 }, { word: 'ganapati', weight: 12 },
+      { word: 'gantapaye', weight: 14 }, { word: 'jaidev', weight: 14 }, { word: 'sukharta', weight: 15 },
+      { word: 'dokkharata', weight: 15 }, { word: 'vaiknachi', weight: 15 }, { word: 'ganpati', weight: 12 }, { word: 'ganapati', weight: 12 },
       { word: 'ganesha', weight: 12 }, { word: 'ganesh', weight: 11 }, { word: 'ganeshaya', weight: 12 },
       { word: 'vinayaka', weight: 11 }, { word: 'vinayak', weight: 10 }, { word: 'vakratunda', weight: 11 },
       { word: 'vighnaharta', weight: 11 }, { word: 'gajanana', weight: 10 }, { word: 'lambodara', weight: 10 },
@@ -305,11 +308,14 @@ export const BUILTIN_DEITIES = [
       { src: './assets/deities/vishnu_1.jpg?v=24', caption: 'Sheshanaga Cosmic Sanctuary', attribution: 'Uploaded Artwork' }
     ],
     phrases: [
-      'om namo narayanaya', 'namo narayana', 'shantakaram bhujagashayanam',
-      'om vishnave namaha', 'vishnu sahasranama', 'नमो नारायणाय', 'विष्णवे नमः'
+      'om namo narayanaya', 'namo narayana', 'om namo bhagavate vasudevaya', 'namo bhagavate vasudevaya',
+      'shriman narayan narayana hari hari', 'shriman narayan', 'narayan narayan hari hari',
+      'shantakaram bhujagashayanam', 'om vishnave namaha', 'vishnu sahasranama',
+      'नमो नारायणाय', 'विष्णवे नमः', 'ॐ नमो भगवते वासुदेवाय', 'श्रीमन्नारायण नारायण हरि हरि'
     ],
     keywords: [
       { word: 'narayanaya', weight: 13 }, { word: 'narayana', weight: 12 }, { word: 'narayan', weight: 11 },
+      { word: 'shriman', weight: 12 }, { word: 'vasudevaya', weight: 13 }, { word: 'bhagavate', weight: 10 },
       { word: 'vishnave', weight: 13 }, { word: 'vishnu', weight: 12 }, { word: 'shantakaram', weight: 11 },
       { word: 'padmanabha', weight: 11 }, { word: 'achyuta', weight: 10 }, { word: 'damodara', weight: 9 },
       { word: 'विष्णु', weight: 12 }, { word: 'नारायण', weight: 12 }, { word: 'नारायणाय', weight: 13 }
@@ -647,13 +653,17 @@ export const BUILTIN_DEITIES = [
       'hram hreem hraum sah suryaya', 'om ghrini suryaya', 'ghrini suryaya namaha',
       'om suryaya namaha', 'suryaya namah', 'om surya devaya', 'surya devaya namaha',
       'om suri devayam', 'suri devayam', 'om surya dev',
+      'om bhur bhuvah svah', 'om bhur bhuvah suva', 'tat savitur varenyam', 'tat savittur vareneyam',
+      'bhargo devasya dhimahi', 'dhiyo yo nah prachodayat', 'gayatri mantra',
       'aditya hridayam', 'om adityaya namaha',
-      'jai surya dev', 'सूर्याय नमः', 'ॐ घृणि सूर्याय नमः', 'आदित्य हृदय'
+      'jai surya dev', 'सूर्याय नमः', 'ॐ घृणि सूर्याय नमः', 'आदित्य हृदय', 'ॐ भूर्भुवः स्वः तत्सवितुर्वरेण्यं'
     ],
     keywords: [
       { word: 'suryaya', weight: 14 }, { word: 'surya', weight: 12 }, { word: 'suryadev', weight: 14 },
       { word: 'suryadevaya', weight: 14 }, { word: 'suryadevayam', weight: 14 },
       { word: 'suri', weight: 11 }, { word: 'devayam', weight: 8 }, { word: 'ghrini', weight: 12 },
+      { word: 'savitur', weight: 13 }, { word: 'savittur', weight: 13 }, { word: 'varenyam', weight: 13 },
+      { word: 'vareneyam', weight: 13 }, { word: 'bhargo', weight: 12 }, { word: 'bhuvah', weight: 11 },
       { word: 'aditya', weight: 11 }, { word: 'adityaya', weight: 12 }, { word: 'bhaskara', weight: 11 },
       { word: 'ravi', weight: 9 }, { word: 'savita', weight: 9 }, { word: 'सूर्य', weight: 12 },
       { word: 'सूर्याय', weight: 14 }, { word: 'घृणि', weight: 12 }, { word: 'आदित्य', weight: 11 }

@@ -42,6 +42,7 @@ export const MANTRA_LIBRARY = {
     { type: 'Shiva Chalisa', text: 'Jai Ganesh Girija Suvan Mangal Mool Sujan Kahat Ayodhya Das Tum Dehu Abhay Vardan', devanagari: 'जय गणेश गिरिजा सुवन' },
     { type: 'Shiva Chalisa Chaupai', text: 'Jai Girija Pati Deen Dayala Sada Karat Santan Pratipala', devanagari: 'जय गिरिजापति दीन दयाला' },
     { type: 'Rudrashtakam', text: 'Namamisha Mishana Nirvana Rupam Vibhum Vyapakam Brahma Veda Svarupam', devanagari: 'नमामीशमीशान निर्वाणरूपं' },
+    { type: 'Rudrashtakam (Variant)', text: 'Namamish Ishan Nirvan Rupam', devanagari: 'नमामीशमीशान निर्वाणरूपं' },
     { type: 'Lingashtakam', text: 'Brahma Murari Surarchita Lingam Nirmala Bhashita Shobhita Lingam', devanagari: 'ब्रह्ममुरारिसुरार्चितलिङ्गं' },
     { type: 'Bilvashtakam', text: 'Tridalam Trigunakaram Trinetram Cha Triyayudham Trijanma Papa Samharam Eka Bilvam Shivarpanam', devanagari: 'त्रिदलं त्रिगुणाकारं त्रिनेत्रं च त्रियायुधम्' },
     { type: 'Shiva Panchakshara', text: 'Nagendra Haraya Trilochanaya Bhasmanga Ragaya Maheshvaraya', devanagari: 'नागेन्द्रहाराय त्रिलोचनाय' },
@@ -55,6 +56,7 @@ export const MANTRA_LIBRARY = {
     { type: 'Short Mool', text: 'Om Shri Ganeshaya Namaha', devanagari: 'ॐ श्री गणेशाय नमः' },
     { type: 'Ganesh Aarti', text: 'Jai Ganesh Jai Ganesh Jai Ganesh Deva Mata Jaki Parvati Pita Mahadeva', devanagari: 'जय गणेश जय गणेश जय गणेश देवा' },
     { type: 'Sukh Karta Aarti', text: 'Sukh Karta Dukh Harta Varta Vighnachi Nurvi Purvi Prem Krupa Jayachi', devanagari: 'सुखकर्ता दुखहर्ता वार्ता विघ्नाची' },
+    { type: 'Jai Dev Mangal Murti Aarti', text: 'Jaidev Jaidev Jai Mangal Murti Darshan Matre Man Kamna Purti', devanagari: 'जय देव जय देव जय मंगल मूर्ति' },
     { type: 'Ganesh Chalisa', text: 'Jai Ganapati Sadgun Sadan Kavi Var Badan Kripal Vighna Haran Mangal Karan Jai Jai Girijalal', devanagari: 'जय गणपति सदगुण सदन' },
     { type: 'Sankat Nashan Stotram', text: 'Pranamya Shirasa Devam Gauri Putram Vinayakam Bhaktavasam Smarennityam Ayuh Kamartha Siddhaye', devanagari: 'प्रणम्य शिरसा देवं गौरीपुत्रं विनायकम्' },
     { type: 'Ganapati Atharvashirsha', text: 'Om Namaste Ganapataye Tvameva Pratyaksham Tattvamasi', devanagari: 'ॐ नमस्ते गणपतये' },
@@ -64,7 +66,6 @@ export const MANTRA_LIBRARY = {
     { type: 'Popular Chant', text: 'Ganpati Bappa Morya', devanagari: 'गणपति बप्पा मोरया' }
   ],
   krishna: [
-    { type: 'Mool Mantra', text: 'Om Namo Bhagavate Vasudevaya', devanagari: 'ॐ नमो भगवते वासुदेवाय' },
     { type: 'Beej Mantra', text: 'Om Kleem Krishnaya Namaha', devanagari: 'ॐ क्लीं कृष्णाय नमः' },
     { type: 'Hare Krishna Mahamantra', text: 'Hare Krishna Hare Krishna Krishna Krishna Hare Hare Hare Rama Hare Rama Rama Rama Hare Hare', devanagari: 'हरे कृष्ण हरे कृष्ण कृष्ण कृष्ण हरे हरे' },
     { type: 'Krishna Aarti', text: 'Aarti Kunj Bihari Ki Shri Girdhar Krishna Murari Ki', devanagari: 'आरती कुंज बिहारी की' },
@@ -130,6 +131,8 @@ export const MANTRA_LIBRARY = {
   ],
   vishnu: [
     { type: 'Ashtakshari', text: 'Om Namo Narayanaya', devanagari: 'ॐ नमो नारायणाय' },
+    { type: 'Dwadashakshari', text: 'Om Namo Bhagavate Vasudevaya', devanagari: 'ॐ नमो भगवते वासुदेवाय' },
+    { type: 'Shriman Narayan Chant', text: 'Shriman Narayan Narayan Hari Hari', devanagari: 'श्रीमन्नारायण नारायण हरि हरि' },
     { type: 'Short Mool', text: 'Om Vishnave Namaha', devanagari: 'ॐ विष्णवे नमः' },
     { type: 'Om Jai Jagdish Aarti', text: 'Om Jai Jagdish Hare Swami Jai Jagdish Hare Bhakt Jano Ke Sankat Dash Jano Ke Sankat Kshan Mein Door Kare', devanagari: 'ॐ जय जगदीश हरे स्वामी जय जगदीश हरे' },
     { type: 'Vishnu Sahasranamam Dhyana', text: 'Shuklam Baradharam Vishnum Shashi Varnam Chaturbhujam Prasanna Vadanam Dhyayet Sarva Vighnopa Shantaye', devanagari: 'शुक्लाम्बरधरं विष्णुं शशिवर्णं चतुर्भुजम्' },
@@ -178,7 +181,6 @@ export const MANTRA_LIBRARY = {
     { type: 'Popular Chant', text: 'Radhe Radhe Barsane Wali Radhe', devanagari: 'राधे राधे' }
   ],
   gayatri: [
-    { type: 'Gayatri Mahamantra', text: 'Om Bhur Bhuvah Svah Tat Savitur Varenyam Bhargo Devasya Dhimahi Dhiyo Yo Nah Prachodayat', devanagari: 'ॐ भूर्भुवः स्वः तत्सवितुर्वरेण्यं भर्गो देवस्य धीमहि धियो यो नः प्रचोदयात्' },
     { type: 'Gayatri Aarti', text: 'Jayati Jay Gayatri Mata Jayati Jay Gayatri Mata', devanagari: 'जयति जय गायत्री माता' },
     { type: 'Gayatri Chalisa', text: 'Hreem Shreem Kleem Medha Prabha Jeevan Jyoti Prachand', devanagari: 'ह्रीं श्रीं क्लीं मेधा प्रभा' }
   ],
@@ -233,6 +235,7 @@ export const MANTRA_LIBRARY = {
     { type: 'Surya Ashtakam', text: 'Adideva Namastubhyam Prasida Mama Bhaskara Divakara Namastubhyam Prabhakara Namostute', devanagari: 'आदिदेव नमस्तुभ्यं प्रसीद मम भास्कर' },
     { type: 'Surya Aarti', text: 'Jai Kashyap Nandan Om Jai Aditya', devanagari: 'जय कश्यप नंदन ॐ जय आदित्य' },
     { type: 'Navagraha Stotram', text: 'Japa Kusuma Sankasham Kashyapeyam Mahadyutim Tamorim Sarva Papaghnam Pranatosmi Divakaram', devanagari: 'जपाकुसुमसंकाशं काश्यपेयं महाद्युतिम्' },
+    { type: 'Gayatri Mahamantra', text: 'Om Bhur Bhuvah Svah Tat Savitur Varenyam Bhargo Devasya Dhimahi Dhiyo Yo Nah Prachodayat', devanagari: 'ॐ भूर्भुवः स्वः तत्सवितुर्वरेण्यं भर्गो देवस्य धीमहि धियो यो नः प्रचोदयात्' },
     { type: 'Surya Gayatri', text: 'Om Ashwadhwajaya Vidmahe Pashahastaya Dheemahi Tanno Suryah Prachodayat', devanagari: 'ॐ अश्वध्वजाय विद्महे पाशहस्ताय धीमहि तन्नो सूर्यः प्रचोदयात्' },
     { type: 'Vedic Mantra', text: 'Om Aa Krishnena Rajasa Vartamano Niveshayannamritam Martyam Cha Hiranyayena Savita Rathena', devanagari: 'ॐ आ कृष्णेन रजसा वर्तमानो' }
   ],

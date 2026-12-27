@@ -8,9 +8,9 @@
  *    after the 5–10s window or immediately upon a confident match.
  */
 
-import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=25';
-import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=25';
-import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=25';
+import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=26';
+import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=26';
+import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=26';
 import {
   getAllCustomImages,
   addCustomImage,
@@ -1902,7 +1902,7 @@ async function init() {
   }
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=25').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=26').then((reg) => {
       reg.update().catch(() => {});
     }).catch(() => {});
   }
