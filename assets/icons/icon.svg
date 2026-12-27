@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#2c180f" />
+      <stop offset="65%" stop-color="#120b08" />
+      <stop offset="100%" stop-color="#070403" />
+    </radialGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbe4a6" />
+      <stop offset="50%" stop-color="#e7a84a" />
+      <stop offset="100%" stop-color="#b86b24" />
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f6c66a" stop-opacity="0.38" />
+      <stop offset="70%" stop-color="#e48b35" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#e48b35" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)" />
+  <circle cx="256" cy="256" r="190" fill="url(#halo)" />
+  <circle cx="256" cy="256" r="168" fill="none" stroke="url(#gold)" stroke-width="4" stroke-opacity="0.55" />
+  <circle cx="256" cy="256" r="144" fill="none" stroke="url(#gold)" stroke-width="1.5" stroke-opacity="0.35" stroke-dasharray="6 8" />
+  <!-- Stylized lotus petals -->
+  <g fill="none" stroke="url(#gold)" stroke-width="3.5" stroke-linejoin="round" opacity="0.92">
+    <path d="M256 126 C296 174 296 244 256 292 C216 244 216 174 256 126 Z" fill="#e7a84a" fill-opacity="0.14"/>
+    <path d="M256 292 C202 272 162 222 174 166 C222 184 250 232 256 292 Z" fill="#e7a84a" fill-opacity="0.1"/>
+    <path d="M256 292 C310 272 350 222 338 166 C290 184 262 232 256 292 Z" fill="#e7a84a" fill-opacity="0.1"/>
+    <path d="M256 298 C184 296 138 258 128 214 C178 212 222 246 256 298 Z" fill="#e7a84a" fill-opacity="0.08"/>
+    <path d="M256 298 C328 296 374 258 384 214 C334 212 290 246 256 298 Z" fill="#e7a84a" fill-opacity="0.08"/>
+  </g>
+  <text x="256" y="378" text-anchor="middle" font-family="Georgia, serif" font-size="68" fill="url(#gold)" letter-spacing="4">ॐ</text>
+</svg>

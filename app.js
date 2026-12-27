@@ -1,0 +1,1531 @@
+/**
+ * Mantra Darshan — Privacy-First Voice Mantra Visualizer
+ *
+ * Strictly NO always-on listening:
+ *  - Microphone opens ONLY when the user taps "Begin Chant", "Next Chant",
+ *    or performs the optional eyes-free long-press / double-tap gesture.
+ *  - Automatically stops recognition AND calls mediaStream.getTracks().forEach(t => t.stop())
+ *    after the 5–10s window or immediately upon a confident match.
+ */
+
+import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=20';
+import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=20';
+import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=20';
+import {
+  getAllCustomImages,
+  addCustomImage,
+  getAllCustomDeities,
+  saveCustomDeity,
+  clearAllCustomData,
+  readImageFileAsDataUrl
+} from './storage.js';
+import { fetchPublicDomainImages, generateSacredYantraDataUri } from './gallery.js';
+
+const SETTINGS_KEY = 'md_settings_v4';
+const DEFAULT_SETTINGS = {
+  listenSec: 7,
+  slideSec: 12,
+  fadeSec: 2.5,
+  lang: 'en-IN',
+  geminiApiKey: '',
+  wikiEnabled: false,
+  eyesFreeGesture: true,
+  chimeEnabled: true,
+  wakeLockEnabled: true,
+  showJapaCounter: false
+};
+
+const state = {
+  settings: loadSettings(),
+  view: 'home',
+  allDeities: [],
+  customImagesByDeity: {},
+  activeDeity: null,
+  activeSlides: [],
+  slideIndex: 0,
+  activeStageLayer: 'a',
+  isPlaying: true,
+  chromeVisible: true,
+  japaCount: 0,
+  repoCategory: 'all',
+  uploadTargetDeityId: null,
+
+  // Timers & audio resources
+  slideTimer: null,
+  progressRaf: null,
+  slideStartedAt: 0,
+  listenTimer: null,
+  listenInterval: null,
+  listenStartedAt: 0,
+  listenActive: false,
+  recognition: null,
+  restartTimer: null,
+  restartCount: 0,
+  lastSpeechError: '',
+  hasServerGeminiKey: false,
+  hasLocalWhisper: false,
+  whisperModel: null,
+  mediaStream: null,
+  mediaRecorder: null,
+  audioChunks: [],
+  audioCtx: null,
+  analyserRaf: null,
+  accumulatedTranscripts: [],
+  candidatePool: [],
+  transcript: '',
+  wakeLock: null
+};
+
+const el = (id) => document.getElementById(id);
+
+const els = {
+  app: el('app'),
+  views: {
+    home: el('view-home'),
+    listening: el('view-listening'),
+    darshan: el('view-darshan')
+  },
+  homeWindowLabel: el('home-window-label'),
+  homeEngineDot: el('home-engine-dot'),
+  homeEngineText: el('home-engine-text'),
+  btnHomeSetupGemini: el('btn-home-setup-gemini'),
+  debugAudioPlayer: el('debug-audio-player'),
+  geminiKeyStatus: el('gemini-key-status'),
+  quickChips: el('quick-chips'),
+  listenCountdown: el('listen-countdown'),
+  countdownArc: el('countdown-arc'),
+  audioHalo: el('audio-halo'),
+  waveformBars: document.querySelectorAll('.waveform span'),
+  listenStatus: el('listen-status'),
+  liveTranscript: el('live-transcript'),
+  listenFallbackBox: el('listen-fallback-box'),
+  listenErrorMsg: el('listen-error-msg'),
+  manualMantraInput: el('manual-mantra-input'),
+  btnRetryListen: el('btn-retry-listen'),
+  btnRecognizeNow: el('btn-recognize-now'),
+  stage: el('darshan-stage'),
+  stageA: el('stage-a'),
+  stageB: el('stage-b'),
+  darshanChrome: el('darshan-chrome'),
+  darshanImgCounter: el('darshan-img-counter'),
+  darshanTradition: el('darshan-tradition'),
+  darshanMatchBadge: el('darshan-match-badge'),
+  darshanName: el('darshan-deity-name'),
+  darshanSanskrit: el('darshan-sanskrit'),
+  darshanMantra: el('darshan-mantra'),
+  darshanCaption: el('darshan-caption'),
+  slideProgressFill: el('slide-progress-fill'),
+  slideDots: el('slide-dots'),
+  btnJapa: el('btn-japa-count'),
+  japaNum: el('japa-num'),
+  iconPause: el('icon-pause'),
+  iconPlay: el('icon-play'),
+  gestureHint: el('gesture-hint'),
+  sheetRepo: el('sheet-repo'),
+  repoSearch: el('repo-search'),
+  repoMatchPreview: el('repo-match-preview'),
+  repoTabs: el('repo-tabs'),
+  repoList: el('repo-list'),
+  inputAddPhoto: el('input-add-photo'),
+  sheetAddDeity: el('sheet-add-deity'),
+  formAddDeity: el('form-add-deity'),
+  sheetSettings: el('sheet-settings'),
+  toast: el('toast')
+};
+
+function loadSettings() {
+  try {
+    return { ...DEFAULT_SETTINGS, ...(JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}) };
+  } catch {
+    return { ...DEFAULT_SETTINGS };
+  }
+}
+
+function saveSettings() {
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings));
+  applySettingsToUI();
+}
+
+function isAudioServerMode() {
+  return state.hasLocalWhisper || state.hasServerGeminiKey;
+}
+
+function isGeminiActive() {
+  return isAudioServerMode() || Boolean((state.settings.geminiApiKey || '').trim());
+}
+
+function applySettingsToUI() {
+  document.documentElement.style.setProperty('--fade-duration', `${state.settings.fadeSec}s`);
+  document.documentElement.style.setProperty('--slide-duration', `${state.settings.slideSec}s`);
+  const hasEngine = isGeminiActive();
+  if (els.homeEngineDot) els.homeEngineDot.classList.toggle('active-gemini', hasEngine);
+  if (els.homeEngineText) {
+    els.homeEngineText.innerHTML = state.hasLocalWhisper
+      ? `Local Whisper Ready (FREE · Offline) · Listens <strong>${state.settings.listenSec}s</strong>`
+      : state.hasServerGeminiKey
+        ? `Gemini Audio Ready (env) · Mic off until tap · Listens <strong>${state.settings.listenSec}s</strong>`
+        : hasEngine
+          ? `Gemini Audio Ready · Mic off until tap · Listens <strong>${state.settings.listenSec}s</strong>`
+          : `Basic Browser Mic · Mic off until tap · Listens <strong>${state.settings.listenSec}s</strong>`;
+  }
+  if (els.btnHomeSetupGemini) els.btnHomeSetupGemini.classList.toggle('hidden', hasEngine);
+  if (els.geminiKeyStatus && state.hasLocalWhisper) {
+    els.geminiKeyStatus.textContent = `✓ Local offline Whisper (${state.whisperModel || 'small'}) is active — 100% free, zero API key needed.`;
+  } else if (els.geminiKeyStatus && state.hasServerGeminiKey) {
+    els.geminiKeyStatus.textContent = '✓ Using GEMINI_API_KEY from server environment (key stays off the browser).';
+  }
+  if (els.homeWindowLabel) els.homeWindowLabel.textContent = `${state.settings.listenSec}s`;
+  els.btnJapa.classList.toggle('hidden', !state.settings.showJapaCounter);
+  document.querySelectorAll('.lang-pill').forEach((pill) => {
+    pill.classList.toggle('active', pill.dataset.lang === state.settings.lang);
+  });
+  const setLangEl = el('set-lang');
+  if (setLangEl) setLangEl.value = state.settings.lang;
+  els.gestureHint.textContent = state.settings.eyesFreeGesture
+    ? 'Tap to hide controls · Long-press or double-tap for Next Chant · Swipe to browse'
+    : 'Tap image to hide controls · Swipe left or right to browse images';
+}
+
+function showToast(msg, ms = 2400) {
+  els.toast.textContent = msg;
+  els.toast.classList.remove('hidden');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => els.toast.classList.add('hidden'), ms);
+}
+
+function switchView(name) {
+  state.view = name;
+  els.app.dataset.view = name;
+  Object.entries(els.views).forEach(([k, node]) => node.classList.toggle('active', k === name));
+  if (name === 'darshan') {
+    requestWakeLock();
+  } else {
+    releaseWakeLock();
+  }
+}
+
+/* ============================================================================
+   WAKE LOCK & SOFT TEMPLE CHIME
+   ============================================================================ */
+async function requestWakeLock() {
+  if (!state.settings.wakeLockEnabled || !('wakeLock' in navigator)) return;
+  try {
+    state.wakeLock = await navigator.wakeLock.request('screen');
+  } catch {
+    // non-fatal
+  }
+}
+
+function releaseWakeLock() {
+  if (state.wakeLock) {
+    state.wakeLock.release().catch(() => {});
+    state.wakeLock = null;
+  }
+}
+
+function playTempleChime() {
+  if (!state.settings.chimeEnabled) return;
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    const ctx = new AudioContextClass();
+    const now = ctx.currentTime;
+    const freqs = [528, 1056, 1584];
+    freqs.forEach((f, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(idx === 0 ? 0.14 : 0.045 / idx, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.4 - idx * 0.4);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 2.6);
+    });
+    setTimeout(() => ctx.close().catch(() => {}), 3000);
+  } catch {
+    // ignore autoplay restriction
+  }
+}
+
+/* ============================================================================
+   REPOSITORY LOADING
+   ============================================================================ */
+async function reloadRepository() {
+  const [customImgs, customDeities] = await Promise.all([
+    getAllCustomImages(),
+    getAllCustomDeities()
+  ]);
+
+  state.customImagesByDeity = {};
+  for (const img of customImgs) {
+    if (!state.customImagesByDeity[img.deityId]) state.customImagesByDeity[img.deityId] = [];
+    state.customImagesByDeity[img.deityId].push(img);
+  }
+
+  state.allDeities = [...BUILTIN_DEITIES, ...customDeities];
+  renderQuickChips();
+  renderRepoTabs();
+  renderRepoList();
+}
+
+function getPreviewThumb(deity) {
+  const custom = state.customImagesByDeity[deity.id];
+  if (custom && custom.length) return custom[0].src;
+  if (deity.images && deity.images.length) return deity.images[0].src;
+  return generateSacredYantraDataUri(deity, 0);
+}
+
+function renderQuickChips() {
+  // Show every deity that has local paintings right on Home with live thumbnails
+  const featuredIds = [
+    'hanuman', 'shiva', 'ganesha', 'rama', 'vishnu', 'krishna',
+    'durga', 'lakshmi', 'parvati', 'kaal_bhairav', 'batuk_bhairav',
+    'surya', 'chandra', 'mangala', 'shani', 'rahu', 'ketu'
+  ];
+  const featured = featuredIds
+    .map((id) => state.allDeities.find((d) => d.id === id))
+    .filter(Boolean);
+
+  els.quickChips.innerHTML = featured
+    .map((d) => {
+      const thumb = getPreviewThumb(d);
+      const shortName = d.name.replace(/\s*\(.*?\)/, '').replace(/^(Lord|Goddess)\s+/, '');
+      const count = (d.images?.length || 0) + (state.customImagesByDeity[d.id]?.length || 0);
+      return `<button class="quick-chip quick-chip-photo" data-deity-id="${d.id}" title="${escapeHtml(d.name)} (${count} paintings)">
+        <img src="${thumb}" alt="" class="chip-thumb" />
+        <span>${escapeHtml(shortName)}</span>
+      </button>`;
+    })
+    .join('');
+
+  els.quickChips.querySelectorAll('.quick-chip').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const deity = state.allDeities.find((d) => d.id === btn.dataset.deityId);
+      if (deity) openDarshan(deity, null);
+    });
+  });
+}
+
+function renderRepoTabs() {
+  const counts = {
+    all: state.allDeities.length,
+    hindu: state.allDeities.filter((d) => d.category === 'hindu').length,
+    bhairav: state.allDeities.filter((d) => d.category === 'bhairav').length,
+    navagraha: state.allDeities.filter((d) => d.category === 'navagraha').length,
+    buddhist: state.allDeities.filter((d) => d.category === 'buddhist').length
+  };
+
+  els.repoTabs.innerHTML = CATEGORIES.map(
+    (c) =>
+      `<button class="repo-tab ${state.repoCategory === c.id ? 'active' : ''}" data-cat="${c.id}">
+        ${c.id === 'all' ? `All (${counts.all})` : `${c.label} (${counts[c.id] || 0})`}
+      </button>`
+  ).join('');
+
+  els.repoTabs.querySelectorAll('.repo-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      state.repoCategory = tab.dataset.cat;
+      renderRepoTabs();
+      renderRepoList();
+    });
+  });
+}
+
+function renderRepoList() {
+  const q = els.repoSearch.value.trim();
+  const qLow = q.toLowerCase();
+
+  // Live mantra comprehension preview in search box
+  if (q.length >= 3) {
+    const match = matchMantraToDeity(q, state.allDeities);
+    if (match) {
+      els.repoMatchPreview.classList.remove('hidden');
+      const mLabel = match.matchedMantra?.type ? ` · ${escapeHtml(match.matchedMantra.type)}` : '';
+      els.repoMatchPreview.innerHTML = `<span>Match: <strong>${escapeHtml(match.deity.name)}</strong>${mLabel} (${match.confidence}%)</span><span>Open →</span>`;
+      els.repoMatchPreview.onclick = () => {
+        closeSheet(els.sheetRepo);
+        openDarshan(match.deity, match.confidence, match.matchedMantra);
+      };
+    } else {
+      els.repoMatchPreview.classList.add('hidden');
+    }
+  } else {
+    els.repoMatchPreview.classList.add('hidden');
+  }
+
+  const list = state.allDeities.filter((d) => {
+    if (state.repoCategory !== 'all' && d.category !== state.repoCategory) return false;
+    if (!qLow) return true;
+    return (
+      d.name.toLowerCase().includes(qLow) ||
+      d.primaryMantra.toLowerCase().includes(qLow) ||
+      d.tradition.toLowerCase().includes(qLow) ||
+      (d.sanskritName || '').toLowerCase().includes(qLow) ||
+      (d.keywords || []).some((k) => k.word.toLowerCase().includes(qLow)) ||
+      getMantrasForDeity(d.id).some((m) => (m.text || '').toLowerCase().includes(qLow) || (m.type || '').toLowerCase().includes(qLow))
+    );
+  });
+
+  els.repoList.innerHTML = list
+    .map((d) => {
+      const localCount = (d.images?.length || 0) + (state.customImagesByDeity[d.id]?.length || 0);
+      const mantraCount = getMantrasForDeity(d.id).length || 1;
+      const artText = localCount > 0 ? `${localCount} painting${localCount > 1 ? 's' : ''}` : 'Sacred yantra';
+      const countText = `${mantraCount} mantra${mantraCount > 1 ? 's' : ''} · ${artText}`;
+      return `
+        <div class="deity-card">
+          <img class="deity-thumb" src="${getPreviewThumb(d)}" alt="${escapeHtml(d.name)}" data-open="${d.id}" loading="lazy" />
+          <div class="deity-card-body" data-open="${d.id}">
+            <div class="deity-card-name">${escapeHtml(d.name)}</div>
+            <div class="deity-card-meta">${escapeHtml(d.tradition)} · ${countText}</div>
+            <div class="deity-card-mantra">${escapeHtml(d.primaryMantra)}</div>
+          </div>
+          <button class="card-add-photo" data-add-photo="${d.id}" title="Add your own photo">+ Photo</button>
+        </div>
+      `;
+    })
+    .join('');
+
+  els.repoList.querySelectorAll('[data-open]').forEach((node) => {
+    node.addEventListener('click', () => {
+      const deity = state.allDeities.find((d) => d.id === node.dataset.open);
+      if (deity) {
+        closeSheet(els.sheetRepo);
+        openDarshan(deity, null);
+      }
+    });
+  });
+  els.repoList.querySelectorAll('[data-add-photo]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      state.uploadTargetDeityId = btn.dataset.addPhoto;
+      els.inputAddPhoto.click();
+    });
+  });
+}
+
+/* ============================================================================
+   PRIVACY-FIRST SHORT LISTENING WINDOW (STRICTLY NOT ALWAYS-ON)
+   ============================================================================ */
+function startListeningSession() {
+  stopSlideshow();
+  stopMicrophoneCompletely();
+
+  state.transcript = '';
+  state.accumulatedTranscripts = [];
+  state.candidatePool = [];
+  state.audioChunks = [];
+  state.restartCount = 0;
+  state.lastSpeechError = '';
+  state.listenActive = true;
+
+  const usingGemini = isGeminiActive();
+  const windowSec = Number(state.settings.listenSec) || 7;
+  const circumference = 2 * Math.PI * 108;
+
+  els.listenCountdown.textContent = String(windowSec);
+  els.countdownArc.style.strokeDasharray = String(circumference);
+  els.countdownArc.style.strokeDashoffset = '0';
+  els.listenStatus.textContent = state.hasLocalWhisper
+    ? `Recording continuous clip for Local Whisper…`
+    : usingGemini
+      ? 'Recording continuous clip for Gemini…'
+      : `Browser Speech API (${state.settings.lang}) — basic mode`;
+  els.liveTranscript.textContent = state.hasLocalWhisper
+    ? 'Chant continuously — your unbroken recording is transcribed 100% offline on this Mac right after the mic stops.'
+    : usingGemini
+      ? 'Chant continuously for the full window — the entire unbroken recording is sent once to Gemini when the mic stops.'
+      : 'Chant now… (Tip: add a Gemini API key in Settings or install free local Whisper for unbroken chant recognition.)';
+  els.listenFallbackBox.classList.add('hidden');
+  if (els.debugAudioPlayer) {
+    els.debugAudioPlayer.classList.add('hidden');
+    els.debugAudioPlayer.removeAttribute('src');
+  }
+  els.btnRetryListen.classList.add('hidden');
+  els.btnRecognizeNow.classList.remove('hidden');
+
+  switchView('listening');
+  if (navigator.vibrate) navigator.vibrate(20);
+
+  state.listenStartedAt = performance.now();
+
+  state.listenInterval = setInterval(() => {
+    const elapsed = (performance.now() - state.listenStartedAt) / 1000;
+    const remaining = Math.max(0, windowSec - elapsed);
+    els.listenCountdown.textContent = String(Math.ceil(remaining));
+    const offset = circumference * (elapsed / windowSec);
+    els.countdownArc.style.strokeDashoffset = String(Math.min(circumference, offset));
+  }, 100);
+
+  state.listenTimer = setTimeout(() => {
+    finishListeningWindow();
+  }, windowSec * 1000);
+
+  if (usingGemini) {
+    startGeminiClipRecording();
+  } else {
+    startSpeechRecognition();
+  }
+}
+
+function setSpeakingVisual(active) {
+  const wf = document.querySelector('.waveform');
+  if (wf) wf.classList.toggle('speaking', !!active);
+  els.audioHalo.style.transform = active ? 'scale(1.22)' : 'scale(1)';
+}
+
+/**
+ * Gold-Standard Mode: Records ONE short 5–10s clip with MediaRecorder, drives a
+ * live waveform from that exact stream, immediately stops all mic tracks, and
+ * classifies that single clip with Gemini 2.5 Flash native audio understanding.
+ */
+async function startGeminiClipRecording() {
+  if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+    els.listenStatus.textContent = 'Audio recording unavailable — falling back';
+    startSpeechRecognition();
+    return;
+  }
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true
+      }
+    });
+    if (!state.listenActive || state.view !== 'listening') {
+      stream.getTracks().forEach((t) => t.stop());
+      return;
+    }
+
+    state.mediaStream = stream;
+
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (AudioContextClass) {
+      const ctx = new AudioContextClass();
+      state.audioCtx = ctx;
+      const src = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 64;
+      src.connect(analyser);
+      const bins = new Uint8Array(analyser.frequencyBinCount);
+      const tick = () => {
+        if (!state.listenActive || !state.mediaStream) return;
+        analyser.getByteFrequencyData(bins);
+        let avg = 0;
+        for (let i = 0; i < bins.length; i++) avg += bins[i];
+        avg = avg / bins.length / 255;
+        els.audioHalo.style.transform = `scale(${1 + avg * 0.65})`;
+        els.waveformBars.forEach((bar, i) => {
+          const v = (bins[i * 2] || 0) / 255;
+          bar.style.height = `${Math.max(8, Math.round(v * 40))}px`;
+          bar.style.animation = 'none';
+        });
+        state.analyserRaf = requestAnimationFrame(tick);
+      };
+      tick();
+    }
+
+    const mimeCandidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+    const mimeType = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || '';
+    const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+    state.audioChunks = [];
+    recorder.ondataavailable = (e) => {
+      if (e.data && e.data.size > 0) state.audioChunks.push(e.data);
+    };
+    // No timeslice => ONE continuous, unbroken audio buffer for the full duration
+    recorder.start();
+    state.mediaRecorder = recorder;
+  } catch (err) {
+    state.lastSpeechError = err?.name || 'mic-error';
+    els.listenStatus.textContent = 'Microphone access failed';
+    els.listenErrorMsg.textContent = `Could not access microphone (${state.lastSpeechError}). Check browser mic permissions or type a mantra below:`;
+    els.listenFallbackBox.classList.remove('hidden');
+    stopMicrophoneCompletely();
+  }
+}
+
+async function classifyClipWithGemini(blob) {
+  const apiKey = (state.settings.geminiApiKey || '').trim();
+  const base64 = await blobToBase64(blob);
+  const mimeType = (blob.type || 'audio/webm').split(';')[0];
+
+  const catalog = state.allDeities
+    .map((d) => {
+      const mantras = getMantrasForDeity(d.id);
+      const alts = (mantras.length ? mantras.map((m) => `${m.type}: ${m.text}`) : [d.primaryMantra]).join(' ; ');
+      return `${d.id}: ${d.name} | ${alts}`;
+    })
+    .join('\n');
+
+  const prompt = [
+    'Listen carefully to this short devotional chanting audio clip (Sanskrit, Hindi, English, or Tibetan).',
+    'Transcribe accurately what is chanted (even short seed syllables) and identify the single best matching deityId from the catalog below.',
+    'Critical disambiguation rules (many mantras share short seed syllables):',
+    '- "Om Rang Rahave Namah" / "Om Ram Rahave Namah" / "Om Bhram Bhreem Bhraoum/Bhraum Sah Rahave Namah" => rahu (NEVER rama!)',
+    '- "Om Kem Ketve/Ketave Namah" / "Om Stram Streem Straum Sah Ketave Namah" => ketu',
+    '- "Om Mam Mangalay/Mangalaya Namah" / "Om Kram Kreem Krom/Kraum" / "Om Ang Angarakaya Namah" => mangala (NEVER surya or kali!)',
+    '- "Om Sam/Sham Shanicharaya/Shanishcharaya Namah" / "Om Pram Preem Praum" => shani (NEVER ganesha!)',
+    '- "Om Chan Chandraye Namah" / "Om Som Somaya Namah" / "Om Shram Shreem Shraum" => chandra (NEVER lakshmi!)',
+    '- "Om Hram Hreem Hraum" / "Om Ghrini Suryaya Namah" => surya',
+    '- "Om Bram Breem Braum" / "Om Bum Budhaya Namah" => budha',
+    '- "Om Gram Greem Graum" / "Om Brim Brihaspataye Namah" => brihaspati',
+    '- "Om Dram Dreem Draum" / "Om Shum Shukraya Namah" => shukra',
+    '- "Om Ham/Han Hanumate Namah" / "Om Shri Hanumate Namah" => hanuman (NEVER parvati!)',
+    '- "Om Bhairavaya Namah" / "Om Kaal Bhairavaya Namah" => kaal_bhairav; "Batukaya" => batuk_bhairav; "Swarna Akarshana" => swarna_bhairav',
+    'If the audio is silence, unrelated speech, or matches none of the deities, set deityId to null.',
+    'Return ONLY valid JSON: {"deityId": string|null, "transcript": string, "confidence": number (0-100)}.',
+    '',
+    'Catalog:',
+    catalog
+  ].join('\n');
+
+  if (isAudioServerMode()) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 25000);
+    try {
+      const res = await fetch('./api/classify-chant', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ audioBase64: base64, mimeType, prompt }),
+        signal: controller.signal
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Server HTTP ${res.status}`);
+      return data;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+  let lastError = null;
+  for (const model of models) {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey
+        },
+        body: JSON.stringify({
+          contents: [
+            {
+              parts: [
+                { text: prompt },
+                { inline_data: { mime_type: mimeType, data: base64 } }
+              ]
+            }
+          ],
+          generationConfig: {
+            temperature: 0.1,
+            responseMimeType: 'application/json'
+          }
+        })
+      }
+    );
+
+    if (res.ok) {
+      const data = await res.json();
+      const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+      return JSON.parse(rawJson);
+    }
+    const errText = await res.text().catch(() => '');
+    lastError = new Error(`${model} HTTP ${res.status}: ${errText.slice(0, 120)}`);
+    if (res.status === 401 || res.status === 403 || res.status === 400) break;
+  }
+  throw lastError || new Error('Gemini request failed');
+}
+
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Failed to encode audio'));
+    reader.onloadend = () => {
+      const result = String(reader.result || '');
+      resolve(result.includes(',') ? result.split(',')[1] : result);
+    };
+    reader.readAsDataURL(blob);
+  });
+}
+
+function startSpeechRecognition() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    els.listenStatus.textContent = 'Voice recognition unavailable in this browser';
+    els.listenErrorMsg.textContent = 'Add a Gemini API key in Settings for native audio recognition, or type a mantra below:';
+    els.listenFallbackBox.classList.remove('hidden');
+    return;
+  }
+
+  if (!state.listenActive) return;
+
+  try {
+    const rec = new SR();
+    rec.lang = state.settings.lang || 'en-IN';
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.maxAlternatives = 5;
+
+    let sessionPrimary = '';
+
+    rec.onsoundstart = () => setSpeakingVisual(true);
+    rec.onspeechstart = () => setSpeakingVisual(true);
+    rec.onspeechend = () => setSpeakingVisual(false);
+    rec.onsoundend = () => setSpeakingVisual(false);
+
+    rec.onresult = (event) => {
+      if (!state.listenActive) return;
+      setSpeakingVisual(true);
+
+      const sessionAlts = [];
+      let primaryJoined = '';
+
+      for (let i = 0; i < event.results.length; i++) {
+        const res = event.results[i];
+        primaryJoined += ' ' + (res[0]?.transcript || '');
+        for (let a = 0; a < res.length; a++) {
+          const altText = (res[a]?.transcript || '').trim();
+          if (altText) sessionAlts.push(altText);
+        }
+      }
+
+      sessionPrimary = primaryJoined.trim();
+      const fullPrimary = [...state.accumulatedTranscripts, sessionPrimary].filter(Boolean).join(' ').trim();
+      state.transcript = fullPrimary;
+
+      // Preserve every burst/segment heard across the entire window without overwriting
+      const seen = new Set(state.candidatePool);
+      [fullPrimary, sessionPrimary, ...sessionAlts].forEach((s) => {
+        const clean = (s || '').trim();
+        if (clean) seen.add(clean);
+      });
+      state.candidatePool = Array.from(seen).slice(-80);
+
+      if (state.transcript) {
+        els.liveTranscript.textContent = `“${state.transcript}”`;
+        const early = matchBestCandidate(state.candidatePool, state.allDeities);
+        if (early && early.confidence >= 88 && (performance.now() - state.listenStartedAt) > 1600) {
+          stopMicrophoneCompletely();
+          openDarshan(early.deity, early.confidence, early.matchedMantra, state.transcript);
+        }
+      }
+    };
+
+    rec.onerror = (event) => {
+      if (!state.listenActive) return;
+      state.lastSpeechError = event.error || 'unknown';
+      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+        state.listenActive = false;
+        els.listenStatus.textContent = 'Microphone permission blocked';
+        els.listenErrorMsg.textContent = 'Allow mic access in your browser, or type any mantra below:';
+        els.listenFallbackBox.classList.remove('hidden');
+        stopMicrophoneCompletely();
+      } else if (event.error === 'language-not-supported' && state.settings.lang !== 'en-IN') {
+        state.settings.lang = 'en-IN';
+        saveSettings();
+        showToast('Switched to English (IN) — browser lacked Hindi pack');
+      } else if (event.error === 'network') {
+        els.listenStatus.textContent = 'Speech service unreachable';
+        els.listenErrorMsg.textContent = 'Browser speech recognition needs internet. Try typing a mantra below:';
+        els.listenFallbackBox.classList.remove('hidden');
+      } else if (event.error === 'audio-capture') {
+        els.listenStatus.textContent = 'No microphone detected';
+        els.listenErrorMsg.textContent = 'Check your selected microphone in macOS / browser settings.';
+        els.listenFallbackBox.classList.remove('hidden');
+      }
+    };
+
+    rec.onend = () => {
+      setSpeakingVisual(false);
+      if (sessionPrimary) {
+        state.accumulatedTranscripts.push(sessionPrimary);
+        sessionPrimary = '';
+      }
+      if (!state.listenActive || state.view !== 'listening') return;
+      const elapsedMs = performance.now() - state.listenStartedAt;
+      const windowMs = (Number(state.settings.listenSec) || 7) * 1000;
+      if (elapsedMs < windowMs - 400 && state.restartCount < 2) {
+        state.restartCount += 1;
+        clearTimeout(state.restartTimer);
+        state.restartTimer = setTimeout(() => {
+          if (state.listenActive && state.view === 'listening') {
+            startSpeechRecognition();
+          }
+        }, 250);
+      }
+    };
+
+    rec.start();
+    state.recognition = rec;
+  } catch (err) {
+    state.lastSpeechError = err?.name || 'start-failed';
+    els.listenErrorMsg.textContent = `Could not start browser speech listener (${state.lastSpeechError}) — add a Gemini API key in Settings or type below:`;
+    els.listenFallbackBox.classList.remove('hidden');
+  }
+}
+
+/**
+ * Releases every single microphone, recorder & speech recognition resource immediately.
+ */
+function stopMicrophoneCompletely() {
+  state.listenActive = false;
+  clearTimeout(state.listenTimer);
+  clearTimeout(state.restartTimer);
+  clearInterval(state.listenInterval);
+  cancelAnimationFrame(state.analyserRaf);
+  state.listenTimer = null;
+  state.restartTimer = null;
+  state.listenInterval = null;
+  state.analyserRaf = null;
+  setSpeakingVisual(false);
+
+  if (state.recognition) {
+    try {
+      state.recognition.onresult = null;
+      state.recognition.onerror = null;
+      state.recognition.onend = null;
+      state.recognition.abort();
+    } catch {
+      // ignore
+    }
+    state.recognition = null;
+  }
+
+  if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
+    try {
+      state.mediaRecorder.stop();
+    } catch {
+      // ignore
+    }
+  }
+  state.mediaRecorder = null;
+
+  if (state.mediaStream) {
+    state.mediaStream.getTracks().forEach((track) => track.stop());
+    state.mediaStream = null;
+  }
+
+  if (state.audioCtx) {
+    state.audioCtx.close().catch(() => {});
+    state.audioCtx = null;
+  }
+
+  els.waveformBars.forEach((bar) => {
+    bar.style.height = '';
+    bar.style.animation = '';
+  });
+}
+
+async function finishListeningWindow() {
+  const recorder = state.mediaRecorder;
+  const usingGemini = isGeminiActive() && recorder;
+
+  if (usingGemini) {
+    const blob = await new Promise((resolve) => {
+      const done = () => {
+        const mime = recorder.mimeType || 'audio/webm';
+        resolve(new Blob(state.audioChunks, { type: mime }));
+      };
+      if (recorder.state === 'inactive') {
+        done();
+        return;
+      }
+      recorder.addEventListener('stop', done, { once: true });
+      try {
+        recorder.stop();
+      } catch {
+        done();
+      }
+    });
+
+    stopMicrophoneCompletely();
+    els.listenCountdown.textContent = '0';
+    els.listenStatus.textContent = state.hasLocalWhisper
+      ? 'Mic off · Transcribing offline with Whisper…'
+      : 'Mic off · Analyzing chant with Gemini…';
+    els.btnRecognizeNow.classList.add('hidden');
+
+    if (!blob || blob.size < 1000) {
+      els.listenStatus.textContent = 'Audio clip was empty — mic is now off';
+      els.listenErrorMsg.textContent = 'Check microphone input level and try again, or type a mantra below.';
+      els.listenFallbackBox.classList.remove('hidden');
+      els.btnRetryListen.classList.remove('hidden');
+      return;
+    }
+
+    const showDebugAudio = () => {
+      if (els.debugAudioPlayer) {
+        if (state.lastDebugBlobUrl) URL.revokeObjectURL(state.lastDebugBlobUrl);
+        state.lastDebugBlobUrl = URL.createObjectURL(blob);
+        els.debugAudioPlayer.src = state.lastDebugBlobUrl;
+        els.debugAudioPlayer.classList.remove('hidden');
+      }
+    };
+
+    const txStart = performance.now();
+    const txTimer = setInterval(() => {
+      const s = Math.max(1, Math.round((performance.now() - txStart) / 1000));
+      els.listenStatus.textContent = state.hasLocalWhisper
+        ? `Mic off · Transcribing offline (${s}s)…`
+        : `Mic off · Analyzing chant (${s}s)…`;
+    }, 500);
+
+    try {
+      const parsed = await classifyClipWithGemini(blob);
+      clearInterval(txTimer);
+      state.transcript = (parsed.transcript || '').trim();
+      if (state.transcript) {
+        els.liveTranscript.textContent = `“${state.transcript}”`;
+      }
+      const textMatch = matchMantraToDeity(state.transcript, state.allDeities);
+      const matched = state.allDeities.find((d) => d.id === parsed.deityId) || textMatch?.deity;
+
+      if (matched) {
+        const conf = parsed.deityId
+          ? Math.max(75, Math.min(99, Number(parsed.confidence) || 95))
+          : (textMatch?.confidence || 90);
+        openDarshan(matched, conf, textMatch?.matchedMantra || null, state.transcript);
+      } else {
+        els.listenStatus.textContent = 'Could not match chant confidently';
+        els.listenErrorMsg.textContent = state.transcript
+          ? `Heard “${state.transcript}”. Play back your clip below to check audio clarity.`
+          : 'No chant detected in the clip. Play it back below to verify your microphone.';
+        showDebugAudio();
+        els.listenFallbackBox.classList.remove('hidden');
+        els.btnRetryListen.classList.remove('hidden');
+      }
+    } catch (err) {
+      clearInterval(txTimer);
+      els.listenStatus.textContent = state.hasLocalWhisper ? 'Whisper transcription timed out or failed' : 'Audio request failed';
+      els.listenErrorMsg.textContent = `${err.message}. Play back your clip below or check your API key in Settings.`;
+      showDebugAudio();
+      els.listenFallbackBox.classList.remove('hidden');
+      els.btnRetryListen.classList.remove('hidden');
+    }
+    return;
+  }
+
+  const candidates = [state.transcript, ...state.accumulatedTranscripts, ...state.candidatePool].filter(Boolean);
+  const lastErr = state.lastSpeechError;
+  stopMicrophoneCompletely();
+  els.listenCountdown.textContent = '0';
+
+  const result = matchBestCandidate(candidates, state.allDeities);
+  if (result) {
+    openDarshan(result.deity, result.confidence, result.matchedMantra, result.transcript || state.transcript);
+  } else {
+    const diag = lastErr ? ` (browser speech error: ${lastErr})` : '';
+    els.listenStatus.textContent = state.transcript
+      ? 'Could not match chant confidently'
+      : `No chant heard${diag} — mic is now off`;
+    els.listenErrorMsg.textContent = state.transcript
+      ? `Heard “${state.transcript}”. Add a Gemini API key in Settings for native Gemini audio recognition, switch language above, or type below:`
+      : `Browser speech recognition missed the chant${diag}. For Gemini-level accuracy on Sanskrit/Tibetan mantras, paste your Gemini API key in Settings — or type a mantra below:`;
+    els.listenFallbackBox.classList.remove('hidden');
+    els.btnRetryListen.classList.remove('hidden');
+    els.btnRecognizeNow.classList.add('hidden');
+  }
+}
+
+/* ============================================================================
+   DARSHAN DISPLAY & GRADUAL CROSSFADE TRANSITION ENGINE
+   ============================================================================ */
+async function openDarshan(deity, confidence, matchedMantra = null, heardText = '') {
+  stopMicrophoneCompletely();
+  stopSlideshow();
+
+  state.activeDeity = deity;
+  state.lastHeardText = (heardText || '').trim();
+  state.isPlaying = true;
+  state.chromeVisible = true;
+  state.japaCount = 0;
+  els.japaNum.textContent = '0';
+  els.darshanChrome.classList.remove('hidden-chrome');
+  els.iconPause.classList.remove('hidden');
+  els.iconPlay.classList.add('hidden');
+
+  els.darshanTradition.textContent = matchedMantra?.type
+    ? `${deity.tradition} · ${matchedMantra.type}`
+    : deity.tradition;
+  els.darshanName.textContent = deity.name;
+  els.darshanSanskrit.textContent = matchedMantra?.devanagari || deity.devanagariMantra || deity.sanskritName || '';
+  els.darshanMantra.textContent = matchedMantra?.text || deity.primaryMantra;
+  if (confidence) {
+    els.darshanMatchBadge.textContent = state.lastHeardText
+      ? `${confidence}% · Heard: “${state.lastHeardText.slice(0, 38)}”`
+      : `${confidence}% match`;
+    els.darshanMatchBadge.classList.remove('hidden');
+  } else {
+    els.darshanMatchBadge.classList.add('hidden');
+  }
+
+  // Assemble initial instant slides: bundled + custom user photos (or procedural sacred yantra)
+  const localSlides = [
+    ...(deity.images || []),
+    ...(state.customImagesByDeity[deity.id] || [])
+  ];
+  const initialSlides =
+    localSlides.length > 0
+      ? [...localSlides]
+      : [
+          {
+            src: generateSacredYantraDataUri(deity, 0),
+            caption: `${deity.name} · Sacred Yantra Visualization`,
+            attribution: 'Built-in Offline Geometry',
+            isFallback: true
+          },
+          {
+            src: generateSacredYantraDataUri(deity, 1),
+            caption: `${deity.name} · Meditative Mandala`,
+            attribution: 'Built-in Offline Geometry',
+            isFallback: true
+          }
+        ];
+
+  state.activeSlides = initialSlides;
+  state.slideIndex = 0;
+
+  switchView('darshan');
+  playTempleChime();
+  if (navigator.vibrate) navigator.vibrate([15, 40, 20]);
+
+  showSlide(0, true);
+  renderSlideDots();
+  startSlideshowTimer();
+
+  // Lazily enrich slideshow with free-to-use public-domain museum artwork (Wikimedia Commons)
+  if (state.settings.wikiEnabled) {
+    const wikiSlides = await fetchPublicDomainImages(deity, 6);
+    if (state.activeDeity?.id === deity.id && wikiSlides.length > 0) {
+      const realLocal = state.activeSlides.filter((s) => !s.isFallback);
+      const merged = realLocal.length > 0 ? [...realLocal, ...wikiSlides] : [...wikiSlides];
+      // Verify the first newly fetched image loads cleanly before replacing fallback
+      preloadImage(merged[0].src)
+        .then(() => {
+          if (state.activeDeity?.id !== deity.id) return;
+          const hadOnlyFallback = realLocal.length === 0;
+          state.activeSlides = merged;
+          renderSlideDots();
+          updateCounter();
+          if (hadOnlyFallback) {
+            state.slideIndex = 0;
+            showSlide(0, false);
+          }
+        })
+        .catch(() => {
+          // Stay gracefully on offline yantra if external images are blocked
+        });
+    }
+  }
+}
+
+function preloadImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+
+function showSlide(index, instant = false) {
+  if (!state.activeSlides.length) return;
+  state.slideIndex = ((index % state.activeSlides.length) + state.activeSlides.length) % state.activeSlides.length;
+  const slide = state.activeSlides[state.slideIndex];
+
+  const incoming = state.activeStageLayer === 'a' ? els.stageB : els.stageA;
+  const outgoing = state.activeStageLayer === 'a' ? els.stageA : els.stageB;
+  state.activeStageLayer = state.activeStageLayer === 'a' ? 'b' : 'a';
+
+  if (instant) {
+    incoming.style.transition = 'none';
+    outgoing.style.transition = 'none';
+  } else {
+    incoming.style.transition = '';
+    outgoing.style.transition = '';
+  }
+
+  incoming.classList.remove('kenburns-a', 'kenburns-b');
+  incoming.src = slide.src;
+  incoming.alt = slide.caption || state.activeDeity?.name || '';
+  void incoming.offsetWidth; // force reflow for crisp fade + Ken Burns start
+  incoming.classList.add(state.slideIndex % 2 === 0 ? 'kenburns-a' : 'kenburns-b', 'visible');
+  outgoing.classList.remove('visible');
+
+  if (instant) {
+    requestAnimationFrame(() => {
+      incoming.style.transition = '';
+      outgoing.style.transition = '';
+    });
+  }
+
+  els.darshanCaption.textContent = [slide.caption, slide.attribution].filter(Boolean).join(' · ');
+  updateCounter();
+  updateDots();
+  state.slideStartedAt = performance.now();
+}
+
+function updateCounter() {
+  els.darshanImgCounter.textContent = `${state.slideIndex + 1} / ${state.activeSlides.length}`;
+}
+
+function renderSlideDots() {
+  els.slideDots.innerHTML = state.activeSlides
+    .map((_, idx) => `<button class="slide-dot ${idx === state.slideIndex ? 'active' : ''}" data-idx="${idx}" aria-label="View image ${idx + 1}"></button>`)
+    .join('');
+  els.slideDots.querySelectorAll('.slide-dot').forEach((dot) => {
+    dot.addEventListener('click', (e) => {
+      e.stopPropagation();
+      showSlide(Number(dot.dataset.idx));
+      restartSlideshowIfPlaying();
+    });
+  });
+}
+
+function updateDots() {
+  els.slideDots.querySelectorAll('.slide-dot').forEach((dot, idx) => {
+    dot.classList.toggle('active', idx === state.slideIndex);
+  });
+}
+
+function startSlideshowTimer() {
+  stopSlideshow();
+  if (!state.isPlaying || state.activeSlides.length <= 1) {
+    els.slideProgressFill.style.width = state.activeSlides.length <= 1 ? '100%' : '0%';
+    return;
+  }
+  const durationMs = state.settings.slideSec * 1000;
+  state.slideStartedAt = performance.now();
+
+  const tick = () => {
+    if (!state.isPlaying || state.view !== 'darshan') return;
+    const elapsed = performance.now() - state.slideStartedAt;
+    const pct = Math.min(100, (elapsed / durationMs) * 100);
+    els.slideProgressFill.style.width = `${pct}%`;
+    if (elapsed >= durationMs) {
+      showSlide(state.slideIndex + 1);
+    }
+    state.progressRaf = requestAnimationFrame(tick);
+  };
+  state.progressRaf = requestAnimationFrame(tick);
+}
+
+function restartSlideshowIfPlaying() {
+  if (state.isPlaying) startSlideshowTimer();
+}
+
+function stopSlideshow() {
+  clearTimeout(state.slideTimer);
+  cancelAnimationFrame(state.progressRaf);
+  state.slideTimer = null;
+  state.progressRaf = null;
+}
+
+/* ============================================================================
+   EYES-FREE GESTURES ON DARSHAN STAGE (TAP / DOUBLE-TAP / LONG-PRESS / SWIPE)
+   ============================================================================ */
+function setupStageGestures() {
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let longPressTimer = null;
+  let didLongPress = false;
+  let lastTapAt = 0;
+  let singleTapTimer = null;
+
+  const onDown = (clientX, clientY) => {
+    touchStartX = clientX;
+    touchStartY = clientY;
+    didLongPress = false;
+    if (state.settings.eyesFreeGesture) {
+      longPressTimer = setTimeout(() => {
+        didLongPress = true;
+        showToast('Listening for next chant…', 1500);
+        startListeningSession();
+      }, 650);
+    }
+  };
+
+  const onUp = (clientX, clientY) => {
+    clearTimeout(longPressTimer);
+    if (didLongPress) return;
+    const dx = clientX - touchStartX;
+    const dy = clientY - touchStartY;
+
+    if (Math.abs(dx) > 55 && Math.abs(dy) < 55) {
+      showSlide(dx < 0 ? state.slideIndex + 1 : state.slideIndex - 1);
+      restartSlideshowIfPlaying();
+      return;
+    }
+    if (Math.abs(dx) > 16 || Math.abs(dy) > 16) return;
+
+    const now = Date.now();
+    if (state.settings.eyesFreeGesture && now - lastTapAt < 320) {
+      clearTimeout(singleTapTimer);
+      lastTapAt = 0;
+      showToast('Listening for next chant…', 1500);
+      startListeningSession();
+      return;
+    }
+    lastTapAt = now;
+    singleTapTimer = setTimeout(() => {
+      state.chromeVisible = !state.chromeVisible;
+      els.darshanChrome.classList.toggle('hidden-chrome', !state.chromeVisible);
+    }, state.settings.eyesFreeGesture ? 280 : 0);
+  };
+
+  els.stage.addEventListener('pointerdown', (e) => onDown(e.clientX, e.clientY));
+  els.stage.addEventListener('pointerup', (e) => onUp(e.clientX, e.clientY));
+  els.stage.addEventListener('pointercancel', () => clearTimeout(longPressTimer));
+}
+
+/* ============================================================================
+   SHEETS & SETTINGS BINDINGS
+   ============================================================================ */
+function openSheet(sheet) { sheet.classList.remove('hidden'); }
+function closeSheet(sheet) { sheet.classList.add('hidden'); }
+
+function bindSettingsControls() {
+  const sListen = el('set-listen-sec');
+  const vListen = el('val-listen-sec');
+  const sSlide = el('set-slide-sec');
+  const vSlide = el('val-slide-sec');
+  const sFade = el('set-fade-sec');
+  const sGeminiKey = el('set-gemini-key');
+  const sLang = el('set-lang');
+  const sWiki = el('set-wiki');
+  const sEyes = el('set-eyesfree');
+  const sChime = el('set-chime');
+  const sWake = el('set-wakelock');
+  const sJapa = el('set-japa');
+
+  sListen.value = state.settings.listenSec;
+  vListen.textContent = `${state.settings.listenSec}s`;
+  sSlide.value = state.settings.slideSec;
+  vSlide.textContent = `${state.settings.slideSec}s`;
+  sFade.value = String(state.settings.fadeSec);
+  sGeminiKey.value = state.settings.geminiApiKey || '';
+  sLang.value = state.settings.lang;
+  sWiki.checked = state.settings.wikiEnabled;
+  sEyes.checked = state.settings.eyesFreeGesture;
+  sChime.checked = state.settings.chimeEnabled;
+  sWake.checked = state.settings.wakeLockEnabled;
+  sJapa.checked = state.settings.showJapaCounter;
+
+  const saveGeminiKey = (quiet = false) => {
+    state.settings.geminiApiKey = sGeminiKey.value.trim();
+    saveSettings();
+    if (!quiet) {
+      showToast(state.settings.geminiApiKey ? 'Gemini Audio Mode saved' : 'Using basic browser Speech API');
+    }
+  };
+  sGeminiKey.addEventListener('input', () => saveGeminiKey(true));
+  sGeminiKey.addEventListener('change', () => saveGeminiKey(false));
+
+  const btnTestGemini = el('btn-test-gemini');
+  if (btnTestGemini) {
+    btnTestGemini.addEventListener('click', async () => {
+      saveGeminiKey(true);
+      if (isAudioServerMode()) {
+        els.geminiKeyStatus.textContent = 'Testing server GEMINI_API_KEY…';
+        try {
+          const res = await fetch('./api/test-gemini', { method: 'POST' });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok) {
+            els.geminiKeyStatus.textContent = `✓ Connected via server env (${data.model || 'gemini-2.5-flash'})!`;
+            showToast('Gemini Audio connected ✓');
+          } else {
+            els.geminiKeyStatus.textContent = `✗ ${data.error || `HTTP ${res.status}`}`;
+          }
+        } catch (err) {
+          els.geminiKeyStatus.textContent = `✗ Network error: ${err.message}`;
+        }
+        return;
+      }
+      const key = state.settings.geminiApiKey;
+      if (!key) {
+        els.geminiKeyStatus.textContent = 'Paste your Gemini API key (AQ.… or AIza…) first.';
+        return;
+      }
+      els.geminiKeyStatus.textContent = 'Testing Gemini 2.5 Flash connection…';
+      try {
+        const res = await fetch(
+          'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': key
+            },
+            body: JSON.stringify({ contents: [{ parts: [{ text: 'Reply with OK' }] }] })
+          }
+        );
+        if (res.ok) {
+          els.geminiKeyStatus.textContent = '✓ Connected! Gemini 2.5 Flash Audio Mode is live.';
+          showToast('Gemini 2.5 Flash connected ✓');
+        } else {
+          const msg = await res.text().catch(() => '');
+          els.geminiKeyStatus.textContent = `✗ Error HTTP ${res.status}: ${msg.slice(0, 100)}`;
+        }
+      } catch (err) {
+        els.geminiKeyStatus.textContent = `✗ Network error: ${err.message}`;
+      }
+    });
+  }
+
+  sListen.addEventListener('input', () => {
+    state.settings.listenSec = Number(sListen.value);
+    vListen.textContent = `${sListen.value}s`;
+    saveSettings();
+  });
+  sSlide.addEventListener('input', () => {
+    state.settings.slideSec = Number(sSlide.value);
+    vSlide.textContent = `${sSlide.value}s`;
+    saveSettings();
+    restartSlideshowIfPlaying();
+  });
+  sFade.addEventListener('change', () => {
+    state.settings.fadeSec = Number(sFade.value);
+    saveSettings();
+  });
+  sLang.addEventListener('change', () => {
+    state.settings.lang = sLang.value;
+    saveSettings();
+  });
+  sWiki.addEventListener('change', () => {
+    state.settings.wikiEnabled = sWiki.checked;
+    saveSettings();
+  });
+  sEyes.addEventListener('change', () => {
+    state.settings.eyesFreeGesture = sEyes.checked;
+    saveSettings();
+  });
+  sChime.addEventListener('change', () => {
+    state.settings.chimeEnabled = sChime.checked;
+    saveSettings();
+  });
+  sWake.addEventListener('change', () => {
+    state.settings.wakeLockEnabled = sWake.checked;
+    saveSettings();
+    if (state.view === 'darshan') {
+      if (state.settings.wakeLockEnabled) requestWakeLock();
+      else releaseWakeLock();
+    }
+  });
+  sJapa.addEventListener('change', () => {
+    state.settings.showJapaCounter = sJapa.checked;
+    saveSettings();
+  });
+
+  el('btn-clear-custom').addEventListener('click', async () => {
+    await clearAllCustomData();
+    Object.keys(localStorage)
+      .filter((k) => k.startsWith('md_wiki_v1_'))
+      .forEach((k) => localStorage.removeItem(k));
+    await reloadRepository();
+  const repoSub = document.querySelector('#sheet-repo .sheet-sub');
+  if (repoSub) {
+    repoSub.textContent = `${state.allDeities.length} deities · ${getTotalMantraCount()} researched mantras`;
+  }
+    showToast('Cleared custom photos and museum cache');
+  });
+}
+
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+/* ============================================================================
+   EVENT WIRING & BOOTSTRAP
+   ============================================================================ */
+function wireEvents() {
+  el('btn-begin-chant').addEventListener('click', startListeningSession);
+  el('btn-next-chant').addEventListener('click', startListeningSession);
+  el('btn-retry-listen').addEventListener('click', startListeningSession);
+  el('btn-recognize-now').addEventListener('click', finishListeningWindow);
+  el('btn-cancel-listen').addEventListener('click', () => {
+    stopMicrophoneCompletely();
+    switchView(state.activeDeity ? 'darshan' : 'home');
+    restartSlideshowIfPlaying();
+  });
+  el('btn-pick-from-listen').addEventListener('click', () => {
+    stopMicrophoneCompletely();
+    openSheet(els.sheetRepo);
+  });
+
+  // 1-tap recognition language switch directly on Listening screen
+  document.querySelectorAll('.lang-pill').forEach((pill) => {
+    pill.addEventListener('click', () => {
+      state.settings.lang = pill.dataset.lang;
+      saveSettings();
+      if (state.view === 'listening') {
+        startListeningSession();
+      }
+    });
+  });
+
+  el('btn-manual-match').addEventListener('click', () => {
+    const val = els.manualMantraInput.value.trim();
+    const res = matchMantraToDeity(val, state.allDeities);
+    if (res) {
+      els.manualMantraInput.value = '';
+      openDarshan(res.deity, res.confidence, res.matchedMantra);
+    } else {
+      showToast('No matching deity found — try browsing all 44');
+    }
+  });
+  els.manualMantraInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') el('btn-manual-match').click();
+  });
+
+  el('btn-darshan-home').addEventListener('click', () => {
+    stopSlideshow();
+    stopMicrophoneCompletely();
+    switchView('home');
+  });
+  el('btn-toggle-play').addEventListener('click', () => {
+    state.isPlaying = !state.isPlaying;
+    els.iconPause.classList.toggle('hidden', !state.isPlaying);
+    els.iconPlay.classList.toggle('hidden', state.isPlaying);
+    if (state.isPlaying) startSlideshowTimer();
+    else stopSlideshow();
+  });
+  els.btnJapa.addEventListener('click', () => {
+    state.japaCount = state.japaCount + 1;
+    els.japaNum.textContent = String(state.japaCount);
+    if (navigator.vibrate) {
+      navigator.vibrate(state.japaCount % 108 === 0 ? [40, 60, 40] : 10);
+    }
+    if (state.japaCount % 108 === 0) showToast('108 Chants Complete 🙏', 2800);
+  });
+
+  el('btn-open-repo').addEventListener('click', () => openSheet(els.sheetRepo));
+  el('btn-darshan-repo').addEventListener('click', () => openSheet(els.sheetRepo));
+  el('btn-close-repo').addEventListener('click', () => closeSheet(els.sheetRepo));
+  el('btn-open-settings').addEventListener('click', () => openSheet(els.sheetSettings));
+  if (els.btnHomeSetupGemini) {
+    els.btnHomeSetupGemini.addEventListener('click', () => {
+      openSheet(els.sheetSettings);
+      setTimeout(() => el('set-gemini-key')?.focus(), 200);
+    });
+  }
+  el('btn-close-settings').addEventListener('click', () => closeSheet(els.sheetSettings));
+  el('btn-open-add-deity').addEventListener('click', () => openSheet(els.sheetAddDeity));
+  el('btn-close-add-deity').addEventListener('click', () => closeSheet(els.sheetAddDeity));
+
+  [els.sheetRepo, els.sheetSettings, els.sheetAddDeity].forEach((backdrop) => {
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) closeSheet(backdrop);
+    });
+  });
+
+  els.repoSearch.addEventListener('input', renderRepoList);
+
+  // Add personal photos to existing deity
+  els.inputAddPhoto.addEventListener('change', async () => {
+    const files = Array.from(els.inputAddPhoto.files || []);
+    const targetId = state.uploadTargetDeityId;
+    if (!files.length || !targetId) return;
+    for (const file of files) {
+      const dataUrl = await readImageFileAsDataUrl(file);
+      await addCustomImage(targetId, dataUrl, file.name.replace(/\.[^.]+$/, ''));
+    }
+    els.inputAddPhoto.value = '';
+    await reloadRepository();
+  const repoSub = document.querySelector('#sheet-repo .sheet-sub');
+  if (repoSub) {
+    repoSub.textContent = `${state.allDeities.length} deities · ${getTotalMantraCount()} researched mantras`;
+  }
+    showToast(`Added ${files.length} photo${files.length > 1 ? 's' : ''} offline`);
+  });
+
+  // Add custom deity form
+  els.formAddDeity.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = el('new-deity-name').value.trim();
+    const mantra = el('new-deity-mantra').value.trim();
+    const kwRaw = el('new-deity-keywords').value.trim();
+    const category = el('new-deity-category').value;
+    const files = Array.from(el('new-deity-photos').files || []);
+    const id = `custom_${Date.now()}`;
+
+    const keywords = kwRaw
+      .split(',')
+      .map((w) => w.trim())
+      .filter(Boolean)
+      .map((word) => ({ word, weight: 12 }));
+
+    const deity = {
+      id,
+      category,
+      tradition: category === 'buddhist' ? 'Tibetan / Buddhist' : category === 'navagraha' ? 'Navagraha' : 'Custom',
+      name,
+      sanskritName: name,
+      primaryMantra: mantra,
+      devanagariMantra: mantra,
+      accent: '#e9b45a',
+      yantra: 'lotus',
+      wikiQuery: `${name} painting art`,
+      images: [],
+      phrases: [mantra.toLowerCase()],
+      keywords
+    };
+    await saveCustomDeity(deity);
+    for (const f of files) {
+      const dataUrl = await readImageFileAsDataUrl(f);
+      await addCustomImage(id, dataUrl, f.name.replace(/\.[^.]+$/, ''));
+    }
+    els.formAddDeity.reset();
+    closeSheet(els.sheetAddDeity);
+    await reloadRepository();
+  const repoSub = document.querySelector('#sheet-repo .sheet-sub');
+  if (repoSub) {
+    repoSub.textContent = `${state.allDeities.length} deities · ${getTotalMantraCount()} researched mantras`;
+  }
+    showToast(`Saved ${name} to your repository`);
+  });
+
+  setupStageGestures();
+}
+
+async function detectServerGeminiKey() {
+  try {
+    const res = await fetch('./api/config', { cache: 'no-store' });
+    if (res.ok) {
+      const data = await res.json();
+      state.hasServerGeminiKey = Boolean(data.hasServerGeminiKey);
+      state.hasLocalWhisper = Boolean(data.hasLocalWhisper);
+      state.whisperModel = data.whisperModel || null;
+    }
+  } catch {
+    state.hasServerGeminiKey = false;
+    state.hasLocalWhisper = false;
+  }
+  applySettingsToUI();
+}
+
+async function init() {
+  applySettingsToUI();
+  bindSettingsControls();
+  wireEvents();
+  await Promise.all([reloadRepository(), detectServerGeminiKey()]);
+  const repoSub = document.querySelector('#sheet-repo .sheet-sub');
+  if (repoSub) {
+    repoSub.textContent = `${state.allDeities.length} deities · ${getTotalMantraCount()} researched mantras`;
+  }
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js?v=20').then((reg) => {
+      reg.update().catch(() => {});
+    }).catch(() => {});
+  }
+}
+
+init();
