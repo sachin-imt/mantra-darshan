@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
   <link rel="apple-touch-icon" href="./assets/icons/icon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=22" />
+  <link rel="stylesheet" href="./styles.css?v=23" />
 </head>
 <body>
   <div id="app" class="app" data-view="home">
@@ -28,7 +28,7 @@
           <img src="./assets/icons/icon.svg" alt="" class="brand-icon" />
           <div>
             <div class="brand-title">Mantra Darshan</div>
-            <div class="brand-sub">44 Deities · v22</div>
+            <div class="brand-sub">44 Deities · v23</div>
           </div>
         </div>
         <div class="top-actions">
@@ -127,6 +127,9 @@
 
         <div id="listen-fallback-box" class="listen-fallback hidden">
           <div id="listen-error-msg" class="fallback-msg"></div>
+          <button id="btn-listen-enable-whisper" type="button" class="ghost-btn-sm hidden">
+            Enable Free Offline Whisper (In-Browser) →
+          </button>
           <audio id="debug-audio-player" class="debug-audio hidden" controls></audio>
           <div class="fallback-input-row">
             <input id="manual-mantra-input" type="text" placeholder="Type a mantra (e.g. Kaal Bhairav, Shani, Green Tara)…" />
@@ -352,8 +355,9 @@
               <div class="setting-desc">Cached once in browser storage for instant offline reuse</div>
             </div>
             <select id="set-browser-whisper-model">
-              <option value="Xenova/whisper-base.en">Base (~75 MB · Better Sanskrit)</option>
-              <option value="Xenova/whisper-tiny.en">Tiny (~40 MB · Fastest)</option>
+              <option value="Xenova/whisper-base.en">Base EN (~75 MB · Fast &amp; Prompted)</option>
+              <option value="Xenova/whisper-base">Base Multilingual (~75 MB · Hindi/Sanskrit)</option>
+              <option value="Xenova/whisper-tiny.en">Tiny EN (~40 MB · Fastest)</option>
             </select>
           </label>
 
@@ -418,6 +422,7 @@
             <input id="set-japa" type="checkbox" class="toggle" />
           </label>
 
+          <button id="btn-force-refresh" type="button" class="ghost-btn-sm">Force Refresh App &amp; Images (Clears Cache)</button>
           <button id="btn-clear-custom" class="danger-link">Clear custom photos &amp; cached museum links</button>
         </div>
       </div>
@@ -427,6 +432,6 @@
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   </div>
 
-  <script type="module" src="./app.js?v=22"></script>
+  <script type="module" src="./app.js?v=23"></script>
 </body>
 </html>

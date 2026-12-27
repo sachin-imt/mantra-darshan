@@ -8,9 +8,9 @@
  *    after the 5–10s window or immediately upon a confident match.
  */
 
-import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=22';
-import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=22';
-import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=22';
+import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=23';
+import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=23';
+import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=23';
 import {
   getAllCustomImages,
   addCustomImage,
@@ -99,6 +99,7 @@ const els = {
   browserWhisperLabel: el('browser-whisper-label'),
   browserWhisperFill: el('browser-whisper-fill'),
   debugAudioPlayer: el('debug-audio-player'),
+  btnListenEnableWhisper: el('btn-listen-enable-whisper'),
   geminiKeyStatus: el('gemini-key-status'),
   quickChips: el('quick-chips'),
   listenCountdown: el('listen-countdown'),
@@ -436,6 +437,11 @@ function renderRepoList() {
    PRIVACY-FIRST SHORT LISTENING WINDOW (STRICTLY NOT ALWAYS-ON)
    ============================================================================ */
 function startListeningSession() {
+  if (state.browserWhisperLoading && !isGeminiActive()) {
+    showToast('Offline Whisper is finishing download — try again in a few seconds', 3200);
+    return;
+  }
+
   stopSlideshow();
   stopMicrophoneCompletely();
 
@@ -467,6 +473,7 @@ function startListeningSession() {
       ? 'Chant continuously for the full window — the entire unbroken recording is sent once to Gemini when the mic stops.'
       : 'Chant now… (Tip: enable free In-Browser Offline Whisper on Home for zero network errors.)';
   els.listenFallbackBox.classList.add('hidden');
+  if (els.btnListenEnableWhisper) els.btnListenEnableWhisper.classList.add('hidden');
   if (els.debugAudioPlayer) {
     els.debugAudioPlayer.classList.add('hidden');
     els.debugAudioPlayer.removeAttribute('src');
@@ -597,7 +604,7 @@ function initBrowserWhisper(force = false) {
   if (els.browserWhisperFill) els.browserWhisperFill.style.width = '8%';
 
   try {
-    const worker = new Worker('./browser-whisper-worker.js?v=22', { type: 'module' });
+    const worker = new Worker('./browser-whisper-worker.js?v=23', { type: 'module' });
     state.browserWhisperWorker = worker;
 
     worker.addEventListener('message', (event) => {
@@ -618,7 +625,8 @@ function initBrowserWhisper(force = false) {
           if (els.browserWhisperProgress) els.browserWhisperProgress.classList.add('hidden');
         }, 700);
         applySettingsToUI();
-        showToast('Offline Whisper ready! Zero network needed.');
+        const pInfo = msg.promptTokenCount ? ` (mantra bias: ${msg.promptTokenCount} tokens)` : '';
+        showToast(`Offline Whisper ready${pInfo}! Zero network needed.`);
       } else if (msg.type === 'error') {
         state.browserWhisperLoading = false;
         state.browserWhisperReady = false;
@@ -706,7 +714,8 @@ async function classifyClipWithGemini(blob) {
       deityId: null,
       transcript: collapseRepeatedPhrases(res.text || ''),
       confidence: 92,
-      model: state.settings.browserWhisperModel
+      model: state.settings.browserWhisperModel,
+      diag: res
     };
   }
   const apiKey = (state.settings.geminiApiKey || '').trim();
@@ -1005,7 +1014,7 @@ async function finishListeningWindow() {
 
     stopMicrophoneCompletely();
     els.listenCountdown.textContent = '0';
-    els.listenStatus.textContent = state.hasLocalWhisper
+    els.listenStatus.textContent = (state.hasLocalWhisper || state.browserWhisperReady)
       ? 'Mic off · Transcribing offline with Whisper…'
       : 'Mic off · Analyzing chant with Gemini…';
     els.btnRecognizeNow.classList.add('hidden');
@@ -1051,10 +1060,14 @@ async function finishListeningWindow() {
           : (textMatch?.confidence || 90);
         openDarshan(matched, conf, textMatch?.matchedMantra || null, state.transcript);
       } else {
+        const d = parsed.diag;
+        const diagNote = d
+          ? ` [${Math.round((d.elapsedMs || 0) / 100) / 10}s · ${d.promptUsed ? 'prompted' : 'unprompted'} · peak ${d.peak ?? '?'}]`
+          : '';
         els.listenStatus.textContent = 'Could not match chant confidently';
         els.listenErrorMsg.textContent = state.transcript
-          ? `Heard “${state.transcript}”. Play back your clip below to check audio clarity.`
-          : 'No chant detected in the clip. Play it back below to verify your microphone.';
+          ? `Heard “${state.transcript}”. Play back your clip below to check audio clarity.${diagNote}`
+          : `No chant detected in the clip.${diagNote} Play it back below to verify your microphone.`;
         showDebugAudio();
         els.listenFallbackBox.classList.remove('hidden');
         els.btnRetryListen.classList.remove('hidden');
@@ -1084,8 +1097,11 @@ async function finishListeningWindow() {
       ? 'Could not match chant confidently'
       : `No chant heard${diag} — mic is now off`;
     els.listenErrorMsg.textContent = state.transcript
-      ? `Heard “${state.transcript}”. Add a Gemini API key in Settings for native Gemini audio recognition, switch language above, or type below:`
-      : `Browser speech recognition missed the chant${diag}. For Gemini-level accuracy on Sanskrit/Tibetan mantras, paste your Gemini API key in Settings — or type a mantra below:`;
+      ? `Heard “${state.transcript}”. Enable Free Offline Whisper below (no API key needed) or switch language:`
+      : `Browser speech recognition missed the chant${diag}. Tap below to enable Free Offline Whisper (works 100% locally in your browser with zero network errors):`;
+    if (els.btnListenEnableWhisper) {
+      els.btnListenEnableWhisper.classList.toggle('hidden', isGeminiActive() || state.browserWhisperLoading);
+    }
     els.listenFallbackBox.classList.remove('hidden');
     els.btnRetryListen.classList.remove('hidden');
     els.btnRecognizeNow.classList.add('hidden');
@@ -1505,6 +1521,29 @@ function bindSettingsControls() {
     saveSettings();
   });
 
+  const btnForceRefresh = el('btn-force-refresh');
+  if (btnForceRefresh) {
+    btnForceRefresh.addEventListener('click', async () => {
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(
+            keys.filter((k) => k.startsWith('mantra-darshan-')).map((k) => caches.delete(k))
+          );
+        }
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map((r) => r.unregister()));
+        }
+      } catch {
+        // continue with forced reload
+      }
+      const u = new URL(location.href);
+      u.searchParams.set('v', '23');
+      location.replace(u.toString());
+    });
+  }
+
   el('btn-clear-custom').addEventListener('click', async () => {
     await clearAllCustomData();
     Object.keys(localStorage)
@@ -1598,6 +1637,15 @@ function wireEvents() {
       initBrowserWhisper(true);
       const bw = el('set-browser-whisper');
       if (bw) bw.checked = true;
+    });
+  }
+  if (els.btnListenEnableWhisper) {
+    els.btnListenEnableWhisper.addEventListener('click', () => {
+      initBrowserWhisper(true);
+      const bw = el('set-browser-whisper');
+      if (bw) bw.checked = true;
+      els.btnListenEnableWhisper.classList.add('hidden');
+      showToast('Downloading free offline Whisper (~75 MB once)…', 3000);
     });
   }
   el('btn-close-settings').addEventListener('click', () => closeSheet(els.sheetSettings));
@@ -1713,7 +1761,7 @@ async function init() {
   }
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=22').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=23').then((reg) => {
       reg.update().catch(() => {});
     }).catch(() => {});
   }

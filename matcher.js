@@ -14,7 +14,7 @@
  * Returns { deity, matchedMantra, confidence, score, matchedToken } or null.
  */
 
-import { getMantrasForDeity } from './mantra-library.js?v=22';
+import { getMantrasForDeity } from './mantra-library.js?v=23';
 
 // Words shared across dozens of mantras — excluded from distinctive token overlap
 const GENERIC_MANTRA_TOKENS = new Set([
@@ -193,10 +193,12 @@ function applyDisambiguationBoosts(rawLower, normalized, rawTokens, deityId, cur
   }
 
   // Prevent "Om Ma Mangalai Namah" (Mangala Dev) from triggering Durga's "Sarva Mangala Mangalye"
-  if (deityId === 'durga' && has(/\bmangala[iy]?\b/) && !has(/\b(sarva|durga|durge|shive|narayani|gauri|tryambake)\b/)) {
+  if (deityId === 'durga' && has(/\bmangala[iy]?\b/) && !rawHas(/\b(sarva|durga|durge|shive|narayani|gauri|tryambake)\b/)) {
     score = 0;
   }
-  if (deityId === 'mangala' && has(/\bmangala[iy]?\b/) && !has(/\b(sarva|narayani|shive)\b/)) {
+  if (deityId === 'mangala' && has(/\bmangala[iy]?\b/) && rawHas(/\b(sarva|narayani|shive|mangalye|tryambake|gauri)\b/)) {
+    score = 0;
+  } else if (deityId === 'mangala' && has(/\bmangala[iy]?\b/)) {
     score += 22;
   }
 
