@@ -12,7 +12,7 @@ import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=52';
 import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=49';
 import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=49';
 import { getPopularPrayerForDeity, getPrayersListForDeity } from './prayer-library.js?v=59';
-import { detectDefaultUiLang, normalizeUiLang, t } from './i18n.js?v=60';
+import { detectDefaultUiLang, normalizeUiLang, t } from './i18n.js?v=61';
 import { startSacredDrone, stopSacredDrone, transitionSacredDroneForNewDeity } from './ambient-drone.js?v=36';
 import {
   getAllCustomImages,
@@ -48,8 +48,8 @@ import {
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const APP_VERSION = 60;
-const APP_VERSION_LABEL = 'v60';
+const APP_VERSION = 61;
+const APP_VERSION_LABEL = 'v61';
 const REMOTE_VERSION_URL = 'https://sachin-imt.github.io/mantra-darshan/version.json';
 const SETTINGS_KEY = 'md_settings_v5';
 const ONBOARDING_KEY = 'md_onboarding_done_v1';
@@ -3208,7 +3208,7 @@ async function init() {
   if (els.btnDismissUpdate) els.btnDismissUpdate.addEventListener('click', () => els.updateBanner?.classList.add('hidden'));
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=60').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=61').then((reg) => {
       reg.update().catch(() => {});
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;

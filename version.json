@@ -1,7 +1,7 @@
 {
-  "version": 60,
-  "label": "v60",
+  "version": 61,
+  "label": "v61",
   "apkUrl": "https://github.com/sachin-imt/mantra-darshan-android/releases/download/latest-apk/mantra-darshan.apk",
   "webUrl": "https://sachin-imt.github.io/mantra-darshan/",
-  "notes": "Full English and Hindi (हिंदी) localization with language selector in First-Run Setup and Settings."
+  "notes": "Updated Hindi chant button wording and clean circle wrapping."
 }
