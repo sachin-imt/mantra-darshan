@@ -8,9 +8,9 @@
  *    after the 5–10s window or immediately upon a confident match.
  */
 
-import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=32';
-import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=32';
-import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=32';
+import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=33';
+import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=33';
+import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=33';
 import {
   getAllCustomImages,
   addCustomImage,
@@ -19,7 +19,7 @@ import {
   clearAllCustomData,
   readImageFileAsDataUrl
 } from './storage.js';
-import { fetchPublicDomainImages, generateSacredYantraDataUri } from './gallery.js';
+import { fetchPublicDomainImages, generateSacredYantraDataUri } from './gallery.js?v=33';
 
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -236,6 +236,9 @@ function applySettingsToUI() {
   }
   if (els.homeWindowLabel) els.homeWindowLabel.textContent = `${state.settings.listenSec}s`;
   els.btnJapa.classList.toggle('hidden', !state.settings.showJapaCounter);
+  if (els.darshanChrome) {
+    els.darshanChrome.classList.toggle('has-japa', Boolean(state.settings.showJapaCounter));
+  }
   document.querySelectorAll('.lang-pill').forEach((pill) => {
     pill.classList.toggle('active', pill.dataset.lang === state.settings.lang);
   });
@@ -2155,7 +2158,7 @@ async function init() {
   }
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=32').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=33').then((reg) => {
       reg.update().catch(() => {});
     }).catch(() => {});
   }

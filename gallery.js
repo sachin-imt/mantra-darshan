@@ -162,7 +162,7 @@ export function generateSacredYantraDataUri(deity, variant = 0) {
         <circle cx="450" cy="680" r="105" stroke-opacity="0.7"/>
         <circle cx="450" cy="680" r="68" fill="${accent}" fill-opacity="0.14"/>
       </g>
-      <text x="450" y="704" text-anchor="middle" font-family="Georgia, serif" font-size="82" fill="${accent}" opacity="0.94">ॐ</text>`;
+      <text x="450" y="704" text-anchor="middle" font-family="Georgia, 'Noto Serif Gurmukhi', serif" font-size="82" fill="${accent}" opacity="0.94">${deity.category === 'sikh' ? 'ੴ' : 'ॐ'}</text>`;
   }
 
   const svg = `

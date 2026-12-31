@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
   <link rel="apple-touch-icon" href="./assets/icons/icon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=32" />
+  <link rel="stylesheet" href="./styles.css?v=33" />
 </head>
 <body>
   <div id="app" class="app" data-view="home">
@@ -86,7 +86,7 @@
           <img src="./assets/icons/icon.svg" alt="" class="brand-icon" />
           <div>
             <div class="brand-title">Mantra Darshan</div>
-            <div class="brand-sub">48 Deities · v32</div>
+            <div class="brand-sub">48 Deities · v33</div>
           </div>
         </div>
         <div class="top-actions">
@@ -244,10 +244,6 @@
             </div>
 
             <div class="darshan-controls">
-              <button id="btn-japa-count" class="japa-btn hidden" title="Tap to count chant">
-                <span class="japa-num" id="japa-num">0</span>
-                <span class="japa-lbl">/ 108</span>
-              </button>
               <button id="btn-next-chant" class="next-chant-btn">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
@@ -290,6 +286,11 @@
             </button>
           </div>
           </div>
+          <!-- Stationary rightmost Japa counter: NEVER moves or fades during Darshan -->
+          <button id="btn-japa-count" class="japa-btn japa-fixed hidden" title="Tap to count chant" aria-label="Japa counter">
+            <span class="japa-num" id="japa-num">0</span>
+            <span class="japa-lbl">/ 108</span>
+          </button>
         </div>
       </div>
     </section>
@@ -501,6 +502,6 @@
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   </div>
 
-  <script type="module" src="./app.js?v=32"></script>
+  <script type="module" src="./app.js?v=33"></script>
 </body>
 </html>
