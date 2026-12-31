@@ -70,7 +70,7 @@
           <img src="./assets/icons/icon.svg" alt="" class="brand-icon" />
           <div>
             <div class="brand-title">Mantra Darshan</div>
-            <div class="brand-sub">Sacred Traditions &amp; Gurus · v52</div>
+            <div class="brand-sub">Sacred Traditions &amp; Gurus · v53</div>
           </div>
         </div>
         <div class="top-actions">
@@ -446,59 +446,12 @@
           </div>
 
           <label class="field">
-            <span>Shared Proxy URL (Optional — hides key server-side)</span>
-            <input id="set-proxy-url" type="url" placeholder="https://mantra-darshan-proxy.yourname.workers.dev" autocomplete="off" />
-            <span class="setting-desc">Once deployed on Cloudflare Workers, paste your public Worker URL here (your Gemini key stays secret in Cloudflare).</span>
-          </label>
-
-          <label class="field">
             <span>Gemini API Key (Optional personal key)</span>
             <div class="fallback-input-row">
               <input id="set-gemini-key" type="password" placeholder="Paste Gemini key (AQ.… or AIza…)" autocomplete="off" />
               <button id="btn-test-gemini" type="button" class="gold-btn-sm">Test</button>
             </div>
-            <span id="gemini-key-status" class="setting-desc">Stored only in this browser. Records one silence-trimmed 5–20s clip, turns the mic off, and matches via Gemini 3.5 Flash-Lite (voice-in only, no TTS).</span>
-          </label>
-
-          <label class="setting-row toggle-row">
-            <div>
-              <div class="setting-title">Two-Step Transcript Audit</div>
-              <div class="setting-desc">Transcribe via Gemini Transcribe 1 → match with 3.5 Flash-Lite (logs transcripts locally)</div>
-            </div>
-            <input id="set-two-step-audit" type="checkbox" class="toggle" />
-          </label>
-
-          <label class="setting-row">
-            <div>
-              <div class="setting-title">Monthly AI Spend Cap (US$)</div>
-              <div class="setting-desc">Falls back automatically to free offline/text search once reached</div>
-            </div>
-            <div class="range-val"><input id="set-budget-cap" type="range" min="1" max="20" step="1" /><span id="val-budget-cap">$20</span></div>
-          </label>
-
-          <div id="ai-budget-meter" class="budget-meter">
-            <div id="ai-budget-label">This month: $0.00 / $20.00 · 0 voice calls</div>
-            <div class="budget-bar"><div id="ai-budget-fill" class="budget-bar-fill" style="width: 0%"></div></div>
-          </div>
-
-          <label class="setting-row">
-            <div>
-              <div class="setting-title">Recognition Language</div>
-              <div class="setting-desc">Browser fallback STT language (when no Gemini key is set)</div>
-            </div>
-            <select id="set-lang">
-              <option value="en-IN">English (India) — Most Compatible</option>
-              <option value="hi-IN">Hindi / Sanskrit</option>
-              <option value="en-US">English (US)</option>
-            </select>
-          </label>
-
-          <label class="setting-row toggle-row">
-            <div>
-              <div class="setting-title">Open-Source Museum Artwork</div>
-              <div class="setting-desc">Off by default — uses bundled paintings &amp; clean yantras only</div>
-            </div>
-            <input id="set-wiki" type="checkbox" class="toggle" />
+            <span id="gemini-key-status" class="setting-desc">Optional — the app already works automatically without entering a key.</span>
           </label>
 
           <label class="setting-row toggle-row">
@@ -507,14 +460,6 @@
               <div class="setting-desc">Long-press or double-tap artwork to listen again</div>
             </div>
             <input id="set-eyesfree" type="checkbox" class="toggle" />
-          </label>
-
-          <label class="setting-row toggle-row">
-            <div>
-              <div class="setting-title">Soft Temple Chime</div>
-              <div class="setting-desc">Gentle bell sound when a deity is recognized</div>
-            </div>
-            <input id="set-chime" type="checkbox" class="toggle" />
           </label>
 
           <label class="setting-row toggle-row">
@@ -536,7 +481,7 @@
           <div class="setting-row">
             <div>
               <div class="setting-title">App Updates</div>
-              <div id="update-status-text" class="setting-desc">Current version: v52</div>
+              <div id="update-status-text" class="setting-desc">Current version: v53</div>
             </div>
             <button id="btn-check-update" type="button" class="gold-btn-sm">Check</button>
           </div>
@@ -559,6 +504,6 @@
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   </div>
 
-  <script type="module" src="./app.js?v=52"></script>
+  <script type="module" src="./app.js?v=53"></script>
 </body>
 </html>

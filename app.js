@@ -35,8 +35,8 @@ import {
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const APP_VERSION = 52;
-const APP_VERSION_LABEL = 'v52';
+const APP_VERSION = 53;
+const APP_VERSION_LABEL = 'v53';
 const REMOTE_VERSION_URL = 'https://sachin-imt.github.io/mantra-darshan/version.json';
 const SETTINGS_KEY = 'md_settings_v5';
 const ONBOARDING_KEY = 'md_onboarding_done_v1';
@@ -2465,12 +2465,12 @@ function bindSettingsControls() {
       renderRepoList();
     });
   }
-  sLang.value = state.settings.lang;
-  sWiki.checked = state.settings.wikiEnabled;
-  sEyes.checked = state.settings.eyesFreeGesture;
-  sChime.checked = state.settings.chimeEnabled;
-  sWake.checked = state.settings.wakeLockEnabled;
-  sJapa.checked = state.settings.showJapaCounter;
+  if (sLang) sLang.value = state.settings.lang;
+  if (sWiki) sWiki.checked = state.settings.wikiEnabled;
+  if (sEyes) sEyes.checked = state.settings.eyesFreeGesture;
+  if (sChime) sChime.checked = state.settings.chimeEnabled;
+  if (sWake) sWake.checked = state.settings.wakeLockEnabled;
+  if (sJapa) sJapa.checked = state.settings.showJapaCounter;
 
   if (sBrowserWhisper) {
     sBrowserWhisper.addEventListener('change', () => {
@@ -2557,19 +2557,19 @@ function bindSettingsControls() {
     state.settings.fadeSec = Number(sFade.value);
     saveSettings();
   });
-  sLang.addEventListener('change', () => {
+  if (sLang) sLang.addEventListener('change', () => {
     state.settings.lang = sLang.value;
     saveSettings();
   });
-  sWiki.addEventListener('change', () => {
+  if (sWiki) sWiki.addEventListener('change', () => {
     state.settings.wikiEnabled = sWiki.checked;
     saveSettings();
   });
-  sEyes.addEventListener('change', () => {
+  if (sEyes) sEyes.addEventListener('change', () => {
     state.settings.eyesFreeGesture = sEyes.checked;
     saveSettings();
   });
-  sChime.addEventListener('change', () => {
+  if (sChime) sChime.addEventListener('change', () => {
     state.settings.chimeEnabled = sChime.checked;
     saveSettings();
   });
@@ -2971,7 +2971,7 @@ async function init() {
   if (els.btnDismissUpdate) els.btnDismissUpdate.addEventListener('click', () => els.updateBanner?.classList.add('hidden'));
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=52').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=53').then((reg) => {
       reg.update().catch(() => {});
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;
