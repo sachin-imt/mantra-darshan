@@ -62,6 +62,7 @@ const DEFAULT_SETTINGS = {
   eyesFreeGesture: true,
   chimeEnabled: false,
   wakeLockEnabled: true,
+  micEnabled: true,
   showJapaCounter: true
 };
 
@@ -128,6 +129,7 @@ const els = {
   obProgressFill: el('ob-progress-fill'),
   btnObMic: el('btn-ob-mic'),
   obMicLabel: el('ob-mic-label'),
+  btnObMicToggle: el('btn-ob-mic-toggle'),
   btnObDownload: el('btn-ob-download'),
   btnObContinue: el('btn-ob-continue'),
   btnObSkip: el('btn-ob-skip'),
@@ -711,6 +713,10 @@ function renderRepoList() {
    PRIVACY-FIRST SHORT LISTENING WINDOW (STRICTLY NOT ALWAYS-ON)
    ============================================================================ */
 function startListeningSession() {
+  if (state.settings.micEnabled === false) {
+    showToast('Microphone is disabled — enable it in Setup to chant.', 3000);
+    return;
+  }
   if (state.browserWhisperLoading && !isGeminiActive()) {
     showToast('Offline Whisper is finishing download — try again in a few seconds', 3200);
     return;
@@ -868,21 +874,40 @@ async function ensureMicPermissionNow() {
 
 async function refreshObMicButton() {
   if (!els.btnObMic || !els.obMicLabel) return;
-  let granted = false;
+  const appEnabled = state.settings.micEnabled !== false;
+  let osGranted = false;
   const plugin = window.Capacitor?.Plugins?.MantraSpeech;
   if (plugin?.checkMicPermission) {
     try {
       const r = await plugin.checkMicPermission();
-      granted = Boolean(r?.granted);
+      osGranted = Boolean(r?.granted);
     } catch {}
   } else if (navigator.permissions?.query) {
     try {
       const st = await navigator.permissions.query({ name: 'microphone' });
-      granted = st.state === 'granted';
+      osGranted = st.state === 'granted';
     } catch {}
   }
-  els.btnObMic.classList.toggle('granted', granted);
-  els.obMicLabel.textContent = granted ? '✓ Microphone Ready' : 'Allow Microphone';
+
+  const isAllowed = appEnabled && osGranted;
+  els.btnObMic.classList.toggle('granted', isAllowed);
+  els.btnObMic.disabled = isAllowed;
+  if (!appEnabled) {
+    els.obMicLabel.textContent = 'Microphone Disabled';
+    if (els.btnObMicToggle) {
+      els.btnObMicToggle.textContent = 'Enable';
+      els.btnObMicToggle.classList.remove('hidden');
+    }
+  } else if (isAllowed) {
+    els.obMicLabel.textContent = 'Microphone Allowed';
+    if (els.btnObMicToggle) {
+      els.btnObMicToggle.textContent = 'Disable';
+      els.btnObMicToggle.classList.remove('hidden');
+    }
+  } else {
+    els.obMicLabel.textContent = 'Allow Microphone';
+    if (els.btnObMicToggle) els.btnObMicToggle.classList.add('hidden');
+  }
 }
 
 async function startGeminiClipRecording() {
@@ -2758,10 +2783,22 @@ function wireEvents() {
 
   if (els.btnObMic) {
     els.btnObMic.addEventListener('click', async () => {
+      state.settings.micEnabled = true;
+      saveSettings();
       const ok = await ensureMicPermissionNow();
-      els.btnObMic.classList.toggle('granted', ok);
-      if (els.obMicLabel) els.obMicLabel.textContent = ok ? '✓ Microphone Ready' : 'Allow Microphone';
-      showToast(ok ? 'Microphone ready' : 'Please allow Microphone in phone settings');
+      await refreshObMicButton();
+      showToast(ok ? 'Microphone allowed' : 'Please allow Microphone in phone settings');
+    });
+  }
+  if (els.btnObMicToggle) {
+    els.btnObMicToggle.addEventListener('click', async () => {
+      const next = state.settings.micEnabled === false;
+      state.settings.micEnabled = next;
+      saveSettings();
+      if (next) await ensureMicPermissionNow();
+      else stopMicrophoneCompletely();
+      await refreshObMicButton();
+      showToast(next ? 'Microphone enabled' : 'Microphone disabled in app');
     });
   }
   if (els.btnObDownload) {
@@ -2833,7 +2870,7 @@ async function init() {
   window.__MANTRA_TELEMETRY__ = loadTelemetry();
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=44').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=45').then((reg) => {
       reg.update().catch(() => {});
     }).catch(() => {});
   }

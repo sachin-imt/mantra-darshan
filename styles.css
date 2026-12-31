@@ -1620,8 +1620,15 @@ html, body {
 .onboarding-skip { align-self: center; font-size: 13px; color: var(--text-muted); padding: 4px 10px; }
 .full-width { width: 100%; }
 
-.ob-mic-btn {
+.ob-mic-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   width: 100%;
+}
+.ob-mic-btn {
+  flex: 1;
+  min-width: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1640,9 +1647,24 @@ html, body {
   background: rgba(233, 180, 90, 0.12);
 }
 .ob-mic-btn.granted {
-  border-color: rgba(78, 209, 139, 0.45);
-  background: rgba(78, 209, 139, 0.14);
+  border-color: rgba(78, 209, 139, 0.36);
+  background: rgba(78, 209, 139, 0.1);
   color: #b7f2d0;
+  cursor: default;
+}
+.ob-mic-toggle {
+  flex-shrink: 0;
+  padding: 11px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-dim);
+  font-size: 13px;
+  cursor: pointer;
+}
+.ob-mic-toggle:hover {
+  border-color: rgba(233, 180, 90, 0.4);
+  color: var(--text);
 }
 
 /* Capability-gated 3-tier speech model picker */
