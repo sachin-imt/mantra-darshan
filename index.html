@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
   <link rel="apple-touch-icon" href="./assets/icons/icon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=40" />
+  <link rel="stylesheet" href="./styles.css?v=41" />
 </head>
 <body>
   <div id="app" class="app" data-view="home">
@@ -22,50 +22,37 @@
     <!-- ================================================================
          VIEW 0: FIRST-RUN ONBOARDING (ONE-TIME OFFLINE WHISPER SETUP)
          ================================================================ -->
-    <section id="view-onboarding" class="view view-onboarding" aria-label="Welcome and Offline Setup">
+    <section id="view-onboarding" class="view view-onboarding" aria-label="Welcome">
       <div class="onboarding-wrap">
         <img src="./assets/icons/icon.svg" alt="" class="onboarding-icon" />
-        <h1 class="onboarding-title">Welcome to Mantra Darshan</h1>
-        <p class="onboarding-sub">
-          Chant any mantra or opening prayer across <strong>Hindu</strong>, <strong>Navagraha (incl. Guru)</strong>, <strong>Bhairav</strong>, <strong>Buddhist</strong>, and <strong>Sikh / Gurbani</strong> traditions — and watch sacred artwork appear in real time.
-        </p>
+        <h1 class="onboarding-title">Mantra Darshan</h1>
+        <p class="onboarding-sub">Chant a mantra. See the sacred image.</p>
 
         <div class="onboarding-card">
-          <div class="onboarding-points">
-            <div class="ob-point">
-              <span class="ob-badge">1</span>
-              <div>
-                <strong>Private by Design</strong>
-                <span>Your microphone stays off until you tap Begin or Next Chant.</span>
-              </div>
-            </div>
-            <div class="ob-point">
-              <span class="ob-badge">2</span>
-              <div>
-                <strong>Quick One-Time Setup</strong>
-                <span>A small save lets the app recognize your chants easily in Hindi, Sanskrit, Punjabi &amp; English.</span>
-              </div>
-            </div>
-          </div>
+          <button id="btn-ob-mic" type="button" class="ob-mic-btn">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" y1="19" x2="12" y2="22"/>
+            </svg>
+            <span id="ob-mic-label">Allow Microphone</span>
+          </button>
 
-          <div class="field onboarding-model-field">
-            <span>How should we listen to your chants?</span>
-            <div id="ob-tier-picker" class="tier-picker" role="radiogroup" aria-label="Speech listening option"></div>
-          </div>
+          <div id="ob-tier-picker" class="tier-picker" role="radiogroup" aria-label="Listening mode"></div>
 
           <div id="ob-progress" class="whisper-progress onboarding-progress hidden">
-            <div id="ob-progress-label" class="whisper-progress-label">Preparing offline Whisper model…</div>
+            <div id="ob-progress-label" class="whisper-progress-label">Setting up…</div>
             <div class="whisper-progress-bar"><div id="ob-progress-fill" class="whisper-progress-fill"></div></div>
           </div>
 
           <button id="btn-ob-download" type="button" class="gold-btn full-width">
-            Set Up &amp; Start
+            Start
           </button>
           <button id="btn-ob-continue" type="button" class="ghost-btn full-width hidden">
-            Continue to App While Downloading
+            Open App
           </button>
           <button id="btn-ob-skip" type="button" class="text-btn onboarding-skip">
-            Skip for now (use basic mode)
+            Skip
           </button>
         </div>
       </div>
@@ -80,7 +67,7 @@
           <img src="./assets/icons/icon.svg" alt="" class="brand-icon" />
           <div>
             <div class="brand-title">Mantra Darshan</div>
-            <div class="brand-sub">Sacred Traditions &amp; Gurus · v40</div>
+            <div class="brand-sub">Sacred Traditions &amp; Gurus · v41</div>
           </div>
         </div>
         <div class="top-actions">
@@ -542,6 +529,6 @@
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   </div>
 
-  <script type="module" src="./app.js?v=40"></script>
+  <script type="module" src="./app.js?v=41"></script>
 </body>
 </html>

@@ -60,7 +60,7 @@ const DEFAULT_SETTINGS = {
   browserWhisperCachedModels: [],
   wikiEnabled: false,
   eyesFreeGesture: true,
-  chimeEnabled: true,
+  chimeEnabled: false,
   wakeLockEnabled: true,
   showJapaCounter: false
 };
@@ -126,6 +126,8 @@ const els = {
   obProgress: el('ob-progress'),
   obProgressLabel: el('ob-progress-label'),
   obProgressFill: el('ob-progress-fill'),
+  btnObMic: el('btn-ob-mic'),
+  obMicLabel: el('ob-mic-label'),
   btnObDownload: el('btn-ob-download'),
   btnObContinue: el('btn-ob-continue'),
   btnObSkip: el('btn-ob-skip'),
@@ -843,24 +845,89 @@ function setSpeakingVisual(active) {
  * live waveform from that exact stream, immediately stops all mic tracks, and
  * classifies that single clip with Gemini 3.5 Flash-Lite native audio understanding.
  */
+async function ensureMicPermissionNow() {
+  const plugin = window.Capacitor?.Plugins?.MantraSpeech;
+  if (plugin?.requestMicPermission) {
+    try {
+      const res = await plugin.requestMicPermission();
+      if (!res?.granted) return false;
+    } catch {
+      // continue to WebView check
+    }
+  }
+  if (navigator.mediaDevices?.getUserMedia) {
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+      s.getTracks().forEach((t) => t.stop());
+      return true;
+    } catch {
+      return Boolean(plugin?.listenOnce);
+    }
+  }
+  return Boolean(plugin?.listenOnce);
+}
+
+async function refreshObMicButton() {
+  if (!els.btnObMic || !els.obMicLabel) return;
+  let granted = false;
+  const plugin = window.Capacitor?.Plugins?.MantraSpeech;
+  if (plugin?.checkMicPermission) {
+    try {
+      const r = await plugin.checkMicPermission();
+      granted = Boolean(r?.granted);
+    } catch {}
+  } else if (navigator.permissions?.query) {
+    try {
+      const st = await navigator.permissions.query({ name: 'microphone' });
+      granted = st.state === 'granted';
+    } catch {}
+  }
+  els.btnObMic.classList.toggle('granted', granted);
+  els.obMicLabel.textContent = granted ? '✓ Microphone Ready' : 'Allow Microphone';
+}
+
 async function startGeminiClipRecording() {
+  // Request Android runtime RECORD_AUDIO explicitly before opening WebView getUserMedia
+  const plugin = window.Capacitor?.Plugins?.MantraSpeech;
+  if (plugin?.requestMicPermission) {
+    try {
+      const perm = await plugin.requestMicPermission();
+      if (!perm?.granted) {
+        els.listenStatus.textContent = 'Microphone permission needed';
+        els.listenErrorMsg.textContent = 'Please allow Microphone access in app Settings and try again.';
+        els.listenFallbackBox.classList.remove('hidden');
+        return;
+      }
+    } catch {
+      // continue to getUserMedia / native fallback
+    }
+  }
+
   if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+    if (isNativeAndroidSpeechAvailable()) {
+      startNativeAndroidListening(Number(state.settings.listenSec) || 7);
+      return;
+    }
     els.listenStatus.textContent = 'Audio recording unavailable — falling back';
     startSpeechRecognition();
     return;
   }
 
   try {
-    // Disable echoCancellation & noiseSuppression so browsers don't strip resonant
-    // chanting ("Om" drones, steady vowels) as background noise.
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio: {
-        echoCancellation: false,
-        noiseSuppression: false,
-        autoGainControl: true,
-        channelCount: 1
-      }
-    });
+    // Prefer raw chanting audio, but fall back to plain { audio: true } if WebView rejects constraints
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: true,
+          channelCount: 1
+        }
+      });
+    } catch {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    }
     if (!state.listenActive || state.view !== 'listening') {
       stream.getTracks().forEach((t) => t.stop());
       return;
@@ -905,9 +972,15 @@ async function startGeminiClipRecording() {
     recorder.start();
     state.mediaRecorder = recorder;
   } catch (err) {
+    // Inside Android APK, seamlessly fall back to native SpeechRecognizer instead of dead-ending!
+    if (isNativeAndroidSpeechAvailable() && state.listenActive && state.view === 'listening') {
+      els.listenStatus.textContent = 'Using built-in phone mic…';
+      startNativeAndroidListening(Number(state.settings.listenSec) || 7);
+      return;
+    }
     state.lastSpeechError = err?.name || 'mic-error';
     els.listenStatus.textContent = 'Microphone access failed';
-    els.listenErrorMsg.textContent = `Could not access microphone (${state.lastSpeechError}). Check browser mic permissions or type a mantra below:`;
+    els.listenErrorMsg.textContent = `Could not access microphone (${state.lastSpeechError}). Tap Settings → Allow Microphone, or type a chant below:`;
     els.listenFallbackBox.classList.remove('hidden');
     stopMicrophoneCompletely();
   }
@@ -1983,7 +2056,6 @@ async function openDarshan(deity, confidence, matchedMantra = null, heardText = 
 
   switchView('darshan');
   closePrayerSheath();
-  playTempleChime();
   if (prevDeityId && prevDeityId !== deity.id) {
     transitionSacredDroneForNewDeity(0.85, 2.8); // Gentle dip & bloom across deity switch
   } else {
@@ -2449,10 +2521,9 @@ function bindSettingsControls() {
       refreshSpeechTierPickers();
       if (els.btnObDownload) {
         els.btnObDownload.disabled = false;
-        els.btnObDownload.textContent = state.browserWhisperReady
-          ? 'Ready — Start App'
-          : 'Set Up & Start';
+        els.btnObDownload.textContent = 'Start';
       }
+      refreshObMicButton();
       if (els.btnObContinue) els.btnObContinue.classList.add('hidden');
       if (els.obProgress) els.obProgress.classList.toggle('hidden', !state.browserWhisperLoading);
       switchView('onboarding');
@@ -2678,8 +2749,17 @@ function wireEvents() {
     showToast(`Saved ${name} to your repository`);
   });
 
+  if (els.btnObMic) {
+    els.btnObMic.addEventListener('click', async () => {
+      const ok = await ensureMicPermissionNow();
+      els.btnObMic.classList.toggle('granted', ok);
+      if (els.obMicLabel) els.obMicLabel.textContent = ok ? '✓ Microphone Ready' : 'Allow Microphone';
+      showToast(ok ? 'Microphone ready' : 'Please allow Microphone in phone settings');
+    });
+  }
   if (els.btnObDownload) {
-    els.btnObDownload.addEventListener('click', () => {
+    els.btnObDownload.addEventListener('click', async () => {
+      await ensureMicPermissionNow();
       if (state.browserWhisperReady) {
         try { localStorage.setItem(ONBOARDING_KEY, '1'); } catch {}
         switchView('home');
@@ -2746,16 +2826,17 @@ async function init() {
   window.__MANTRA_TELEMETRY__ = loadTelemetry();
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=40').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=41').then((reg) => {
       reg.update().catch(() => {});
     }).catch(() => {});
   }
 
-  // First-run onboarding prompt for selecting the capability-gated speech tier
+  // First-run onboarding prompt (simple mic permission + 2-choice listener)
   let onboardingDone = false;
   try { onboardingDone = localStorage.getItem(ONBOARDING_KEY) === '1'; } catch {}
   if (!onboardingDone && !state.hasLocalWhisper && !state.browserWhisperReady && !state.settings.browserWhisperEnabled) {
     await refreshSpeechTierPickers();
+    await refreshObMicButton();
     switchView('onboarding');
   } else if (!state.hasLocalWhisper && state.settings.browserWhisperEnabled) {
     initBrowserWhisper(false);

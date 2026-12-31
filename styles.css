@@ -1565,6 +1565,31 @@ html, body {
 .onboarding-skip { align-self: center; font-size: 13px; color: var(--text-muted); padding: 4px 10px; }
 .full-width { width: 100%; }
 
+.ob-mic-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(252, 225, 166, 0.28);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--gold-bright);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.ob-mic-btn:hover {
+  background: rgba(233, 180, 90, 0.12);
+}
+.ob-mic-btn.granted {
+  border-color: rgba(78, 209, 139, 0.45);
+  background: rgba(78, 209, 139, 0.14);
+  color: #b7f2d0;
+}
+
 /* Capability-gated 3-tier speech model picker */
 .tier-picker {
   display: flex;
@@ -1621,6 +1646,9 @@ html, body {
   line-height: 1.35;
   color: var(--text-muted);
   margin-top: 4px;
+}
+#ob-tier-picker .tier-card:not(.warning-tier) .tier-card-reason {
+  display: none;
 }
 .tier-badge {
   font-size: 10px;
