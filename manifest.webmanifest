@@ -1,7 +1,7 @@
 {
   "name": "Mantra Darshan",
   "short_name": "Darshan",
-  "description": "Voice-guided devotional chanting app that listens to your mantra and displays slowly transitioning images of the corresponding deity.",
+  "description": "Voice-guided devotional chanting app that listens to your mantra and displays slowly transitioning sacred images.",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",
@@ -9,9 +9,15 @@
   "theme_color": "#090605",
   "icons": [
     {
-      "src": "./assets/icons/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "./assets/icons/icon-192.png?v=68",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icons/icon-512.png?v=68",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]

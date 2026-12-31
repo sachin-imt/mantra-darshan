@@ -20,7 +20,8 @@
   --slide-duration: 12s;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --serif: Georgia, 'Palatino Linotype', 'Book Antiqua', 'Noto Serif Devanagari', serif;
+  --display: 'Cinzel', 'Cormorant Garamond', Georgia, 'Noto Serif Devanagari', serif;
+  --serif: 'Cormorant Garamond', Georgia, 'Palatino Linotype', 'Book Antiqua', 'Noto Serif Devanagari', serif;
   --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
@@ -59,9 +60,9 @@ html, body {
   position: fixed;
   inset: -20%;
   background:
-    radial-gradient(circle at 50% 38%, rgba(226, 140, 56, 0.18), transparent 46%),
-    radial-gradient(circle at 20% 80%, rgba(168, 72, 40, 0.12), transparent 50%),
-    radial-gradient(circle at 80% 15%, rgba(240, 185, 85, 0.08), transparent 45%);
+    radial-gradient(circle at 50% 34%, rgba(242, 166, 68, 0.24), transparent 44%),
+    radial-gradient(circle at 18% 82%, rgba(168, 68, 32, 0.16), transparent 48%),
+    radial-gradient(circle at 84% 12%, rgba(248, 200, 102, 0.12), transparent 42%);
   pointer-events: none;
   z-index: 0;
 }
@@ -101,24 +102,42 @@ html, body {
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 .brand-icon {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  box-shadow: 0 4px 18px rgba(233, 180, 90, 0.25);
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 1px solid rgba(252, 225, 166, 0.34);
+  box-shadow: 0 4px 20px rgba(233, 180, 90, 0.32), inset 0 1px 0 rgba(255, 244, 210, 0.4);
 }
 .brand-title {
-  font-family: var(--serif);
-  font-size: 17px;
-  letter-spacing: 0.3px;
-  color: var(--gold-bright);
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  background: linear-gradient(135deg, #fff6dc 0%, #f5cb73 48%, #d49032 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 8px rgba(233, 180, 90, 0.28));
+  line-height: 1.15;
+}
+html[lang="hi"] .brand-title {
+  letter-spacing: 0.02em;
+  font-size: 19px;
 }
 .brand-sub {
-  font-size: 11px;
-  color: var(--text-muted);
-  letter-spacing: 0.4px;
+  font-size: 10.5px;
+  color: rgba(247, 239, 226, 0.52);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+html[lang="hi"] .brand-sub {
+  text-transform: none;
+  letter-spacing: 0.02em;
 }
 
 .top-actions {
@@ -227,11 +246,28 @@ html, body {
 
 .mandala-btn-wrap {
   position: relative;
-  width: 244px;
-  height: 244px;
+  width: 268px;
+  height: 268px;
   display: grid;
   place-items: center;
-  margin: 6px 0;
+  margin: 4px 0;
+}
+.mandala-halo {
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(244, 174, 78, 0.26) 0%, rgba(212, 118, 34, 0.08) 48%, transparent 72%);
+  pointer-events: none;
+  animation: breathe 5.5s ease-in-out infinite;
+}
+.mandala-svg-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  animation: slowSpin 64s linear infinite;
+  filter: drop-shadow(0 0 10px rgba(233, 180, 90, 0.2));
 }
 .mandala-ring {
   position: absolute;
@@ -245,8 +281,8 @@ html, body {
   animation: slowSpin 42s linear infinite;
 }
 .ring-inner {
-  inset: 18px;
-  border-color: rgba(233, 180, 90, 0.36);
+  inset: 28px;
+  border-color: rgba(252, 225, 166, 0.38);
   animation: breathe 5.5s ease-in-out infinite;
 }
 
@@ -263,9 +299,9 @@ html, body {
   width: 192px;
   height: 192px;
   border-radius: 50%;
-  border: 1.5px solid rgba(255, 232, 178, 0.78);
+  border: 2px solid rgba(255, 240, 198, 0.86);
   background:
-    radial-gradient(circle at 35% 28%, rgba(252, 214, 130, 0.96), rgba(224, 136, 48, 0.94) 68%, rgba(168, 80, 22, 0.96));
+    radial-gradient(circle at 32% 24%, #fff0c2 0%, #f4be62 34%, #d98229 74%, #9b4714 100%);
   color: #1c1108;
   display: flex;
   flex-direction: column;
@@ -290,8 +326,8 @@ html, body {
 }
 .chant-cta:active { transform: scale(0.96); }
 .mic-icon { width: 38px; height: 38px; color: #1c1108; }
-.cta-label { font-family: var(--serif); font-size: 23px; font-weight: 600; color: #1c1108; letter-spacing: 0.2px; }
-.cta-sub { font-size: 12px; font-weight: 500; color: rgba(28, 17, 8, 0.78); }
+.cta-label { font-family: var(--display); font-size: 19px; font-weight: 700; color: #1a0f06; letter-spacing: 0.04em; text-shadow: 0 1px 0 rgba(255, 244, 210, 0.45); }
+.cta-sub { font-size: 11.5px; font-weight: 600; color: rgba(28, 17, 8, 0.76); letter-spacing: 0.03em; }
 html[lang="hi"] .cta-label {
   font-size: 17px;
   line-height: 1.28;
@@ -1752,18 +1788,43 @@ html[lang="hi"] .cta-sub {
   gap: 12px;
 }
 .onboarding-icon {
-  width: 64px;
-  height: 64px;
-  border-radius: 18px;
-  box-shadow: 0 8px 32px rgba(233, 180, 90, 0.3);
+  width: 84px;
+  height: 84px;
+  border-radius: 22px;
+  object-fit: cover;
+  border: 1.5px solid rgba(252, 225, 166, 0.42);
+  box-shadow: 0 12px 42px rgba(233, 180, 90, 0.36), 0 0 0 6px rgba(233, 180, 90, 0.06);
 }
 .onboarding-title {
-  margin: 4px 0 0;
-  font-family: var(--serif);
-  font-size: 27px;
-  font-weight: 500;
+  margin: 6px 0 0;
+  font-family: var(--display);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  background: linear-gradient(135deg, #fff8e3 0%, #f5cb73 48%, #cf892b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 14px rgba(233, 180, 90, 0.32));
+}
+.sacred-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 160px;
+  margin: 2px auto;
+}
+.sacred-ornament span {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(245, 200, 108, 0.55), transparent);
+}
+.sacred-ornament i {
+  font-style: normal;
+  font-size: 10px;
   color: var(--gold-bright);
-  letter-spacing: 0.2px;
+  text-shadow: 0 0 8px rgba(245, 200, 108, 0.7);
 }
 .onboarding-sub {
   margin: 0;

@@ -8,10 +8,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Darshan" />
   <title>Mantra Darshan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+Devanagari:wght@500;600&display=swap" rel="stylesheet" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
-  <link rel="apple-touch-icon" href="./assets/icons/icon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=67" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png?v=68" />
+  <link rel="apple-touch-icon" sizes="512x512" href="./assets/icons/icon-512.png?v=68" />
+  <link rel="stylesheet" href="./styles.css?v=68" />
 </head>
 <body>
   <div id="app" class="app" data-view="home">
@@ -24,8 +27,9 @@
          ================================================================ -->
     <section id="view-onboarding" class="view view-onboarding" aria-label="Welcome">
       <div class="onboarding-wrap">
-        <img src="./assets/icons/icon.svg" alt="" class="onboarding-icon" />
+        <img src="./assets/icons/icon-512.png?v=68" alt="Mantra Darshan" class="onboarding-icon" />
         <h1 class="onboarding-title" data-i18n="appTitle">Mantra Darshan</h1>
+        <div class="sacred-ornament" aria-hidden="true"><span></span><i>✦</i><span></span></div>
         <p class="onboarding-sub" data-i18n="obSub">Chant a mantra. See the sacred image.</p>
 
         <div class="onboarding-card">
@@ -75,7 +79,7 @@
     <section id="view-home" class="view view-home active" aria-label="Home">
       <header class="top-bar">
         <div class="brand">
-          <img src="./assets/icons/icon.svg" alt="" class="brand-icon" />
+          <img src="./assets/icons/icon-192.png?v=68" alt="Mantra Darshan" class="brand-icon" />
           <div>
             <div class="brand-title" data-i18n="appTitle">Mantra Darshan</div>
             <div class="brand-sub" id="home-brand-sub" data-i18n="brandSub">Sacred Traditions &amp; Gurus</div>
@@ -109,7 +113,32 @@
         </div>
 
         <div class="mandala-btn-wrap">
-          <div class="mandala-ring ring-outer" aria-hidden="true"></div>
+          <div class="mandala-halo" aria-hidden="true"></div>
+          <svg class="mandala-svg-ring" viewBox="0 0 280 280" aria-hidden="true">
+            <defs>
+              <linearGradient id="mRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fce1a6" stop-opacity="0.55" />
+                <stop offset="50%" stop-color="#d99335" stop-opacity="0.18" />
+                <stop offset="100%" stop-color="#fce1a6" stop-opacity="0.5" />
+              </linearGradient>
+            </defs>
+            <circle cx="140" cy="140" r="134" fill="none" stroke="url(#mRingGrad)" stroke-width="0.9" stroke-dasharray="2 6"/>
+            <circle cx="140" cy="140" r="126" fill="none" stroke="url(#mRingGrad)" stroke-width="0.7"/>
+            <g stroke="url(#mRingGrad)" stroke-width="0.9" fill="rgba(233,180,90,0.03)">
+              <path d="M140 8 Q151 24 140 34 Q129 24 140 8 Z"/>
+              <path d="M140 8 Q151 24 140 34 Q129 24 140 8 Z" transform="rotate(30 140 140)"/>
+              <path d="M140 8 Q151 24 140 34 Q129 24 140 8 Z" transform="rotate(60 140 140)"/>
+              <path d="M140 8 Q151 24 140 34 Q129 24 140 8 Z" transform="rotate(90 140 140)"/>
+              <path d="M140 8 Q151 24 140 34 Q129 24 140 8 Z" transform="rotate(120 140 140)"/>
+              <path d="M140 8 Q151 24 140 34 Q129 24 140 8 Z" transform="rotate(150 140 140)"/>
+              <path d="M140 8 Q151 24 140 34 Q129 24 140 8 Z" transform="rotate(180 140 140)"/>
+              <path d="M140 8 Q151 24 140 34 Q129 24 140 8 Z" transform="rotate(210 140 140)"/>
+              <path d="M140 8 Q151 24 140 34 Q129 24 140 8 Z" transform="rotate(240 140 140)"/>
+              <path d="M140 8 Q151 24 140 34 Q129 24 140 8 Z" transform="rotate(270 140 140)"/>
+              <path d="M140 8 Q151 24 140 34 Q129 24 140 8 Z" transform="rotate(300 140 140)"/>
+              <path d="M140 8 Q151 24 140 34 Q129 24 140 8 Z" transform="rotate(330 140 140)"/>
+            </g>
+          </svg>
           <div class="mandala-ring ring-inner" aria-hidden="true"></div>
           <button id="btn-begin-chant" class="chant-cta" aria-label="Begin chanting and listen">
             <svg viewBox="0 0 24 24" class="mic-icon" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -517,7 +546,7 @@
           <div class="setting-row">
             <div>
               <div class="setting-title" data-i18n="appUpdatesTitle">App Updates</div>
-              <div id="update-status-text" class="setting-desc">Current version: v67</div>
+              <div id="update-status-text" class="setting-desc">Current version: v68</div>
             </div>
             <button id="btn-check-update" type="button" class="gold-btn-sm" data-i18n="checkBtn">Check</button>
           </div>
@@ -540,6 +569,6 @@
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   </div>
 
-  <script type="module" src="./app.js?v=67"></script>
+  <script type="module" src="./app.js?v=68"></script>
 </body>
 </html>
