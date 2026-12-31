@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
   <link rel="apple-touch-icon" href="./assets/icons/icon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=24" />
+  <link rel="stylesheet" href="./styles.css?v=29" />
 </head>
 <body>
   <div id="app" class="app" data-view="home">
@@ -86,7 +86,7 @@
           <img src="./assets/icons/icon.svg" alt="" class="brand-icon" />
           <div>
             <div class="brand-title">Mantra Darshan</div>
-            <div class="brand-sub">48 Deities · v28</div>
+            <div class="brand-sub">48 Deities · v29</div>
           </div>
         </div>
         <div class="top-actions">
@@ -108,10 +108,6 @@
       </header>
 
       <main class="home-center">
-        <div id="home-engine-badge" class="privacy-badge">
-          <span id="home-engine-dot" class="privacy-dot"></span>
-          <span id="home-engine-text">Mic off until you tap · Listens only <strong id="home-window-label">7s</strong></span>
-        </div>
         <button id="btn-home-setup-gemini" class="ghost-btn-sm hidden" type="button">
           Enable Free Offline Whisper (In-Browser) →
         </button>
@@ -213,7 +209,7 @@
         <div class="stage-vignette" aria-hidden="true"></div>
       </div>
 
-      <!-- Chrome (toggled smoothly by single tap) -->
+      <!-- Chrome: top Mic Off pill + auto-fading deity info -> minimal bottom dock -->
       <div id="darshan-chrome" class="darshan-chrome">
         <header class="darshan-top">
           <button id="btn-darshan-home" class="glass-icon-btn" title="Home" aria-label="Back to Home">
@@ -225,11 +221,55 @@
           <div class="mic-off-pill" title="Microphone hardware is fully released">
             <span class="mic-off-dot"></span>
             <span>Mic Off</span>
-            <span class="pill-sep">·</span>
-            <span id="darshan-img-counter">1 / 1</span>
           </div>
 
-          <div class="darshan-top-right">
+          <div class="darshan-top-spacer" aria-hidden="true"></div>
+        </header>
+
+        <div class="darshan-bottom-wrap">
+          <!-- Initial 5s reveal: deity name + mantra + golden Next Chant button -->
+          <footer class="darshan-bottom">
+            <div class="darshan-meta">
+              <div class="darshan-tradition-row">
+                <span id="darshan-tradition" class="tradition-chip">Hindu</span>
+                <span id="darshan-match-badge" class="match-chip hidden">98% match</span>
+              </div>
+              <h1 id="darshan-deity-name" class="darshan-name">Lord Hanuman</h1>
+              <div id="darshan-sanskrit" class="darshan-sanskrit">ॐ श्री हनुमते नमः</div>
+              <div id="darshan-mantra" class="darshan-mantra">Om Shri Hanumate Namaha</div>
+              <div id="darshan-caption" class="darshan-caption"></div>
+            </div>
+
+            <div class="slide-progress-wrap">
+              <div class="slide-progress-bar">
+                <div id="slide-progress-fill" class="slide-progress-fill"></div>
+              </div>
+              <div id="slide-dots" class="slide-dots"></div>
+            </div>
+
+            <div class="darshan-controls">
+              <button id="btn-japa-count" class="japa-btn hidden" title="Tap to count chant">
+                <span class="japa-num" id="japa-num">0</span>
+                <span class="japa-lbl">/ 108</span>
+              </button>
+              <button id="btn-next-chant" class="next-chant-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                </svg>
+                <span>Next Chant</span>
+              </button>
+            </div>
+          </footer>
+
+          <!-- Minimal floating dock shown once deity name fades away -->
+          <div id="darshan-mini-dock" class="darshan-mini-dock" role="toolbar" aria-label="Darshan controls">
+            <button id="btn-dock-next" class="glass-icon-btn dock-next-btn" title="Next Chant" aria-label="Next Chant">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 17 11 12 6 7"/>
+                <polyline points="13 17 18 12 13 7"/>
+              </svg>
+            </button>
             <button id="btn-toggle-play" class="glass-icon-btn" title="Pause / Resume Transitions" aria-label="Pause or resume slideshow">
               <svg id="icon-pause" viewBox="0 0 24 24" fill="currentColor">
                 <rect x="6" y="4" width="4" height="16" rx="1"/>
@@ -239,7 +279,7 @@
                 <polygon points="6,4 20,12 6,20"/>
               </svg>
             </button>
-            <button id="btn-darshan-repo" class="glass-icon-btn" title="Browse Deities" aria-label="Open Repository">
+            <button id="btn-darshan-repo" class="glass-icon-btn" title="Browse Gallery" aria-label="Open Gallery">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="3" y="3" width="7" height="7" rx="1.5"/>
                 <rect x="14" y="3" width="7" height="7" rx="1.5"/>
@@ -248,42 +288,7 @@
               </svg>
             </button>
           </div>
-        </header>
-
-        <footer class="darshan-bottom">
-          <div class="darshan-meta">
-            <div class="darshan-tradition-row">
-              <span id="darshan-tradition" class="tradition-chip">Hindu</span>
-              <span id="darshan-match-badge" class="match-chip hidden">98% match</span>
-            </div>
-            <h1 id="darshan-deity-name" class="darshan-name">Lord Hanuman</h1>
-            <div id="darshan-sanskrit" class="darshan-sanskrit">ॐ श्री हनुमते नमः</div>
-            <div id="darshan-mantra" class="darshan-mantra">Om Shri Hanumate Namaha</div>
-            <div id="darshan-caption" class="darshan-caption"></div>
-          </div>
-
-          <div class="slide-progress-wrap">
-            <div class="slide-progress-bar">
-              <div id="slide-progress-fill" class="slide-progress-fill"></div>
-            </div>
-            <div id="slide-dots" class="slide-dots"></div>
-          </div>
-
-          <div class="darshan-controls">
-            <button id="btn-japa-count" class="japa-btn hidden" title="Tap to count chant">
-              <span class="japa-num" id="japa-num">0</span>
-              <span class="japa-lbl">/ 108</span>
-            </button>
-            <button id="btn-next-chant" class="next-chant-btn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
-                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-              </svg>
-              <span>Next Chant</span>
-            </button>
-          </div>
-          <div id="gesture-hint" class="gesture-hint">Tap image to hide controls · Long-press or double-tap for Next Chant</div>
-        </footer>
+        </div>
       </div>
     </section>
 
@@ -494,6 +499,6 @@
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   </div>
 
-  <script type="module" src="./app.js?v=28"></script>
+  <script type="module" src="./app.js?v=29"></script>
 </body>
 </html>

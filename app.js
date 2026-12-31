@@ -8,9 +8,9 @@
  *    after the 5–10s window or immediately upon a confident match.
  */
 
-import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=28';
-import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=28';
-import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=28';
+import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=29';
+import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=29';
+import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=29';
 import {
   getAllCustomImages,
   addCustomImage,
@@ -59,6 +59,7 @@ const state = {
 
   // Timers & audio resources
   slideTimer: null,
+  infoFadeTimer: null,
   progressRaf: null,
   slideStartedAt: 0,
   listenTimer: null,
@@ -238,9 +239,7 @@ function applySettingsToUI() {
   });
   const setLangEl = el('set-lang');
   if (setLangEl) setLangEl.value = state.settings.lang;
-  els.gestureHint.textContent = state.settings.eyesFreeGesture
-    ? 'Tap to hide controls · Long-press or double-tap for Next Chant · Swipe to browse'
-    : 'Tap image to hide controls · Swipe left or right to browse images';
+  if (els.gestureHint) els.gestureHint.textContent = '';
 }
 
 function showToast(msg, ms = 2400) {
@@ -882,6 +881,71 @@ async function transcribeWithBrowserWhisper(blob) {
   });
 }
 
+/**
+ * Client-side Voice Activity Detection (VAD) silence trimmer.
+ * Scans 20ms windows at 16 kHz and trims leading/trailing dead air before
+ * sending audio to Gemini so we don't waste tokens or upload silence.
+ */
+function encodePcm16kWav(samples) {
+  const buffer = new ArrayBuffer(44 + samples.length * 2);
+  const view = new DataView(buffer);
+  const writeStr = (off, str) => {
+    for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
+  };
+  writeStr(0, 'RIFF');
+  view.setUint32(4, 36 + samples.length * 2, true);
+  writeStr(8, 'WAVE');
+  writeStr(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, 16000, true);
+  view.setUint32(28, 32000, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, 'data');
+  view.setUint32(40, samples.length * 2, true);
+  let offset = 44;
+  for (let i = 0; i < samples.length; i++) {
+    const s = Math.max(-1, Math.min(1, samples[i]));
+    view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+    offset += 2;
+  }
+  return new Blob([buffer], { type: 'audio/wav' });
+}
+
+async function trimSilenceForGemini(blob) {
+  try {
+    const pcm = await decodeBlobTo16kFloat32(blob);
+    if (!pcm || pcm.length < 1600) return { blob, silent: true };
+    const win = 320; // 20ms at 16 kHz
+    const thresh = 0.012;
+    let first = -1;
+    let last = -1;
+    for (let i = 0; i + win <= pcm.length; i += win) {
+      let sumSq = 0;
+      for (let j = 0; j < win; j++) sumSq += pcm[i + j] * pcm[i + j];
+      const rms = Math.sqrt(sumSq / win);
+      if (rms >= thresh) {
+        if (first < 0) first = i;
+        last = i + win;
+      }
+    }
+    if (first < 0) return { blob, silent: true };
+    const pad = 3200; // 200ms lead/tail margin
+    const start = Math.max(0, first - pad);
+    const end = Math.min(pcm.length, last + pad);
+    const trimmed = pcm.subarray(start, end);
+    // Avoid inflating very short clips; use compact WAV only when we actually trimmed silence
+    if (trimmed.length >= pcm.length * 0.92 && (blob.type || '').includes('webm')) {
+      return { blob, silent: false };
+    }
+    return { blob: encodePcm16kWav(trimmed), silent: false };
+  } catch {
+    return { blob, silent: false };
+  }
+}
+
 async function classifyClipWithGemini(blob) {
   const apiKey = (state.settings.geminiApiKey || '').trim();
   // User's Gemini API key ALWAYS takes top priority over offline Whisper!
@@ -895,14 +959,24 @@ async function classifyClipWithGemini(blob) {
       diag: res
     };
   }
-  const base64 = await blobToBase64(blob);
-  const mimeType = (blob.type || 'audio/webm').split(';')[0];
+  const vad = apiKey ? await trimSilenceForGemini(blob) : { blob, silent: false };
+  if (apiKey && vad.silent) {
+    return { deityId: null, transcript: '', confidence: 0, model: 'vad-silence' };
+  }
+  const uploadBlob = vad.blob;
+  const base64 = await blobToBase64(uploadBlob);
+  const mimeType = (uploadBlob.type || 'audio/webm').split(';')[0];
 
+  // Structured dual-script catalog (Devanagari/Gurmukhi/Tibetan + IAST/phonetic)
   const catalog = state.allDeities
     .map((d) => {
       const mantras = getMantrasForDeity(d.id);
-      const alts = (mantras.length ? mantras.map((m) => `${m.type}: ${m.text}`) : [d.primaryMantra]).join(' ; ');
-      return `${d.id}: ${d.name} | ${alts}`;
+      const alts = (
+        mantras.length
+          ? mantras.map((m) => m.devanagari ? `${m.type}: ${m.text} [${m.devanagari}]` : `${m.type}: ${m.text}`)
+          : [d.devanagariMantra ? `${d.primaryMantra} [${d.devanagariMantra}]` : d.primaryMantra]
+      ).join(' ; ');
+      return `${d.id}: ${d.name} (${d.sanskritName || ''}) | ${alts}`;
     })
     .join('\n');
 
@@ -1306,9 +1380,10 @@ async function openDarshan(deity, confidence, matchedMantra = null, heardText = 
   state.chromeVisible = true;
   state.japaCount = 0;
   els.japaNum.textContent = '0';
-  els.darshanChrome.classList.remove('hidden-chrome');
+  els.darshanChrome.classList.remove('minimal-chrome', 'hidden-chrome');
   els.iconPause.classList.remove('hidden');
   els.iconPlay.classList.add('hidden');
+  scheduleInfoAutoFade();
 
   els.darshanTradition.textContent = matchedMantra?.type
     ? `${deity.tradition} · ${matchedMantra.type}`
@@ -1431,8 +1506,20 @@ function showSlide(index, instant = false) {
   state.slideStartedAt = performance.now();
 }
 
+function scheduleInfoAutoFade() {
+  clearTimeout(state.infoFadeTimer);
+  state.infoFadeTimer = setTimeout(() => {
+    if (state.view === 'darshan') {
+      state.chromeVisible = false;
+      els.darshanChrome.classList.add('minimal-chrome');
+    }
+  }, 5000);
+}
+
 function updateCounter() {
-  els.darshanImgCounter.textContent = `${state.slideIndex + 1} / ${state.activeSlides.length}`;
+  if (els.darshanImgCounter) {
+    els.darshanImgCounter.textContent = `${state.slideIndex + 1} / ${state.activeSlides.length}`;
+  }
 }
 
 function renderSlideDots() {
@@ -1482,6 +1569,8 @@ function restartSlideshowIfPlaying() {
 
 function stopSlideshow() {
   clearTimeout(state.slideTimer);
+  clearTimeout(state.infoFadeTimer);
+  state.infoFadeTimer = null;
   cancelAnimationFrame(state.progressRaf);
   state.slideTimer = null;
   state.progressRaf = null;
@@ -1535,7 +1624,12 @@ function setupStageGestures() {
     lastTapAt = now;
     singleTapTimer = setTimeout(() => {
       state.chromeVisible = !state.chromeVisible;
-      els.darshanChrome.classList.toggle('hidden-chrome', !state.chromeVisible);
+      els.darshanChrome.classList.toggle('minimal-chrome', !state.chromeVisible);
+      if (state.chromeVisible) {
+        scheduleInfoAutoFade();
+      } else {
+        clearTimeout(state.infoFadeTimer);
+      }
     }, state.settings.eyesFreeGesture ? 280 : 0);
   };
 
@@ -1786,6 +1880,8 @@ function escapeHtml(str) {
 function wireEvents() {
   el('btn-begin-chant').addEventListener('click', startListeningSession);
   el('btn-next-chant').addEventListener('click', startListeningSession);
+  const btnDockNext = el('btn-dock-next');
+  if (btnDockNext) btnDockNext.addEventListener('click', startListeningSession);
   el('btn-retry-listen').addEventListener('click', startListeningSession);
   el('btn-recognize-now').addEventListener('click', finishListeningWindow);
   el('btn-cancel-listen').addEventListener('click', () => {
@@ -2013,7 +2109,7 @@ async function init() {
   }
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=28').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=29').then((reg) => {
       reg.update().catch(() => {});
     }).catch(() => {});
   }

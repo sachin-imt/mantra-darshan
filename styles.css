@@ -629,11 +629,7 @@ html, body {
   flex-direction: column;
   justify-content: space-between;
   pointer-events: none;
-  transition: opacity 0.45s ease;
   z-index: 3;
-}
-.darshan-chrome.hidden-chrome {
-  opacity: 0;
 }
 .darshan-chrome button,
 .darshan-chrome .slide-dots {
@@ -646,7 +642,65 @@ html, body {
   justify-content: space-between;
   padding: calc(14px + var(--safe-top)) 16px 12px;
 }
-.darshan-top-right { display: flex; gap: 8px; }
+.darshan-top-spacer { width: 40px; height: 40px; }
+
+.darshan-bottom-wrap {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.darshan-bottom {
+  padding: 12px 20px calc(22px + var(--safe-bottom));
+  max-width: 680px;
+  width: 100%;
+  margin: 0 auto;
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.9s ease, transform 0.9s ease;
+}
+
+.darshan-chrome.minimal-chrome .darshan-bottom {
+  opacity: 0;
+  transform: translateY(18px);
+  pointer-events: none;
+}
+.darshan-chrome.minimal-chrome .darshan-bottom button,
+.darshan-chrome.minimal-chrome .darshan-bottom .slide-dots {
+  pointer-events: none;
+}
+
+.darshan-mini-dock {
+  position: absolute;
+  left: 50%;
+  bottom: calc(22px + var(--safe-bottom));
+  transform: translate(-50%, 16px);
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(12, 9, 7, 0.56);
+  border: 1px solid rgba(252, 225, 166, 0.22);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.darshan-chrome.minimal-chrome .darshan-mini-dock {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+.dock-next-btn {
+  background: linear-gradient(135deg, rgba(242, 198, 108, 0.92), rgba(208, 118, 40, 0.92));
+  color: #160d06;
+  border-color: rgba(252, 225, 166, 0.6);
+}
 
 .glass-icon-btn {
   width: 40px;
@@ -685,12 +739,7 @@ html, body {
 }
 .pill-sep { opacity: 0.4; }
 
-.darshan-bottom {
-  padding: 12px 20px calc(22px + var(--safe-bottom));
-  max-width: 680px;
-  width: 100%;
-  margin: 0 auto;
-}
+.darshan-bottom-unused { display: none; }
 
 .darshan-tradition-row {
   display: flex;
