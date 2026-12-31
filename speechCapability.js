@@ -29,7 +29,7 @@ export const SPEECH_TIERS = {
     modelId: 'Xenova/whisper-base',
     approxSizeMB: 75,
     minFreeDiskMB: 150,
-    description: 'Listens privately offline, and asks for online help only when a chant is hard to hear.'
+    description: 'Uses fast online matching first, and switches to offline backup automatically if needed.'
   },
   small_multilingual: {
     id: 'small_multilingual',
@@ -206,8 +206,8 @@ export function evaluateSpeechTiers(caps) {
     eligible: baseDiskOk,
     badge: hybridReady ? 'Recommended' : 'Ready when online',
     reason: hybridReady
-      ? 'Works offline first, and uses online help only when a chant is hard to hear.'
-      : 'Works offline now, and uses online help whenever you are connected.'
+      ? 'Uses fast online matching first, with offline backup ready whenever needed.'
+      : 'Works offline now, and uses fast online matching whenever you are connected.'
   };
 
   // --- Small Multilingual (~240 MB, strictly device-gated) ---

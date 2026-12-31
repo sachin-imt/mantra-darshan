@@ -30,7 +30,7 @@ import {
   evaluateSpeechTiers,
   recordTierDowngrade,
   getSafeFallbackTier
-} from './speechCapability.js?v=40';
+} from './speechCapability.js?v=43';
 
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -45,7 +45,7 @@ const SHARED_PROXY_URL = 'https://mantra-darshan-proxy.sachin-mantra-darshan.wor
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash'];
 const GEMINI_TRANSCRIBE_MODELS = ['gemini-transcribe-1', ...GEMINI_MODELS];
 const DEFAULT_SETTINGS = {
-  listenSec: 7,
+  listenSec: 5,
   slideSec: 12,
   fadeSec: 2.5,
   lang: 'en-IN',
@@ -223,6 +223,10 @@ function isAudioServerMode() {
   return Boolean(getActiveProxyUrl()) || state.hasLocalWhisper || state.hasServerGeminiKey;
 }
 
+function isCloudGeminiAvailable() {
+  return Boolean((hasUserGeminiKey() || getActiveProxyUrl() || state.hasServerGeminiKey) && navigator.onLine !== false && isWithinMonthlyBudget());
+}
+
 function isGeminiActive() {
   return hasUserGeminiKey() || isAudioServerMode() || state.browserWhisperReady;
 }
@@ -245,8 +249,8 @@ function applySettingsToUI() {
   if (els.homeEngineText) {
     const modelId = state.settings.browserWhisperModel || 'Xenova/whisper-base.en';
     const isCached = (state.settings.browserWhisperCachedModels || []).includes(modelId);
-    els.homeEngineText.innerHTML = hasUserGeminiKey()
-      ? `Gemini 3.5 Flash-Lite Ready · Mic off until tap · Listens <strong>${state.settings.listenSec}s</strong>`
+    els.homeEngineText.innerHTML = (hasUserGeminiKey() || getActiveProxyUrl() || state.hasServerGeminiKey)
+      ? `Gemini 3.5 Flash-Lite Ready · Listens <strong>${state.settings.listenSec}s</strong>`
       : state.hasLocalWhisper
         ? `Local Whisper Ready (FREE · Offline) · Listens <strong>${state.settings.listenSec}s</strong>`
         : state.hasServerGeminiKey
@@ -726,34 +730,29 @@ function startListeningSession() {
   state.lastSpeechError = '';
   state.listenActive = true;
 
+  const cloudFirst = isCloudGeminiAvailable();
   const usingGemini = isGeminiActive();
-  const usingNativeSpeech = !hasUserGeminiKey() && !isAudioServerMode() && isNativeAndroidSpeechAvailable();
-  const windowSec = Number(state.settings.listenSec) || 7;
+  const usingNativeSpeech = !cloudFirst && !hasUserGeminiKey() && !isAudioServerMode() && isNativeAndroidSpeechAvailable();
+  const windowSec = Number(state.settings.listenSec) || 5;
   const circumference = 2 * Math.PI * 108;
 
   els.listenCountdown.textContent = String(windowSec);
   els.countdownArc.style.strokeDasharray = String(circumference);
   els.countdownArc.style.strokeDashoffset = '0';
-  els.listenStatus.textContent = hasUserGeminiKey()
-    ? 'Recording continuous clip for Gemini 3.5 Flash-Lite…'
+  els.listenStatus.textContent = cloudFirst
+    ? 'Listening to your chant…'
     : state.hasLocalWhisper
-      ? 'Recording continuous clip for Local Whisper…'
-      : state.hasServerGeminiKey
-        ? 'Recording continuous clip for Gemini…'
-        : usingNativeSpeech
-          ? `Listening with Native Android Speech (${state.settings.lang})…`
-          : state.browserWhisperReady
-            ? 'Recording continuous clip for Offline Whisper…'
-            : `Browser Speech API (${state.settings.lang}) — basic mode`;
-  els.liveTranscript.textContent = hasUserGeminiKey()
-    ? 'Chant continuously — the unbroken clip goes straight to Gemini 3.5 Flash-Lite when the mic stops.'
-    : (state.hasLocalWhisper || state.browserWhisperReady)
-      ? 'Chant continuously — your unbroken recording is transcribed 100% offline right after the mic stops.'
+      ? 'Listening offline…'
       : usingNativeSpeech
-        ? 'Chant now — using native Android on-device speech recognition (zero browser crashes).'
-        : usingGemini
-          ? 'Chant continuously for the full window — the entire unbroken recording is sent once to Gemini when the mic stops.'
-          : 'Chant now… (Tip: add a Gemini key in Settings for best accuracy, or enable Offline Whisper.)';
+        ? `Listening…`
+        : state.browserWhisperReady
+          ? 'Listening offline…'
+          : `Listening…`;
+  els.liveTranscript.textContent = cloudFirst
+    ? 'Chant peacefully — the image will appear right after.'
+    : (state.hasLocalWhisper || state.browserWhisperReady)
+      ? 'Chant peacefully — recognizing offline.'
+      : 'Chant your mantra now…';
   els.listenFallbackBox.classList.add('hidden');
   if (els.btnListenEnableWhisper) els.btnListenEnableWhisper.classList.add('hidden');
   if (els.debugAudioPlayer) {
@@ -765,7 +764,7 @@ function startListeningSession() {
     }
   }
   els.btnRetryListen.classList.add('hidden');
-  els.btnRecognizeNow.classList.remove('hidden');
+  if (els.btnRecognizeNow) els.btnRecognizeNow.classList.add('hidden');
 
   switchView('listening');
   if (navigator.vibrate) navigator.vibrate(20);
@@ -822,7 +821,7 @@ async function startNativeAndroidListening(windowSec) {
         : 'Native Android speech did not catch the chant. Check mic permission, switch language, or add a Gemini key in Settings:';
       els.listenFallbackBox.classList.remove('hidden');
       els.btnRetryListen.classList.remove('hidden');
-      els.btnRecognizeNow.classList.add('hidden');
+      if (els.btnRecognizeNow) els.btnRecognizeNow.classList.add('hidden');
     }
   } catch (err) {
     stopMicrophoneCompletely();
@@ -830,7 +829,7 @@ async function startNativeAndroidListening(windowSec) {
     els.listenErrorMsg.textContent = `${err?.message || err}. Paste your Gemini API key in Settings for best accuracy, or type below:`;
     els.listenFallbackBox.classList.remove('hidden');
     els.btnRetryListen.classList.remove('hidden');
-    els.btnRecognizeNow.classList.add('hidden');
+    if (els.btnRecognizeNow) els.btnRecognizeNow.classList.add('hidden');
   }
 }
 
@@ -1469,46 +1468,36 @@ async function callGeminiClient(apiKey, models, bodyPayload) {
 async function classifyClipWithGemini(blob) {
   const apiKey = (state.settings.geminiApiKey || '').trim();
   const proxyUrl = getActiveProxyUrl();
-  // Hard monthly spend-cap guardrail: fall back to free local Whisper / matcher when cap reached
-  if ((apiKey || proxyUrl) && !isWithinMonthlyBudget()) {
-    showToast('Monthly AI budget cap reached — using free local matching', 3400);
-    if (state.browserWhisperReady) {
-      const res = await transcribeWithBrowserWhisper(blob);
-      return { deityId: null, transcript: collapseRepeatedPhrases(res.text || ''), confidence: 90, model: 'budget-cap-whisper' };
-    }
-    throw new Error('Monthly AI spend cap reached — switch to Offline Whisper or type your chant below');
-  }
-
-  // Balanced Hybrid tier: try fast local Base offline first; escalate ambiguous/low-confidence
-  // clips to Gemini 3.5 Flash-Lite only when online & within the <= $20/mo budget!
-  const tier = getEffectiveSpeechTier();
-  const canCloud = Boolean((apiKey || proxyUrl) && navigator.onLine !== false && isWithinMonthlyBudget());
-  if (tier === 'balanced_hybrid' && state.browserWhisperReady && !state.hasLocalWhisper) {
+  // Gemini FIRST for fast, accurate Sanskrit/Hindi/Punjabi/Hinglish recognition!
+  // Whisper runs ONLY as automatic offline backup (when offline, over cap, or Gemini errors).
+  const fallbackToLocalWhisper = async (reason) => {
+    if (!state.browserWhisperReady) return null;
     try {
       const localRes = await transcribeWithBrowserWhisper(blob);
       const localText = collapseRepeatedPhrases(localRes.text || '');
-      const localMatch = matchMantraToDeity(localText, state.allDeities);
-      if (localMatch && localMatch.confidence >= 82) {
-        return {
-          deityId: localMatch.deity.id,
-          transcript: localText,
-          confidence: localMatch.confidence,
-          model: `${modelIdForTier('base_multilingual')} (local)`,
-          diag: localRes
-        };
-      }
-      if (!canCloud) {
-        return {
-          deityId: localMatch?.deity?.id || null,
-          transcript: localText,
-          confidence: localMatch?.confidence || 0,
-          model: `${modelIdForTier('base_multilingual')} (offline-only)`,
-          diag: localRes
-        };
-      }
-      // Ambiguous or unmatched -> escalate to Gemini 3.5 Flash-Lite below
+      return {
+        deityId: null,
+        transcript: localText,
+        confidence: 90,
+        model: `${modelIdForTier(getEffectiveSpeechTier())} (fallback: ${reason})`,
+        diag: localRes
+      };
     } catch {
-      if (!canCloud) throw new Error('Offline recognition failed and cloud fallback is unavailable.');
+      return null;
+    }
+  };
+
+  const canCloud = isCloudGeminiAvailable();
+  if (!canCloud) {
+    if (state.browserWhisperReady) {
+      if ((apiKey || proxyUrl) && !isWithinMonthlyBudget()) {
+        showToast('Monthly limit reached — using offline mode', 3200);
+      }
+      const res = await fallbackToLocalWhisper(navigator.onLine === false ? 'offline' : 'budget-or-no-cloud');
+      if (res) return res;
+    }
+    if ((apiKey || proxyUrl) && !isWithinMonthlyBudget()) {
+      throw new Error('Monthly limit reached — try typing your chant below');
     }
   }
 
@@ -1857,10 +1846,11 @@ async function finishListeningWindow() {
 
     stopMicrophoneCompletely();
     els.listenCountdown.textContent = '0';
-    els.listenStatus.textContent = (!hasUserGeminiKey() && (state.hasLocalWhisper || state.browserWhisperReady))
-      ? 'Mic off · Transcribing offline with Whisper…'
-      : 'Mic off · Analyzing chant with Gemini…';
-    els.btnRecognizeNow.classList.add('hidden');
+    const cloudFirst = isCloudGeminiAvailable();
+    els.listenStatus.textContent = cloudFirst
+      ? 'Mic off · Finding your chant…'
+      : 'Mic off · Listening offline…';
+    if (els.btnRecognizeNow) els.btnRecognizeNow.classList.add('hidden');
 
     if (!blob || blob.size < 1000) {
       els.listenStatus.textContent = 'Audio clip was empty — mic is now off';
@@ -1882,9 +1872,9 @@ async function finishListeningWindow() {
     const txStart = performance.now();
     const txTimer = setInterval(() => {
       const s = Math.max(1, Math.round((performance.now() - txStart) / 1000));
-      els.listenStatus.textContent = (!hasUserGeminiKey() && (state.hasLocalWhisper || state.browserWhisperReady))
-        ? `Mic off · Transcribing offline (${s}s)…`
-        : `Mic off · Analyzing chant (${s}s)…`;
+      els.listenStatus.textContent = cloudFirst
+        ? `Mic off · Finding your chant (${s}s)…`
+        : `Mic off · Checking offline (${s}s)…`;
     }, 500);
 
     try {
@@ -1916,6 +1906,19 @@ async function finishListeningWindow() {
         els.btnRetryListen.classList.remove('hidden');
       }
     } catch (err) {
+      // Automatic fallback to offline Whisper if Gemini fails mid-request
+      if (state.browserWhisperReady && isCloudGeminiAvailable()) {
+        try {
+          const wRes = await transcribeWithBrowserWhisper(blob);
+          clearInterval(txTimer);
+          const wText = collapseRepeatedPhrases(wRes.text || '');
+          const wMatch = matchMantraToDeity(wText, state.allDeities);
+          if (wMatch) {
+            openDarshan(wMatch.deity, wMatch.confidence, wMatch.matchedMantra, wText);
+            return;
+          }
+        } catch {}
+      }
       clearInterval(txTimer);
       els.listenStatus.textContent = state.hasLocalWhisper ? 'Whisper transcription timed out or failed' : 'Audio request failed';
       els.listenErrorMsg.textContent = `${err.message}. Play back your clip below or check your API key in Settings.`;
@@ -1947,7 +1950,7 @@ async function finishListeningWindow() {
     }
     els.listenFallbackBox.classList.remove('hidden');
     els.btnRetryListen.classList.remove('hidden');
-    els.btnRecognizeNow.classList.add('hidden');
+    if (els.btnRecognizeNow) els.btnRecognizeNow.classList.add('hidden');
   }
 }
 
@@ -2582,7 +2585,8 @@ function wireEvents() {
   const btnDockNext = el('btn-dock-next');
   if (btnDockNext) btnDockNext.addEventListener('click', startListeningSession);
   el('btn-retry-listen').addEventListener('click', startListeningSession);
-  el('btn-recognize-now').addEventListener('click', finishListeningWindow);
+  const btnRecNow = el('btn-recognize-now');
+  if (btnRecNow) btnRecNow.addEventListener('click', finishListeningWindow);
   el('btn-cancel-listen').addEventListener('click', () => {
     stopMicrophoneCompletely();
     switchView(state.activeDeity ? 'darshan' : 'home');
@@ -2829,7 +2833,7 @@ async function init() {
   window.__MANTRA_TELEMETRY__ = loadTelemetry();
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=42').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=43').then((reg) => {
       reg.update().catch(() => {});
     }).catch(() => {});
   }
