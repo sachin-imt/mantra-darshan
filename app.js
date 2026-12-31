@@ -49,8 +49,8 @@ import {
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const APP_VERSION = 69;
-const APP_VERSION_LABEL = 'v69';
+const APP_VERSION = 70;
+const APP_VERSION_LABEL = 'v70';
 const REMOTE_VERSION_URL = 'https://sachin-imt.github.io/mantra-darshan/version.json';
 const SETTINGS_KEY = 'md_settings_v5';
 const ONBOARDING_KEY = 'md_onboarding_done_v1';
@@ -836,7 +836,6 @@ function renderDeityCardHtml(d) {
         <div class="deity-card-mantra">${escapeHtml(d.primaryMantra)}</div>
         ${badges ? `<div class="deity-badge-row">${badges}</div>` : ''}
       </div>
-      <button class="card-add-photo" data-add-photo="${d.id}" title="Add your own photo">+ Photo</button>
     </div>
   `;
 }
@@ -3212,7 +3211,7 @@ async function init() {
   if (els.btnDismissUpdate) els.btnDismissUpdate.addEventListener('click', () => els.updateBanner?.classList.add('hidden'));
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=69').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=70').then((reg) => {
       reg.update().catch(() => {});
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;
