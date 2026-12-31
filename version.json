@@ -1,7 +1,7 @@
 {
-  "version": 53,
-  "label": "v53",
+  "version": 54,
+  "label": "v54",
   "apkUrl": "https://github.com/sachin-imt/mantra-darshan-android/releases/download/latest-apk/mantra-darshan.apk",
   "webUrl": "https://sachin-imt.github.io/mantra-darshan/",
-  "notes": "Simplified Session Settings by removing technical and unused toggles while keeping safety limits active behind the scenes."
+  "notes": "Simpler, warmer Home screen copy (up to 5 seconds, mic turns off by itself)."
 }
