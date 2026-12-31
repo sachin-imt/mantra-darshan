@@ -126,7 +126,14 @@ export function generateSacredYantraDataUri(deity, variant = 0) {
   }
 
   let centerSymbol = '';
-  if (yantra === 'trishul') {
+  if (deity.category === 'sikh' || deity.isNonIdol || deity.id === 'harmandir_gurbani') {
+    centerSymbol = `
+      <g fill="none" stroke="${accent}" stroke-width="2.5" opacity="0.9">
+        <circle cx="450" cy="680" r="105" stroke-opacity="0.7"/>
+        <circle cx="450" cy="680" r="68" fill="${accent}" fill-opacity="0.14"/>
+      </g>
+      <text x="450" y="706" text-anchor="middle" font-family="Georgia, 'Noto Serif Gurmukhi', serif" font-size="84" fill="${accent}" opacity="0.95">ੴ</text>`;
+  } else if (yantra === 'trishul') {
     centerSymbol = `
       <g stroke="${accent}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
         <line x1="450" y1="530" x2="450" y2="830"/>
@@ -162,7 +169,7 @@ export function generateSacredYantraDataUri(deity, variant = 0) {
         <circle cx="450" cy="680" r="105" stroke-opacity="0.7"/>
         <circle cx="450" cy="680" r="68" fill="${accent}" fill-opacity="0.14"/>
       </g>
-      <text x="450" y="704" text-anchor="middle" font-family="Georgia, 'Noto Serif Gurmukhi', serif" font-size="82" fill="${accent}" opacity="0.94">${deity.category === 'sikh' ? 'ੴ' : 'ॐ'}</text>`;
+      <text x="450" y="704" text-anchor="middle" font-family="Georgia, 'Noto Serif Gurmukhi', serif" font-size="82" fill="${accent}" opacity="0.94">${(deity.category === 'sikh' || deity.isNonIdol || deity.id === 'harmandir_gurbani') ? 'ੴ' : 'ॐ'}</text>`;
   }
 
   const svg = `

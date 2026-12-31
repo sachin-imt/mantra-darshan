@@ -1,18 +1,17 @@
 /**
- * Extensive Multi-Tradition Deity Repository & Mantra Comprehension Engine
+ * Extensive Multi-Tradition Sacred Repository & Mantra Comprehension Engine
  *
- * Covers 44 deities across 4 traditions:
+ * Covers 60 entries across Sacred Traditions & Gurus:
  *  - Hindu Gods & Goddesses (20)
  *  - Bhairav Forms (3): Kaal Bhairav, Batuk Bhairav, Swarna Akarshana Bhairav
  *  - Navagraha — All 9 Planets (9)
- *  - Tibetan & Buddhist Deities (12)
- *
- * Each deity includes:
- *  - Phonetic, English, Devanagari, and Tibetan-transliterated mantra phrases & keywords
- *  - Curated Wikimedia Commons public-domain / free-to-use search query
- *  - Any bundled offline high-resolution artwork
- *  - Accent palette + sacred geometry style for graceful offline visualization
+ *  - Buddhist / Tibetan Core (4 default) + Advanced (8 toggleable)
+ *  - Sikh Core — Ek Onkar & Gurus (3, non-idol visualization)
+ *  - Chants & Recitations (1): Gurbani Shabads & Ardas (separate tab)
+ *  - Saints & Sages — Visualization-First Dhyana Core (12)
  */
+
+import { DHYANA_BY_ID } from './dhyana-core.js?v=36';
 
 export const CATEGORIES = [
   { id: 'all', label: 'All' },
@@ -20,8 +19,9 @@ export const CATEGORIES = [
   { id: 'bhairav', label: 'Bhairav' },
   { id: 'navagraha', label: 'Navagraha' },
   { id: 'buddhist', label: 'Buddhist / Tibetan' },
-  { id: 'sikh', label: 'Sikh / Gurbani' },
-  { id: 'saints', label: 'Saints & Sages' }
+  { id: 'sikh', label: 'Sikh Gurus' },
+  { id: 'saints', label: 'Saints & Sages' },
+  { id: 'recitations', label: 'Chants & Recitations' }
 ];
 
 export const BUILTIN_DEITIES = [
@@ -984,6 +984,7 @@ export const BUILTIN_DEITIES = [
   {
     id: 'white_tara',
     category: 'buddhist',
+    advanced: true,
     tradition: 'Tibetan Buddhist',
     name: 'White Tara (Sitatara)',
     sanskritName: 'श्वेत तारा · སྒྲོལ་དཀར',
@@ -1028,6 +1029,7 @@ export const BUILTIN_DEITIES = [
   {
     id: 'manjushri',
     category: 'buddhist',
+    advanced: true,
     tradition: 'Tibetan Buddhist',
     name: 'Manjushri (Wisdom Bodhisattva)',
     sanskritName: 'मञ्जुश्री · འཇམ་དཔལ་དབྱངས',
@@ -1049,6 +1051,7 @@ export const BUILTIN_DEITIES = [
   {
     id: 'padmasambhava',
     category: 'buddhist',
+    advanced: true,
     tradition: 'Tibetan Buddhist',
     name: 'Padmasambhava (Guru Rinpoche)',
     sanskritName: 'पद्मसम्भव · གུ་རུ་རིན་པོ་ཆེ',
@@ -1094,6 +1097,7 @@ export const BUILTIN_DEITIES = [
   {
     id: 'amitabha',
     category: 'buddhist',
+    advanced: true,
     tradition: 'Buddhist / Pure Land',
     name: 'Amitabha Buddha',
     sanskritName: 'अमिताभ बुद्ध · འོད་དཔག་མེད',
@@ -1113,6 +1117,7 @@ export const BUILTIN_DEITIES = [
   {
     id: 'vajrapani',
     category: 'buddhist',
+    advanced: true,
     tradition: 'Tibetan Buddhist',
     name: 'Vajrapani',
     sanskritName: 'वज्रपाणि · ཕྱག་ན་རྡོ་རྗེ',
@@ -1131,6 +1136,7 @@ export const BUILTIN_DEITIES = [
   {
     id: 'vajrasattva',
     category: 'buddhist',
+    advanced: true,
     tradition: 'Tibetan Buddhist',
     name: 'Vajrasattva',
     sanskritName: 'वज्रसत्त्व · རྡོ་རྗེ་སེམས་དཔའ',
@@ -1150,6 +1156,7 @@ export const BUILTIN_DEITIES = [
   {
     id: 'dzambhala',
     category: 'buddhist',
+    advanced: true,
     tradition: 'Tibetan Buddhist',
     name: 'Yellow Dzambhala (Jambhala)',
     sanskritName: 'जम्भल · ཛམ་བྷ་ལ',
@@ -1169,6 +1176,7 @@ export const BUILTIN_DEITIES = [
   {
     id: 'mahakala',
     category: 'buddhist',
+    advanced: true,
     tradition: 'Tibetan Buddhist',
     name: 'Mahakala (Protector)',
     sanskritName: 'महाकाल · མགོན་པོ',
@@ -1187,12 +1195,13 @@ export const BUILTIN_DEITIES = [
   },
 
   // =========================================================================
-  // SIKH / GURBANI (4)
+  // SIKH TRADITION — EK ONKAR & GURUS (3 core, non-idol visualization)
   // =========================================================================
   {
     id: 'waheguru',
     category: 'sikh',
-    tradition: 'Sikh / Gurbani',
+    isNonIdol: true,
+    tradition: 'Sikh · Ik Onkar',
     name: 'Waheguru (Ek Onkar)',
     sanskritName: 'ੴ ਵਾਹਿਗੁਰੂ',
     primaryMantra: 'Ik Onkar Satnam Karta Purakh',
@@ -1225,7 +1234,8 @@ export const BUILTIN_DEITIES = [
   {
     id: 'guru_nanak',
     category: 'sikh',
-    tradition: 'Sikh / Gurbani',
+    isNonIdol: true,
+    tradition: 'Sikh Tradition',
     name: 'Guru Nanak Dev Ji',
     sanskritName: 'ਗੁਰੂ ਨਾਨਕ ਦੇਵ ਜੀ',
     primaryMantra: 'Dhan Guru Nanak · Satguru Nanak Pargatya',
@@ -1249,7 +1259,8 @@ export const BUILTIN_DEITIES = [
   {
     id: 'guru_gobind_singh',
     category: 'sikh',
-    tradition: 'Sikh / Gurbani',
+    isNonIdol: true,
+    tradition: 'Sikh Tradition',
     name: 'Guru Gobind Singh Ji',
     sanskritName: 'ਗੁਰੂ ਗੋਬਿੰਦ ਸਿੰਘ ਜੀ',
     primaryMantra: 'Deh Shiva Bar Mohe Ehai · Bole So Nihal',
@@ -1274,10 +1285,15 @@ export const BUILTIN_DEITIES = [
       { word: 'ਗੋਬਿੰਦ', weight: 15 }, { word: 'गोबिंद', weight: 14 }
     ]
   },
+  // =========================================================================
+  // CHANTS & RECITATIONS (1 — liturgy collection, not a visual deity)
+  // =========================================================================
   {
     id: 'harmandir_gurbani',
-    category: 'sikh',
-    tradition: 'Sikh / Gurbani',
+    category: 'recitations',
+    isRecitation: true,
+    isNonIdol: true,
+    tradition: 'Gurbani Recitation',
     name: 'Gurbani Shabads & Ardas',
     sanskritName: 'ਗੁਰਬਾਣੀ / ਅਰਦਾਸ',
     primaryMantra: 'Tu Mera Pita Tu Hai Mera Mata',
@@ -1599,6 +1615,19 @@ export const BUILTIN_DEITIES = [
     ]
   }
 ];
+
+// Enrich the 12 core Saints & Sages entries with structured visualization-first Dhyana metadata
+for (const entry of BUILTIN_DEITIES) {
+  const dhyana = DHYANA_BY_ID[entry.id];
+  if (!dhyana) continue;
+  entry.aliases = dhyana.aliases;
+  entry.intent_tags = dhyana.intent_tags;
+  entry.anchor_phrase = dhyana.anchor_phrase;
+  entry.visualization_cue = dhyana.visualization_cue;
+  entry.visualizationCue = dhyana.visualization_cue;
+  entry.breathOrMantra = dhyana.anchor_phrase;
+  entry.devanagari = dhyana.devanagari;
+}
 
 /**
  * Normalize text for cross-accent / phonetic Sanskrit-English-Tibetan matching.

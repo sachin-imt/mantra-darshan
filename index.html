@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
   <link rel="apple-touch-icon" href="./assets/icons/icon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=35" />
+  <link rel="stylesheet" href="./styles.css?v=36" />
 </head>
 <body>
   <div id="app" class="app" data-view="home">
@@ -86,7 +86,7 @@
           <img src="./assets/icons/icon.svg" alt="" class="brand-icon" />
           <div>
             <div class="brand-title">Mantra Darshan</div>
-            <div class="brand-sub">60 Deities &amp; Sages · v35</div>
+            <div class="brand-sub">Sacred Traditions &amp; Gurus · v36</div>
           </div>
         </div>
         <div class="top-actions">
@@ -135,8 +135,7 @@
         </p>
 
         <div class="quick-try">
-          <div class="quick-try-label">Quick Darshan</div>
-          <div id="quick-chips" class="quick-chips"></div>
+          <div id="quick-chips" class="quick-groups"></div>
         </div>
       </main>
     </section>
@@ -194,7 +193,7 @@
         <div class="listen-actions">
           <button id="btn-recognize-now" class="gold-btn">Match Now</button>
           <button id="btn-retry-listen" class="ghost-btn hidden">Listen Again</button>
-          <button id="btn-pick-from-listen" class="ghost-btn">Browse All 60</button>
+          <button id="btn-pick-from-listen" class="ghost-btn">Browse All</button>
         </div>
       </main>
     </section>
@@ -325,20 +324,24 @@
         <div class="sheet-handle"></div>
         <div class="sheet-header">
           <div>
-            <h2>Deity Repository</h2>
-            <p class="sheet-sub">Hindu · Bhairav · Navagraha · Buddhist · Sikh · Saints &amp; Sages</p>
+            <h2>Sacred Traditions &amp; Gurus</h2>
+            <p class="sheet-sub" id="repo-dynamic-sub">Loading catalog…</p>
           </div>
           <button id="btn-close-repo" class="icon-btn" aria-label="Close repository">✕</button>
         </div>
 
         <div class="repo-search-wrap">
-          <input id="repo-search" type="search" placeholder="Search deity or test any mantra phrase…" />
+          <input id="repo-search" type="search" placeholder="Search deity, guru, saint, or test any mantra phrase…" />
           <div id="repo-match-preview" class="repo-match-preview hidden"></div>
         </div>
 
         <div id="repo-tabs" class="repo-tabs"></div>
 
         <div class="repo-toolbar">
+          <label class="advanced-toggle-label" title="Show secondary Tibetan/Buddhist entries & include them in voice matching">
+            <input id="toggle-advanced-traditions" type="checkbox" />
+            <span>Advanced / All Traditions</span>
+          </label>
           <button id="btn-open-add-deity" class="ghost-btn-sm">+ Add Custom Deity</button>
         </div>
 
@@ -379,8 +382,9 @@
               <option value="bhairav">Bhairav</option>
               <option value="navagraha">Navagraha</option>
               <option value="buddhist">Tibetan / Buddhist</option>
-              <option value="sikh">Sikh / Gurbani</option>
+              <option value="sikh">Sikh Gurus</option>
               <option value="saints">Saints &amp; Sages</option>
+              <option value="recitations">Chants &amp; Recitations</option>
             </select>
           </label>
           <label class="field">
@@ -408,7 +412,7 @@
               <div class="setting-title">Listening Window</div>
               <div class="setting-desc">Seconds the mic listens before auto-stopping</div>
             </div>
-            <div class="range-val"><input id="set-listen-sec" type="range" min="5" max="10" step="1" /><span id="val-listen-sec">6s</span></div>
+            <div class="range-val"><input id="set-listen-sec" type="range" min="5" max="20" step="1" /><span id="val-listen-sec">7s</span></div>
           </label>
 
           <label class="setting-row">
@@ -454,13 +458,34 @@
           </label>
 
           <label class="field">
-            <span>Gemini API Key (Gemini 2.5 Flash Audio)</span>
+            <span>Gemini API Key (Gemini 3.5 Flash-Lite Audio)</span>
             <div class="fallback-input-row">
               <input id="set-gemini-key" type="password" placeholder="Paste Gemini key (AQ.… or AIza…)" autocomplete="off" />
               <button id="btn-test-gemini" type="button" class="gold-btn-sm">Test</button>
             </div>
-            <span id="gemini-key-status" class="setting-desc">Stored only in this browser. Records one unbroken 5–10s clip, turns the mic right off, and sends it to Gemini 2.5 Flash for native Sanskrit/Hindi/Tibetan chant recognition.</span>
+            <span id="gemini-key-status" class="setting-desc">Stored only in this browser. Records one silence-trimmed 5–20s clip, turns the mic off, and matches via Gemini 3.5 Flash-Lite (voice-in only, no TTS).</span>
           </label>
+
+          <label class="setting-row toggle-row">
+            <div>
+              <div class="setting-title">Two-Step Transcript Audit</div>
+              <div class="setting-desc">Transcribe via Gemini Transcribe 1 → match with 3.5 Flash-Lite (logs transcripts locally)</div>
+            </div>
+            <input id="set-two-step-audit" type="checkbox" class="toggle" />
+          </label>
+
+          <label class="setting-row">
+            <div>
+              <div class="setting-title">Monthly AI Spend Cap (US$)</div>
+              <div class="setting-desc">Falls back automatically to free offline/text search once reached</div>
+            </div>
+            <div class="range-val"><input id="set-budget-cap" type="range" min="1" max="20" step="1" /><span id="val-budget-cap">$20</span></div>
+          </label>
+
+          <div id="ai-budget-meter" class="budget-meter">
+            <div id="ai-budget-label">This month: $0.00 / $20.00 · 0 voice calls</div>
+            <div class="budget-bar"><div id="ai-budget-fill" class="budget-bar-fill" style="width: 0%"></div></div>
+          </div>
 
           <label class="setting-row">
             <div>
@@ -525,6 +550,6 @@
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   </div>
 
-  <script type="module" src="./app.js?v=35"></script>
+  <script type="module" src="./app.js?v=36"></script>
 </body>
 </html>

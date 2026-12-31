@@ -6,18 +6,22 @@
  * harmonic tanpura-like drone with gentle low-pass warmth & slow breathing).
  *
  * Automatically:
- *  - Starts gently on Darshan (after user gesture)
- *  - Fades to silence during the Listening mic window (zero interference)
- *  - Stops cleanly when returning Home or tab is hidden
+ *  - Fades in gently on Darshan (after user gesture)
+ *  - Fades gradually on Pause / Resume (no sudden cuts!)
+ *  - Gently dips and blooms when switching to a different deity
+ *  - Fades rapidly to silence only during the Listening mic window (zero interference)
  *  - Intentionally exposes NO volume control (fixed pure low-level vibration)
  */
 
 const FIXED_MASTER_GAIN = 0.032; // Very low, serene background vibration
+const SILENCE_GAIN = 0.0001;
 
 let ctx = null;
 let masterGain = null;
 let nodes = [];
 let active = false;
+let currentGainValue = SILENCE_GAIN;
+let transitionTimer = null;
 
 function ensureGraph() {
   if (ctx) return true;
@@ -26,7 +30,7 @@ function ensureGraph() {
 
   ctx = new AudioCtx();
   masterGain = ctx.createGain();
-  masterGain.gain.value = 0.0001;
+  masterGain.gain.value = SILENCE_GAIN;
 
   // Warm sanctuary low-pass filter so harmonics stay silky and never harsh
   const filter = ctx.createBiquadFilter();
@@ -74,33 +78,88 @@ function ensureGraph() {
   return true;
 }
 
-export function startSacredDrone() {
+function clearTransitionTimer() {
+  if (transitionTimer) {
+    clearTimeout(transitionTimer);
+    transitionTimer = null;
+  }
+}
+
+function safeCurrentGain() {
+  if (!masterGain) return SILENCE_GAIN;
+  return Math.max(SILENCE_GAIN, masterGain.gain.value || currentGainValue || SILENCE_GAIN);
+}
+
+/**
+ * Smoothly fade the sacred drone in over fadeSec seconds.
+ */
+export function startSacredDrone(fadeSec = 2.6) {
   try {
+    clearTransitionTimer();
     if (!ensureGraph()) return;
     if (ctx.state === 'suspended') {
       ctx.resume().catch(() => {});
     }
     const now = ctx.currentTime;
+    const fromVal = safeCurrentGain();
+    const dur = Math.max(0.25, Number(fadeSec) || 2.6);
     masterGain.gain.cancelScheduledValues(now);
-    masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
-    masterGain.gain.exponentialRampToValueAtTime(FIXED_MASTER_GAIN, now + 2.4);
+    masterGain.gain.setValueAtTime(fromVal, now);
+    masterGain.gain.exponentialRampToValueAtTime(FIXED_MASTER_GAIN, now + dur);
+    currentGainValue = FIXED_MASTER_GAIN;
     active = true;
   } catch {
     // non-fatal if browser blocks autoplay until next tap
   }
 }
 
-export function stopSacredDrone(fast = false) {
+/**
+ * Smoothly fade the sacred drone out.
+ * Pass boolean `true` for fast mic-open silencing (0.22s), or a duration in seconds.
+ */
+export function stopSacredDrone(fadeOrFast = 2.0) {
+  clearTransitionTimer();
   if (!ctx || !masterGain) return;
   try {
+    const fadeSec = typeof fadeOrFast === 'number'
+      ? Math.max(0.15, fadeOrFast)
+      : (fadeOrFast ? 0.22 : 2.0);
     const now = ctx.currentTime;
-    const fadeSec = fast ? 0.18 : 1.1;
+    const fromVal = safeCurrentGain();
     masterGain.gain.cancelScheduledValues(now);
-    masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
-    masterGain.gain.exponentialRampToValueAtTime(0.0001, now + fadeSec);
+    masterGain.gain.setValueAtTime(fromVal, now);
+    masterGain.gain.exponentialRampToValueAtTime(SILENCE_GAIN, now + fadeSec);
+    currentGainValue = SILENCE_GAIN;
     active = false;
   } catch {
     // ignore
+  }
+}
+
+/**
+ * Gradually dip the drone down and gently bloom back up when moving to a
+ * different deity so the transition feels calm and continuous rather than abrupt.
+ */
+export function transitionSacredDroneForNewDeity(fadeOutSec = 0.9, fadeInSec = 2.8) {
+  clearTransitionTimer();
+  if (!ctx || !masterGain || !active) {
+    startSacredDrone(fadeInSec);
+    return;
+  }
+  try {
+    const now = ctx.currentTime;
+    const fromVal = safeCurrentGain();
+    masterGain.gain.cancelScheduledValues(now);
+    masterGain.gain.setValueAtTime(fromVal, now);
+    masterGain.gain.exponentialRampToValueAtTime(SILENCE_GAIN, now + fadeOutSec);
+    currentGainValue = SILENCE_GAIN;
+
+    transitionTimer = setTimeout(() => {
+      transitionTimer = null;
+      startSacredDrone(fadeInSec);
+    }, Math.round(fadeOutSec * 1000) + 120);
+  } catch {
+    startSacredDrone(fadeInSec);
   }
 }
 

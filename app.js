@@ -8,11 +8,11 @@
  *    after the 5–10s window or immediately upon a confident match.
  */
 
-import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=35';
-import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=35';
+import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=36';
+import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=36';
 import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=35';
 import { getPopularPrayerForDeity } from './prayer-library.js?v=35';
-import { startSacredDrone, stopSacredDrone } from './ambient-drone.js?v=35';
+import { startSacredDrone, stopSacredDrone, transitionSacredDroneForNewDeity } from './ambient-drone.js?v=36';
 import {
   getAllCustomImages,
   addCustomImage,
@@ -21,19 +21,27 @@ import {
   clearAllCustomData,
   readImageFileAsDataUrl
 } from './storage.js';
-import { fetchPublicDomainImages, generateSacredYantraDataUri } from './gallery.js?v=35';
+import { fetchPublicDomainImages, generateSacredYantraDataUri } from './gallery.js?v=36';
 
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 const SETTINGS_KEY = 'md_settings_v5';
 const ONBOARDING_KEY = 'md_onboarding_done_v1';
+const RECENT_KEY = 'md_recent_darshan_v1';
+const TELEMETRY_KEY = 'md_ai_telemetry_v1';
+const GEMINI_CACHE_KEY = 'md_gemini_cache_v1';
+const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+const GEMINI_TRANSCRIBE_MODELS = ['gemini-transcribe-1', ...GEMINI_MODELS];
 const DEFAULT_SETTINGS = {
   listenSec: 7,
   slideSec: 12,
   fadeSec: 2.5,
   lang: 'en-IN',
   geminiApiKey: '',
+  twoStepTranscriptAudit: false,
+  monthlyBudgetUsd: 20,
+  showAdvancedTraditions: false,
   browserWhisperEnabled: false,
   browserWhisperModel: IS_IOS ? 'Xenova/whisper-tiny.en' : 'Xenova/whisper-base',
   browserWhisperCachedModels: [],
@@ -218,7 +226,7 @@ function applySettingsToUI() {
     const modelId = state.settings.browserWhisperModel || 'Xenova/whisper-base.en';
     const isCached = (state.settings.browserWhisperCachedModels || []).includes(modelId);
     els.homeEngineText.innerHTML = hasUserGeminiKey()
-      ? `Gemini 2.5 Flash Audio Ready · Mic off until tap · Listens <strong>${state.settings.listenSec}s</strong>`
+      ? `Gemini 3.5 Flash-Lite Ready · Mic off until tap · Listens <strong>${state.settings.listenSec}s</strong>`
       : state.hasLocalWhisper
         ? `Local Whisper Ready (FREE · Offline) · Listens <strong>${state.settings.listenSec}s</strong>`
         : state.hasServerGeminiKey
@@ -237,7 +245,7 @@ function applySettingsToUI() {
     els.btnHomeSetupGemini.classList.toggle('hidden', hasEngine || isNativeAndroidSpeechAvailable() || state.browserWhisperLoading);
   }
   if (els.geminiKeyStatus && hasUserGeminiKey()) {
-    els.geminiKeyStatus.textContent = '✓ Gemini 2.5 Flash Audio is active and prioritized over Whisper for maximum chanting accuracy.';
+    els.geminiKeyStatus.textContent = '✓ Gemini 3.5 Flash-Lite audio matching is active (voice-in only, no TTS).';
   } else if (els.geminiKeyStatus && state.hasLocalWhisper) {
     els.geminiKeyStatus.textContent = `✓ Local offline Whisper (${state.whisperModel || 'base'}) is active — 100% free, zero API key needed.`;
   } else if (els.geminiKeyStatus && state.browserWhisperReady) {
@@ -245,6 +253,7 @@ function applySettingsToUI() {
   } else if (els.geminiKeyStatus && state.hasServerGeminiKey) {
     els.geminiKeyStatus.textContent = '✓ Using GEMINI_API_KEY from server environment (key stays off the browser).';
   }
+  updateBudgetMeterUI();
   if (els.homeWindowLabel) els.homeWindowLabel.textContent = `${state.settings.listenSec}s`;
   els.btnJapa.classList.toggle('hidden', !state.settings.showJapaCounter);
   if (els.darshanChrome) {
@@ -350,52 +359,196 @@ function getPreviewThumb(deity) {
   return generateSacredYantraDataUri(deity, 0);
 }
 
+/* ============================================================================
+   RECENT DARSHAN & BUDGET TELEMETRY (<= US$20/MONTH GUARDRAIL)
+   ============================================================================ */
+function loadRecentIds() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+    return Array.isArray(arr) ? arr.slice(0, 5) : [];
+  } catch {
+    return [];
+  }
+}
+
+function recordRecentDeity(deityId) {
+  if (!deityId) return;
+  try {
+    const next = [deityId, ...loadRecentIds().filter((id) => id !== deityId)].slice(0, 5);
+    localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+    renderQuickChips();
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function currentMonthKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function loadTelemetry() {
+  const month = currentMonthKey();
+  try {
+    const raw = JSON.parse(localStorage.getItem(TELEMETRY_KEY) || 'null');
+    if (raw && raw.month === month) return raw;
+  } catch {
+    // ignore
+  }
+  return { month, calls: 0, estimatedCostUsd: 0, lastModel: null, lastCacheHit: false, auditLog: [] };
+}
+
+function saveTelemetry(t) {
+  try {
+    localStorage.setItem(TELEMETRY_KEY, JSON.stringify(t));
+  } catch {
+    // ignore
+  }
+  window.__MANTRA_TELEMETRY__ = t;
+  updateBudgetMeterUI(t);
+}
+
+function recordAiCallTelemetry({ model, usageMetadata = null, cached = false, transcript = '', matchedId = null, mappedFromAlias = false }) {
+  const t = loadTelemetry();
+  // Conservative Gemini 3.5 Flash-Lite cost estimate (falls back cleanly when usageMetadata absent)
+  let callCost = 0.0008;
+  if (usageMetadata) {
+    const inTok = Number(usageMetadata.promptTokenCount || 0);
+    const cachedTok = Number(usageMetadata.cachedContentTokenCount || 0);
+    const outTok = Number(usageMetadata.candidatesTokenCount || 0);
+    const uncachedIn = Math.max(0, inTok - cachedTok);
+    callCost = (uncachedIn * 0.15 + cachedTok * 0.03 + outTok * 0.40) / 1_000_000;
+  }
+  t.calls += 1;
+  t.estimatedCostUsd = Number((t.estimatedCostUsd + Math.max(0.0001, callCost)).toFixed(6));
+  t.lastModel = model;
+  t.lastCacheHit = Boolean(cached);
+  if (state.settings.twoStepTranscriptAudit || transcript) {
+    t.auditLog = [
+      { ts: new Date().toISOString(), model, matchedId, mappedFromAlias: Boolean(mappedFromAlias), transcript: String(transcript || '').slice(0, 140), costUsd: callCost },
+      ...(t.auditLog || [])
+    ].slice(0, 30);
+  }
+  saveTelemetry(t);
+}
+
+function isWithinMonthlyBudget() {
+  const cap = Math.max(1, Math.min(20, Number(state.settings.monthlyBudgetUsd) || 20));
+  return loadTelemetry().estimatedCostUsd < cap;
+}
+
+function updateBudgetMeterUI(t = loadTelemetry()) {
+  const cap = Math.max(1, Math.min(20, Number(state.settings.monthlyBudgetUsd) || 20));
+  const lbl = el('ai-budget-label');
+  const fill = el('ai-budget-fill');
+  if (lbl) lbl.textContent = `This month: $${t.estimatedCostUsd.toFixed(3)} / $${cap.toFixed(2)} · ${t.calls} voice call${t.calls === 1 ? '' : 's'}${t.lastCacheHit ? ' · cached' : ''}`;
+  if (fill) fill.style.width = `${Math.min(100, (t.estimatedCostUsd / cap) * 100).toFixed(1)}%`;
+}
+
+function getVisibleDeities(includeRecitations = true) {
+  return state.allDeities.filter((d) => {
+    if (d.advanced && !state.settings.showAdvancedTraditions) return false;
+    if (!includeRecitations && d.isRecitation) return false;
+    return true;
+  });
+}
+
+function updateRepoSubtitle() {
+  const repoSub = el('repo-dynamic-sub') || document.querySelector('#sheet-repo .sheet-sub');
+  if (!repoSub) return;
+  const visible = getVisibleDeities(true);
+  const visibleIds = new Set(visible.map((d) => d.id));
+  const mantraCount = visible.reduce((sum, d) => sum + (getMantrasForDeity(d.id).length || 1), 0);
+  const hiddenAdv = state.allDeities.filter((d) => d.advanced && !state.settings.showAdvancedTraditions).length;
+  const advNote = hiddenAdv > 0 ? ` · ${hiddenAdv} advanced hidden` : '';
+  repoSub.textContent = `${visible.length} entries · ${mantraCount} mantras & prayers${advNote}`;
+}
+
 function renderQuickChips() {
-  // Show all photographed deities + Guru (Jupiter) + Waheguru right on Home
-  const featuredIds = [
-    'hanuman', 'shiva', 'ganesha', 'rama', 'vishnu', 'krishna',
-    'durga', 'lakshmi', 'parvati', 'kaal_bhairav', 'batuk_bhairav',
-    'surya', 'chandra', 'mangala', 'brihaspati', 'shani', 'rahu', 'ketu',
-    'waheguru'
-  ];
-  const featured = featuredIds
+  const renderChip = (d) => {
+    const thumb = getPreviewThumb(d);
+    const shortName = d.id === 'brihaspati'
+      ? 'Guru'
+      : d.id === 'waheguru'
+        ? 'Waheguru'
+        : d.id === 'guru_nanak'
+          ? 'Guru Nanak'
+          : d.id === 'neem_karoli_baba'
+            ? 'Neem Karoli Baba'
+            : d.id === 'green_tara'
+              ? 'Green Tara'
+              : d.name.replace(/\s*\(.*?\)/, '').replace(/^(Lord|Goddess|Dev|Shri|Sri)\s+/i, '').replace(/\s+Dev$/, '');
+    const count = (d.images?.length || 0) + (state.customImagesByDeity[d.id]?.length || 0);
+    const artTitle = count > 0 ? `${count} paintings` : (d.isNonIdol ? 'Sacred symbol' : 'Sacred yantra');
+    return `<button class="quick-chip quick-chip-photo" data-deity-id="${d.id}" title="${escapeHtml(d.name)} (${artTitle})">
+      <img src="${thumb}" alt="" class="chip-thumb" />
+      <span>${escapeHtml(shortName)}</span>
+    </button>`;
+  };
+
+  const recentIds = loadRecentIds();
+  const recentDeities = recentIds
     .map((id) => state.allDeities.find((d) => d.id === id))
     .filter(Boolean);
 
-  els.quickChips.innerHTML = featured
-    .map((d) => {
-      const thumb = getPreviewThumb(d);
-      const shortName = d.id === 'brihaspati'
-        ? 'Guru (Jupiter)'
-        : d.id === 'waheguru'
-          ? 'Waheguru'
-          : d.name.replace(/\s*\(.*?\)/, '').replace(/^(Lord|Goddess)\s+/, '');
-      const count = (d.images?.length || 0) + (state.customImagesByDeity[d.id]?.length || 0);
-      const artTitle = count > 0 ? `${count} paintings` : 'Sacred yantra';
-      return `<button class="quick-chip quick-chip-photo" data-deity-id="${d.id}" title="${escapeHtml(d.name)} (${artTitle})">
-        <img src="${thumb}" alt="" class="chip-thumb" />
-        <span>${escapeHtml(shortName)}</span>
-      </button>`;
-    })
+  const groups = [
+    ...(recentDeities.length ? [{ label: 'Recent', items: recentDeities }] : []),
+    {
+      label: 'Hindu',
+      items: ['hanuman', 'shiva', 'ganesha', 'rama', 'vishnu', 'krishna', 'durga', 'lakshmi', 'parvati']
+        .map((id) => state.allDeities.find((d) => d.id === id)).filter(Boolean)
+    },
+    {
+      label: 'Navagraha',
+      items: ['surya', 'chandra', 'mangala', 'brihaspati', 'shani', 'rahu', 'ketu']
+        .map((id) => state.allDeities.find((d) => d.id === id)).filter(Boolean)
+    },
+    {
+      label: 'Bhairav',
+      items: ['kaal_bhairav', 'batuk_bhairav']
+        .map((id) => state.allDeities.find((d) => d.id === id)).filter(Boolean)
+    },
+    {
+      label: 'Gurus · Buddhist · Sages',
+      items: ['waheguru', 'guru_nanak', 'green_tara', 'neem_karoli_baba']
+        .map((id) => state.allDeities.find((d) => d.id === id)).filter(Boolean),
+      showMore: true
+    }
+  ];
+
+  els.quickChips.innerHTML = groups
+    .map((g) => `
+      <div class="quick-group">
+        <div class="quick-group-label">${escapeHtml(g.label)}</div>
+        <div class="quick-group-row">
+          ${g.items.map(renderChip).join('')}
+          ${g.showMore ? `<button type="button" class="quick-chip quick-chip-more" id="btn-quick-browse-all">View All →</button>` : ''}
+        </div>
+      </div>
+    `)
     .join('');
 
-  els.quickChips.querySelectorAll('.quick-chip').forEach((btn) => {
+  els.quickChips.querySelectorAll('.quick-chip[data-deity-id]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const deity = state.allDeities.find((d) => d.id === btn.dataset.deityId);
       if (deity) openDarshan(deity, null);
     });
   });
+  const moreBtn = el('btn-quick-browse-all');
+  if (moreBtn) moreBtn.addEventListener('click', () => openSheet(els.sheetRepo));
 }
 
 function renderRepoTabs() {
+  const visible = getVisibleDeities(true);
   const counts = {
-    all: state.allDeities.length,
-    hindu: state.allDeities.filter((d) => d.category === 'hindu').length,
-    bhairav: state.allDeities.filter((d) => d.category === 'bhairav').length,
-    navagraha: state.allDeities.filter((d) => d.category === 'navagraha').length,
-    buddhist: state.allDeities.filter((d) => d.category === 'buddhist').length,
-    sikh: state.allDeities.filter((d) => d.category === 'sikh').length,
-    saints: state.allDeities.filter((d) => d.category === 'saints').length
+    all: visible.length,
+    hindu: visible.filter((d) => d.category === 'hindu').length,
+    bhairav: visible.filter((d) => d.category === 'bhairav').length,
+    navagraha: visible.filter((d) => d.category === 'navagraha').length,
+    buddhist: visible.filter((d) => d.category === 'buddhist').length,
+    sikh: visible.filter((d) => d.category === 'sikh').length,
+    saints: visible.filter((d) => d.category === 'saints').length,
+    recitations: visible.filter((d) => d.category === 'recitations').length
   };
 
   els.repoTabs.innerHTML = CATEGORIES.map(
@@ -412,29 +565,38 @@ function renderRepoTabs() {
       renderRepoList();
     });
   });
+  updateRepoSubtitle();
 }
 
 const RELIGION_GROUPS = [
   { id: 'hindu', label: 'Hinduism — Gods & Goddesses' },
   { id: 'bhairav', label: 'Bhairav Tradition' },
   { id: 'navagraha', label: 'Navagraha — All 9 Planets (incl. Guru)' },
-  { id: 'buddhist', label: 'Buddhism & Tibetan Deities' },
-  { id: 'sikh', label: 'Sikhism — Gurbani & Shabads' },
-  { id: 'saints', label: 'Saints & Sages (Dhyana Archetypes)' }
+  { id: 'buddhist', label: 'Buddhism & Tibetan Traditions' },
+  { id: 'sikh', label: 'Sikh Tradition — Ek Onkar & Gurus' },
+  { id: 'saints', label: 'Saints & Sages (Dhyana Core)' },
+  { id: 'recitations', label: 'Chants & Recitations' }
 ];
 
 function renderDeityCardHtml(d) {
   const localCount = (d.images?.length || 0) + (state.customImagesByDeity[d.id]?.length || 0);
   const mantraCount = getMantrasForDeity(d.id).length || 1;
-  const artText = localCount > 0 ? `${localCount} painting${localCount > 1 ? 's' : ''}` : 'Sacred yantra';
-  const countText = `${mantraCount} mantra${mantraCount > 1 ? 's' : ''} · ${artText}`;
+  const artText = localCount > 0 ? `${localCount} painting${localCount > 1 ? 's' : ''}` : (d.isNonIdol ? 'Sacred symbol' : 'Sacred yantra');
+  const countText = `${mantraCount} ${d.isRecitation ? 'recitation' : 'mantra'}${mantraCount > 1 ? 's' : ''} · ${artText}`;
+  const fullTooltip = `${d.name} — ${d.tradition}\n${d.primaryMantra}`;
+  const badges = [
+    d.isRecitation ? '<span class="card-mini-badge">Recitation</span>' : '',
+    d.category === 'saints' ? '<span class="card-mini-badge">Dhyana</span>' : '',
+    d.advanced ? '<span class="card-mini-badge">Advanced</span>' : ''
+  ].filter(Boolean).join('');
   return `
     <div class="deity-card">
       <img class="deity-thumb" src="${getPreviewThumb(d)}" alt="${escapeHtml(d.name)}" data-open="${d.id}" loading="lazy" />
-      <div class="deity-card-body" data-open="${d.id}">
+      <div class="deity-card-body" data-open="${d.id}" title="${escapeHtml(fullTooltip)}">
         <div class="deity-card-name">${escapeHtml(d.name)}</div>
         <div class="deity-card-meta">${escapeHtml(d.tradition)} · ${countText}</div>
         <div class="deity-card-mantra">${escapeHtml(d.primaryMantra)}</div>
+        ${badges ? `<div class="deity-badge-row">${badges}</div>` : ''}
       </div>
       <button class="card-add-photo" data-add-photo="${d.id}" title="Add your own photo">+ Photo</button>
     </div>
@@ -445,13 +607,14 @@ function renderRepoList() {
   const q = els.repoSearch.value.trim();
   const qLow = q.toLowerCase();
 
-  // Live mantra comprehension preview in search box
+  // Live mantra comprehension preview in search box (searches full catalog including recitations)
   if (q.length >= 3) {
     const match = matchMantraToDeity(q, state.allDeities);
     if (match) {
       els.repoMatchPreview.classList.remove('hidden');
       const mLabel = match.matchedMantra?.type ? ` · ${escapeHtml(match.matchedMantra.type)}` : '';
-      els.repoMatchPreview.innerHTML = `<span>Match: <strong>${escapeHtml(match.deity.name)}</strong>${mLabel} (${match.confidence}%)</span><span>Open →</span>`;
+      const aliasTag = match.mapped_from_alias ? ' · Dhyana match' : '';
+      els.repoMatchPreview.innerHTML = `<span>Match: <strong>${escapeHtml(match.deity.name)}</strong>${mLabel}${aliasTag} (${match.confidence}%)</span><span>Open →</span>`;
       els.repoMatchPreview.onclick = () => {
         closeSheet(els.sheetRepo);
         openDarshan(match.deity, match.confidence, match.matchedMantra);
@@ -463,7 +626,8 @@ function renderRepoList() {
     els.repoMatchPreview.classList.add('hidden');
   }
 
-  const list = state.allDeities.filter((d) => {
+  const basePool = qLow ? state.allDeities : getVisibleDeities(true);
+  const list = basePool.filter((d) => {
     if (state.repoCategory !== 'all' && d.category !== state.repoCategory) return false;
     if (!qLow) return true;
     return (
@@ -471,6 +635,8 @@ function renderRepoList() {
       d.primaryMantra.toLowerCase().includes(qLow) ||
       d.tradition.toLowerCase().includes(qLow) ||
       (d.sanskritName || '').toLowerCase().includes(qLow) ||
+      (d.aliases || []).some((a) => a.toLowerCase().includes(qLow)) ||
+      (d.intent_tags || []).some((t) => t.toLowerCase().includes(qLow)) ||
       (d.keywords || []).some((k) => k.word.toLowerCase().includes(qLow)) ||
       getMantrasForDeity(d.id).some((m) => (m.text || '').toLowerCase().includes(qLow) || (m.type || '').toLowerCase().includes(qLow))
     );
@@ -547,7 +713,7 @@ function startListeningSession() {
   els.countdownArc.style.strokeDasharray = String(circumference);
   els.countdownArc.style.strokeDashoffset = '0';
   els.listenStatus.textContent = hasUserGeminiKey()
-    ? 'Recording continuous clip for Gemini 2.5 Flash…'
+    ? 'Recording continuous clip for Gemini 3.5 Flash-Lite…'
     : state.hasLocalWhisper
       ? 'Recording continuous clip for Local Whisper…'
       : state.hasServerGeminiKey
@@ -558,7 +724,7 @@ function startListeningSession() {
             ? 'Recording continuous clip for Offline Whisper…'
             : `Browser Speech API (${state.settings.lang}) — basic mode`;
   els.liveTranscript.textContent = hasUserGeminiKey()
-    ? 'Chant continuously — the unbroken clip goes straight to Gemini 2.5 Flash when the mic stops.'
+    ? 'Chant continuously — the unbroken clip goes straight to Gemini 3.5 Flash-Lite when the mic stops.'
     : (state.hasLocalWhisper || state.browserWhisperReady)
       ? 'Chant continuously — your unbroken recording is transcribed 100% offline right after the mic stops.'
       : usingNativeSpeech
@@ -655,7 +821,7 @@ function setSpeakingVisual(active) {
 /**
  * Gold-Standard Mode: Records ONE short 5–10s clip with MediaRecorder, drives a
  * live waveform from that exact stream, immediately stops all mic tracks, and
- * classifies that single clip with Gemini 2.5 Flash native audio understanding.
+ * classifies that single clip with Gemini 3.5 Flash-Lite native audio understanding.
  */
 async function startGeminiClipRecording() {
   if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
@@ -967,8 +1133,153 @@ async function trimSilenceForGemini(blob) {
   }
 }
 
+function buildGeminiSystemCatalog(includeAdvanced = false) {
+  const pool = state.allDeities.filter((d) => !d.advanced || includeAdvanced);
+  const catalog = pool
+    .map((d) => {
+      const mantras = getMantrasForDeity(d.id);
+      const alts = (
+        mantras.length
+          ? mantras.map((m) => m.devanagari ? `${m.type}: ${m.text} [${m.devanagari}]` : `${m.type}: ${m.text}`)
+          : [d.devanagariMantra ? `${d.primaryMantra} [${d.devanagariMantra}]` : d.primaryMantra]
+      ).join(' ; ');
+      const aliasPart = (d.aliases && d.aliases.length) ? ` | aliases: ${d.aliases.slice(0, 8).join(', ')}` : '';
+      const intentPart = (d.intent_tags && d.intent_tags.length) ? ` | intent: ${d.intent_tags.slice(0, 6).join(', ')}` : '';
+      return `${d.id}: ${d.name} (${d.sanskritName || ''}) | ${alts}${aliasPart}${intentPart}`;
+    })
+    .join('\n');
+
+  return [
+    'You are a voice-in devotional mantra & dhyana visualization matcher for Hindi, Sanskrit, Punjabi, Tibetan, and Hinglish.',
+    'Do NOT output voice/TTS or long copyrighted quotes. Return ONLY valid JSON matching the response schema.',
+    'Prioritize MEDITATION & VISUALIZATION: match ONLY from IDs present in the Catalog below (never invent IDs).',
+    'Critical disambiguation rules (many mantras share short seed syllables):',
+    '- "Om Rang Rahave Namah" / "Om Ram Rahave Namah" / "Om Bhram Bhreem Bhraoum/Bhraum Sah Rahave Namah" => rahu (NEVER rama!)',
+    '- "Om Kem Ketve/Ketave Namah" / "Om Stram Streem Straum Sah Ketave Namah" => ketu',
+    '- "Om Mam Mangalay/Mangalaya Namah" / "Om Kram Kreem Krom/Kraum" / "Om Ang Angarakaya Namah" => mangala (NEVER surya or kali!)',
+    '- "Om Sam/Sham Shanicharaya/Shanishcharaya Namah" / "Om Pram Preem Praum" => shani (NEVER ganesha!)',
+    '- "Om Chan Chandraye Namah" / "Om Som Somaya Namah" / "Om Shram Shreem Shraum" => chandra (NEVER lakshmi!)',
+    '- "Om Hram Hreem Hraum" / "Om Ghrini Suryaya Namah" => surya',
+    '- "Om Bram Breem Braum" / "Om Bum Budhaya Namah" => budha',
+    '- "Om Gram Greem Graum" / "Om Brim Brihaspataye Namah" => brihaspati',
+    '- "Om Dram Dreem Draum" / "Om Shum Shukraya Namah" => shukra',
+    '- "Om Ham/Han Hanumate Namah" / "Om Shri Hanumate Namah" / "Sundarkand" / "Shri Guru Charan Saroj Raj" => hanuman (NEVER parvati or brihaspati!)',
+    '- "Om Namo Bhagavate Vasudevaya" / "Shriman Narayan Narayan Hari Hari" / "Om Jai Jagdish Hare" => vishnu',
+    '- "Om Bhur Bhuvah Svah Tat Savitur Varenyam" (Gayatri Mahamantra) => surya',
+    '- "Jaidev Jaidev Jai Mangal Murti" / "Sukh Karta Dukh Harta" => ganesha',
+    '- "Namamisha Mishana Nirvana Rupam" / "Om Tryambakam Yajamahe" / "Om Jai Shiv Omkara" => shiva',
+    '- "Ik Onkar Satnam" / "Waheguru" => waheguru; "Dhan Guru Nanak" => guru_nanak; "Deh Shiva Bar Mohe Ehai" => guru_gobind_singh',
+    '- "Om Bhairavaya Namah" / "Om Kaal Bhairavaya Namah" => kaal_bhairav; "Batukaya" => batuk_bhairav; "Swarna Akarshana" => swarna_bhairav',
+    '- Regional saints not listed map to the closest archetype (devotion/service -> neem_karoli_baba or sai_baba; Advaita -> ramana_maharshi or adi_shankaracharya) with "mapped_from_alias": true.',
+    '- Keep visualization_cue calm, reverent, Hindi Devanagari, under 20 words.',
+    '- If silence or unrelated speech, set matched_id and deityId to null.',
+    '',
+    'CATALOG:',
+    catalog
+  ].join('\n');
+}
+
+const GEMINI_RESPONSE_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    transcript: { type: 'STRING' },
+    matched_id: { type: 'STRING', nullable: true },
+    deityId: { type: 'STRING', nullable: true },
+    matched_name: { type: 'STRING' },
+    mapped_from_alias: { type: 'BOOLEAN' },
+    visualization_cue: { type: 'STRING' },
+    breath_or_mantra: { type: 'STRING' },
+    confidence: { type: 'NUMBER' }
+  },
+  required: ['transcript', 'mapped_from_alias', 'visualization_cue', 'breath_or_mantra', 'confidence']
+};
+
+function simpleHash(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(16);
+}
+
+async function getOrCreateGeminiCatalogCache(apiKey, model, systemText) {
+  // Context caching only makes sense when catalog is substantial
+  if (systemText.length < 3200) return null;
+  const hash = simpleHash(`${model}:${systemText}`);
+  try {
+    const saved = JSON.parse(localStorage.getItem(GEMINI_CACHE_KEY) || 'null');
+    if (saved && saved.hash === hash && saved.name && saved.expiresAt > Date.now() + 60_000) {
+      return saved.name;
+    }
+  } catch {
+    // ignore
+  }
+  try {
+    const res = await fetch('https://generativelanguage.googleapis.com/v1beta/cachedContents', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+      body: JSON.stringify({
+        model: `models/${model}`,
+        displayName: 'mantra-darshan-catalog',
+        systemInstruction: { parts: [{ text: systemText }] },
+        ttl: '3600s'
+      })
+    });
+    if (!res.ok) return null; // gracefully skip when below minimum cache token limit
+    const data = await res.json();
+    if (data?.name) {
+      localStorage.setItem(GEMINI_CACHE_KEY, JSON.stringify({
+        hash,
+        name: data.name,
+        expiresAt: Date.now() + 55 * 60_000
+      }));
+      return data.name;
+    }
+  } catch {
+    // ignore cache failure — inline systemInstruction fallback works seamlessly
+  }
+  return null;
+}
+
+async function callGeminiClient(apiKey, models, bodyPayload) {
+  let lastError = null;
+  for (const model of models) {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+        body: JSON.stringify(bodyPayload(model))
+      }
+    );
+    if (res.ok) {
+      const data = await res.json();
+      return {
+        model,
+        text: data?.candidates?.[0]?.content?.parts?.[0]?.text || '',
+        usageMetadata: data?.usageMetadata || null
+      };
+    }
+    const errText = await res.text().catch(() => '');
+    lastError = new Error(`${model} HTTP ${res.status}: ${errText.slice(0, 120)}`);
+    if (res.status === 401 || res.status === 403 || res.status === 400) break;
+  }
+  throw lastError || new Error('Gemini request failed');
+}
+
 async function classifyClipWithGemini(blob) {
   const apiKey = (state.settings.geminiApiKey || '').trim();
+  // Hard monthly spend-cap guardrail: fall back to free local Whisper / matcher when cap reached
+  if (apiKey && !isWithinMonthlyBudget()) {
+    showToast('Monthly AI budget cap reached — using free local matching', 3400);
+    if (state.browserWhisperReady) {
+      const res = await transcribeWithBrowserWhisper(blob);
+      return { deityId: null, transcript: collapseRepeatedPhrases(res.text || ''), confidence: 90, model: 'budget-cap-whisper' };
+    }
+    throw new Error('Monthly AI spend cap reached — switch to Offline Whisper or type your chant below');
+  }
+
   // User's Gemini API key ALWAYS takes top priority over offline Whisper!
   if (!apiKey && state.browserWhisperReady && !isAudioServerMode()) {
     const res = await transcribeWithBrowserWhisper(blob);
@@ -987,47 +1298,8 @@ async function classifyClipWithGemini(blob) {
   const uploadBlob = vad.blob;
   const base64 = await blobToBase64(uploadBlob);
   const mimeType = (uploadBlob.type || 'audio/webm').split(';')[0];
-
-  // Structured dual-script catalog (Devanagari/Gurmukhi/Tibetan + IAST/phonetic)
-  const catalog = state.allDeities
-    .map((d) => {
-      const mantras = getMantrasForDeity(d.id);
-      const alts = (
-        mantras.length
-          ? mantras.map((m) => m.devanagari ? `${m.type}: ${m.text} [${m.devanagari}]` : `${m.type}: ${m.text}`)
-          : [d.devanagariMantra ? `${d.primaryMantra} [${d.devanagariMantra}]` : d.primaryMantra]
-      ).join(' ; ');
-      return `${d.id}: ${d.name} (${d.sanskritName || ''}) | ${alts}`;
-    })
-    .join('\n');
-
-  const prompt = [
-    'Listen carefully to this short devotional chanting audio clip (Sanskrit, Hindi, English, or Tibetan).',
-    'Transcribe accurately what is chanted (even short seed syllables) and identify the single best matching deityId from the catalog below.',
-    'Critical disambiguation rules (many mantras share short seed syllables):',
-    '- "Om Rang Rahave Namah" / "Om Ram Rahave Namah" / "Om Bhram Bhreem Bhraoum/Bhraum Sah Rahave Namah" => rahu (NEVER rama!)',
-    '- "Om Kem Ketve/Ketave Namah" / "Om Stram Streem Straum Sah Ketave Namah" => ketu',
-    '- "Om Mam Mangalay/Mangalaya Namah" / "Om Kram Kreem Krom/Kraum" / "Om Ang Angarakaya Namah" => mangala (NEVER surya or kali!)',
-    '- "Om Sam/Sham Shanicharaya/Shanishcharaya Namah" / "Om Pram Preem Praum" => shani (NEVER ganesha!)',
-    '- "Om Chan Chandraye Namah" / "Om Som Somaya Namah" / "Om Shram Shreem Shraum" => chandra (NEVER lakshmi!)',
-    '- "Om Hram Hreem Hraum" / "Om Ghrini Suryaya Namah" => surya',
-    '- "Om Bram Breem Braum" / "Om Bum Budhaya Namah" => budha',
-    '- "Om Gram Greem Graum" / "Om Brim Brihaspataye Namah" => brihaspati',
-    '- "Om Dram Dreem Draum" / "Om Shum Shukraya Namah" => shukra',
-    '- "Om Ham/Han Hanumate Namah" / "Om Shri Hanumate Namah" / "Sundarkand" / "Shri Guru Charan Saroj Raj" => hanuman (NEVER parvati or brihaspati!)',
-    '- "Om Namo Bhagavate Vasudevaya" / "Shriman Narayan Narayan Hari Hari" / "Om Jai Jagdish Hare" => vishnu',
-    '- "Om Bhur Bhuvah Svah Tat Savitur Varenyam" (Gayatri Mahamantra) => surya',
-    '- "Jaidev Jaidev Jai Mangal Murti" / "Sukh Karta Dukh Harta" => ganesha',
-    '- "Namamisha Mishana Nirvana Rupam" / "Om Tryambakam Yajamahe" / "Om Jai Shiv Omkara" => shiva',
-    '- "Ik Onkar Satnam" / "Waheguru" => waheguru; "Dhan Guru Nanak" => guru_nanak; "Deh Shiva Bar Mohe Ehai" => guru_gobind_singh',
-    '- "Om Bhairavaya Namah" / "Om Kaal Bhairavaya Namah" => kaal_bhairav; "Batukaya" => batuk_bhairav; "Swarna Akarshana" => swarna_bhairav',
-    'If the audio is silence, unrelated speech, or matches none of the deities/saints, set deityId to null.',
-    'If the user asks about a lesser-known regional saint not in the list, map to the closest archetype (devotion/service -> neem_karoli_baba or sai_baba; Advaita -> ramana_maharshi or adi_shankaracharya) and set "mapped_from_alias": true.',
-    'Return ONLY valid JSON: {"deityId": string|null, "transcript": string, "confidence": number (0-100), "mapped_from_alias": boolean, "visualization_cue": "1 concise calm Hindi Devanagari sensory cue under 20 words", "breath_or_mantra": "short anchor phrase"}.',
-    '',
-    'Catalog:',
-    catalog
-  ].join('\n');
+  const systemText = buildGeminiSystemCatalog(Boolean(state.settings.showAdvancedTraditions));
+  const userPrompt = 'Identify the best matching entry from the catalog for this short chant or dhyana voice note.';
 
   if (isAudioServerMode()) {
     const controller = new AbortController();
@@ -1036,7 +1308,14 @@ async function classifyClipWithGemini(blob) {
       const res = await fetch('./api/classify-chant', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ audioBase64: base64, mimeType, prompt }),
+        body: JSON.stringify({
+          audioBase64: base64,
+          mimeType,
+          prompt: userPrompt,
+          systemInstruction: systemText,
+          responseSchema: GEMINI_RESPONSE_SCHEMA,
+          twoStepAudit: Boolean(state.settings.twoStepTranscriptAudit)
+        }),
         signal: controller.signal
       });
       const data = await res.json().catch(() => ({}));
@@ -1047,44 +1326,82 @@ async function classifyClipWithGemini(blob) {
     }
   }
 
-  const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
-  let lastError = null;
-  for (const model of models) {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': apiKey
-        },
-        body: JSON.stringify({
-          contents: [
-            {
-              parts: [
-                { text: prompt },
-                { inline_data: { mime_type: mimeType, data: base64 } }
-              ]
-            }
-          ],
-          generationConfig: {
-            temperature: 0.1,
-            responseMimeType: 'application/json'
-          }
-        })
-      }
-    );
+  let rawJson = '{}';
+  let usedModel = GEMINI_MODELS[0];
+  let usageMetadata = null;
+  let cachedHit = false;
+  let transcriptFromStep1 = '';
 
-    if (res.ok) {
-      const data = await res.json();
-      const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-      return JSON.parse(rawJson);
-    }
-    const errText = await res.text().catch(() => '');
-    lastError = new Error(`${model} HTTP ${res.status}: ${errText.slice(0, 120)}`);
-    if (res.status === 401 || res.status === 403 || res.status === 400) break;
+  if (state.settings.twoStepTranscriptAudit) {
+    // Optional Two-Step Audit: Gemini Transcribe 1 -> Gemini 3.5 Flash-Lite
+    const tx = await callGeminiClient(apiKey, GEMINI_TRANSCRIBE_MODELS, () => ({
+      contents: [{
+        parts: [
+          { text: 'Transcribe this short Hindi, Sanskrit, Punjabi, Tibetan, or Hinglish devotional chant verbatim. Plain text only.' },
+          { inline_data: { mime_type: mimeType, data: base64 } }
+        ]
+      }],
+      generationConfig: { temperature: 0 }
+    }));
+    transcriptFromStep1 = (tx.text || '').trim();
+    const cacheName = await getOrCreateGeminiCatalogCache(apiKey, GEMINI_MODELS[0], systemText);
+    cachedHit = Boolean(cacheName);
+    const matchRes = await callGeminiClient(apiKey, GEMINI_MODELS, () => ({
+      ...(cacheName ? { cachedContent: cacheName } : { systemInstruction: { parts: [{ text: systemText }] } }),
+      contents: [{ parts: [{ text: `${userPrompt}\n\nTranscript: ${transcriptFromStep1}` }] }],
+      generationConfig: {
+        temperature: 0.1,
+        responseMimeType: 'application/json',
+        responseSchema: GEMINI_RESPONSE_SCHEMA
+      }
+    }));
+    rawJson = matchRes.text;
+    usedModel = `${tx.model}->${matchRes.model}`;
+    usageMetadata = matchRes.usageMetadata;
+  } else {
+    const cacheName = await getOrCreateGeminiCatalogCache(apiKey, GEMINI_MODELS[0], systemText);
+    cachedHit = Boolean(cacheName);
+    const res = await callGeminiClient(apiKey, GEMINI_MODELS, () => ({
+      ...(cacheName ? { cachedContent: cacheName } : { systemInstruction: { parts: [{ text: systemText }] } }),
+      contents: [{
+        parts: [
+          { text: userPrompt },
+          { inline_data: { mime_type: mimeType, data: base64 } }
+        ]
+      }],
+      generationConfig: {
+        temperature: 0.1,
+        responseMimeType: 'application/json',
+        responseSchema: GEMINI_RESPONSE_SCHEMA
+      }
+    }));
+    rawJson = res.text;
+    usedModel = res.model;
+    usageMetadata = res.usageMetadata;
   }
-  throw lastError || new Error('Gemini request failed');
+
+  const parsed = JSON.parse(rawJson || '{}');
+  const resolvedId = parsed.matched_id || parsed.deityId || null;
+  const validId = resolvedId && state.allDeities.some((d) => d.id === resolvedId) ? resolvedId : null;
+  const finalTranscript = (parsed.transcript || transcriptFromStep1 || '').trim();
+
+  recordAiCallTelemetry({
+    model: usedModel,
+    usageMetadata,
+    cached: cachedHit,
+    transcript: finalTranscript,
+    matchedId: validId,
+    mappedFromAlias: Boolean(parsed.mapped_from_alias)
+  });
+
+  return {
+    ...parsed,
+    deityId: validId,
+    matched_id: validId,
+    transcript: finalTranscript,
+    model: usedModel,
+    cached: cachedHit
+  };
 }
 
 function blobToBase64(blob) {
@@ -1436,10 +1753,12 @@ function pickLocalizedScriptMantra(deity, matchedMantra) {
 }
 
 async function openDarshan(deity, confidence, matchedMantra = null, heardText = '', vizCueOverride = '', breathAnchorOverride = '') {
+  const prevDeityId = state.activeDeity?.id || null;
   stopMicrophoneCompletely();
   stopSlideshow();
 
   state.activeDeity = deity;
+  recordRecentDeity(deity.id);
   state.lastHeardText = (heardText || '').trim();
   state.isPlaying = true;
   state.chromeVisible = true;
@@ -1493,7 +1812,11 @@ async function openDarshan(deity, confidence, matchedMantra = null, heardText = 
   switchView('darshan');
   closePrayerSheath();
   playTempleChime();
-  startSacredDrone(); // Subtle fixed-volume sanctuary vibration during Darshan
+  if (prevDeityId && prevDeityId !== deity.id) {
+    transitionSacredDroneForNewDeity(0.85, 2.8); // Gentle dip & bloom across deity switch
+  } else {
+    startSacredDrone(2.6); // Smooth fade-in
+  }
   if (navigator.vibrate) navigator.vibrate([15, 40, 20]);
 
   showSlide(0, true);
@@ -1600,10 +1923,12 @@ function openPrayerSheath() {
   }
   renderPrayerSheathContent();
   els.prayerSheath.classList.remove('hidden');
+  if (els.darshanChrome) els.darshanChrome.classList.add('prayer-open');
 }
 
 function closePrayerSheath() {
   if (els.prayerSheath) els.prayerSheath.classList.add('hidden');
+  if (els.darshanChrome) els.darshanChrome.classList.remove('prayer-open');
 }
 
 function togglePrayerSheath() {
@@ -1762,6 +2087,10 @@ function bindSettingsControls() {
   const sBrowserWhisper = el('set-browser-whisper');
   const sBrowserWhisperModel = el('set-browser-whisper-model');
   const sGeminiKey = el('set-gemini-key');
+  const sTwoStepAudit = el('set-two-step-audit');
+  const sBudgetCap = el('set-budget-cap');
+  const vBudgetCap = el('val-budget-cap');
+  const toggleAdv = el('toggle-advanced-traditions');
   const sLang = el('set-lang');
   const sWiki = el('set-wiki');
   const sEyes = el('set-eyesfree');
@@ -1777,6 +2106,35 @@ function bindSettingsControls() {
   if (sBrowserWhisper) sBrowserWhisper.checked = Boolean(state.settings.browserWhisperEnabled);
   if (sBrowserWhisperModel) sBrowserWhisperModel.value = state.settings.browserWhisperModel || 'Xenova/whisper-base.en';
   sGeminiKey.value = state.settings.geminiApiKey || '';
+  if (sTwoStepAudit) {
+    sTwoStepAudit.checked = Boolean(state.settings.twoStepTranscriptAudit);
+    sTwoStepAudit.addEventListener('change', () => {
+      state.settings.twoStepTranscriptAudit = sTwoStepAudit.checked;
+      saveSettings();
+    });
+  }
+  if (sBudgetCap && vBudgetCap) {
+    const cap = Math.max(1, Math.min(20, Number(state.settings.monthlyBudgetUsd) || 20));
+    sBudgetCap.value = String(cap);
+    vBudgetCap.textContent = `$${cap}`;
+    sBudgetCap.addEventListener('input', () => {
+      state.settings.monthlyBudgetUsd = Number(sBudgetCap.value);
+      vBudgetCap.textContent = `$${sBudgetCap.value}`;
+      saveSettings();
+    });
+  }
+  if (toggleAdv) {
+    toggleAdv.checked = Boolean(state.settings.showAdvancedTraditions);
+    toggleAdv.addEventListener('change', () => {
+      state.settings.showAdvancedTraditions = toggleAdv.checked;
+      if (!toggleAdv.checked && state.repoCategory === 'buddhist') {
+        renderRepoTabs();
+      }
+      saveSettings();
+      renderRepoTabs();
+      renderRepoList();
+    });
+  }
   sLang.value = state.settings.lang;
   sWiki.checked = state.settings.wikiEnabled;
   sEyes.checked = state.settings.eyesFreeGesture;
@@ -1832,13 +2190,14 @@ function bindSettingsControls() {
   if (btnTestGemini) {
     btnTestGemini.addEventListener('click', async () => {
       saveGeminiKey(true);
-      if (!apiKey && isAudioServerMode()) {
+      const key = state.settings.geminiApiKey;
+      if (!key && isAudioServerMode()) {
         els.geminiKeyStatus.textContent = 'Testing server GEMINI_API_KEY…';
         try {
           const res = await fetch('./api/test-gemini', { method: 'POST' });
           const data = await res.json().catch(() => ({}));
           if (res.ok) {
-            els.geminiKeyStatus.textContent = `✓ Connected via server env (${data.model || 'gemini-2.5-flash'})!`;
+            els.geminiKeyStatus.textContent = `✓ Connected via server env (${data.model || 'gemini-3.5-flash-lite'})!`;
             showToast('Gemini Audio connected ✓');
           } else {
             els.geminiKeyStatus.textContent = `✗ ${data.error || `HTTP ${res.status}`}`;
@@ -1848,33 +2207,19 @@ function bindSettingsControls() {
         }
         return;
       }
-      const key = state.settings.geminiApiKey;
       if (!key) {
         els.geminiKeyStatus.textContent = 'Paste your Gemini API key (AQ.… or AIza…) first.';
         return;
       }
-      els.geminiKeyStatus.textContent = 'Testing Gemini 2.5 Flash connection…';
+      els.geminiKeyStatus.textContent = 'Testing Gemini 3.5 Flash-Lite connection…';
       try {
-        const res = await fetch(
-          'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
-          {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'x-goog-api-key': key
-            },
-            body: JSON.stringify({ contents: [{ parts: [{ text: 'Reply with OK' }] }] })
-          }
-        );
-        if (res.ok) {
-          els.geminiKeyStatus.textContent = '✓ Connected! Gemini 2.5 Flash Audio Mode is live.';
-          showToast('Gemini 2.5 Flash connected ✓');
-        } else {
-          const msg = await res.text().catch(() => '');
-          els.geminiKeyStatus.textContent = `✗ Error HTTP ${res.status}: ${msg.slice(0, 100)}`;
-        }
+        const res = await callGeminiClient(key, GEMINI_MODELS, () => ({
+          contents: [{ parts: [{ text: 'Reply with OK' }] }]
+        }));
+        els.geminiKeyStatus.textContent = `✓ Connected! ${res.model} audio matching is live.`;
+        showToast(`${res.model} connected ✓`);
       } catch (err) {
-        els.geminiKeyStatus.textContent = `✗ Network error: ${err.message}`;
+        els.geminiKeyStatus.textContent = `✗ ${err.message}`;
       }
     });
   }
@@ -1969,10 +2314,7 @@ function bindSettingsControls() {
       .filter((k) => k.startsWith('md_wiki_v1_'))
       .forEach((k) => localStorage.removeItem(k));
     await reloadRepository();
-  const repoSub = document.querySelector('#sheet-repo .sheet-sub');
-  if (repoSub) {
-    repoSub.textContent = `${state.allDeities.length} deities · ${getTotalMantraCount()} researched mantras`;
-  }
+  updateRepoSubtitle();
     showToast('Cleared custom photos and museum cache');
   });
 }
@@ -2021,7 +2363,7 @@ function wireEvents() {
       els.manualMantraInput.value = '';
       openDarshan(res.deity, res.confidence, res.matchedMantra);
     } else {
-      showToast('No matching deity found — try browsing all 44');
+      showToast('No matching entry found — try browsing Sacred Traditions & Gurus');
     }
   });
   els.manualMantraInput.addEventListener('keydown', (e) => {
@@ -2046,15 +2388,20 @@ function wireEvents() {
     els.btnPrayerNative.addEventListener('click', () => { state.prayerLang = 'native'; renderPrayerSheathContent(); });
   }
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stopSacredDrone(true);
-    else if (state.view === 'darshan' && !state.listenActive) startSacredDrone();
+    if (document.hidden) stopSacredDrone(0.6);
+    else if (state.view === 'darshan' && state.isPlaying && !state.listenActive) startSacredDrone(2.4);
   });
   el('btn-toggle-play').addEventListener('click', () => {
     state.isPlaying = !state.isPlaying;
     els.iconPause.classList.toggle('hidden', !state.isPlaying);
     els.iconPlay.classList.toggle('hidden', state.isPlaying);
-    if (state.isPlaying) startSlideshowTimer();
-    else stopSlideshow();
+    if (state.isPlaying) {
+      startSlideshowTimer();
+      startSacredDrone(2.6);
+    } else {
+      stopSlideshow();
+      stopSacredDrone(2.2);
+    }
   });
   els.btnJapa.addEventListener('click', () => {
     state.japaCount = state.japaCount + 1;
@@ -2108,10 +2455,7 @@ function wireEvents() {
     }
     els.inputAddPhoto.value = '';
     await reloadRepository();
-  const repoSub = document.querySelector('#sheet-repo .sheet-sub');
-  if (repoSub) {
-    repoSub.textContent = `${state.allDeities.length} deities · ${getTotalMantraCount()} researched mantras`;
-  }
+  updateRepoSubtitle();
     showToast(`Added ${files.length} photo${files.length > 1 ? 's' : ''} offline`);
   });
 
@@ -2134,11 +2478,13 @@ function wireEvents() {
     const deity = {
       id,
       category,
-      tradition: category === 'buddhist' ? 'Tibetan / Buddhist' : category === 'sikh' ? 'Sikh / Gurbani' : category === 'saints' ? 'Saint & Sage' : category === 'navagraha' ? 'Navagraha' : 'Custom',
+      tradition: category === 'buddhist' ? 'Tibetan / Buddhist' : category === 'sikh' ? 'Sikh Tradition' : category === 'recitations' ? 'Gurbani Recitation' : category === 'saints' ? 'Saint & Sage' : category === 'navagraha' ? 'Navagraha' : 'Custom',
       name,
       sanskritName: name,
       primaryMantra: mantra,
       devanagariMantra: mantra,
+      isRecitation: category === 'recitations',
+      isNonIdol: category === 'sikh' || category === 'recitations',
       accent: '#e9b45a',
       yantra: 'lotus',
       wikiQuery: `${name} painting art`,
@@ -2154,10 +2500,7 @@ function wireEvents() {
     els.formAddDeity.reset();
     closeSheet(els.sheetAddDeity);
     await reloadRepository();
-  const repoSub = document.querySelector('#sheet-repo .sheet-sub');
-  if (repoSub) {
-    repoSub.textContent = `${state.allDeities.length} deities · ${getTotalMantraCount()} researched mantras`;
-  }
+  updateRepoSubtitle();
     showToast(`Saved ${name} to your repository`);
   });
 
@@ -2228,13 +2571,11 @@ async function init() {
   bindSettingsControls();
   wireEvents();
   await Promise.all([reloadRepository(), detectServerGeminiKey()]);
-  const repoSub = document.querySelector('#sheet-repo .sheet-sub');
-  if (repoSub) {
-    repoSub.textContent = `${state.allDeities.length} deities · ${getTotalMantraCount()} researched mantras`;
-  }
+  updateRepoSubtitle();
+  window.__MANTRA_TELEMETRY__ = loadTelemetry();
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=35').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=36').then((reg) => {
       reg.update().catch(() => {});
     }).catch(() => {});
   }

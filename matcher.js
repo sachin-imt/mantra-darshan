@@ -491,6 +491,28 @@ export function matchMantraToDeity(transcript, deities) {
       }
     }
 
+    // Stage 4b: Visualization-first Dhyana aliases & intent tags (regional saints -> closest archetype)
+    let mappedFromAlias = false;
+    for (const alias of deity.aliases || []) {
+      const aRaw = alias.toLowerCase();
+      const aNorm = normalizeChantText(alias);
+      if (aRaw.length >= 3 && (rawLower.includes(aRaw) || (aNorm.length >= 4 && normalized.includes(aNorm)))) {
+        score = Math.max(score, 18) + 3;
+        if (!matchedToken) matchedToken = alias;
+        if (!deity.name.toLowerCase().includes(aRaw) && !aRaw.includes(deity.id.replace(/_/g, ' '))) {
+          mappedFromAlias = true;
+        }
+      }
+    }
+    for (const tag of deity.intent_tags || []) {
+      const tRaw = tag.toLowerCase();
+      if (tRaw.length >= 4 && rawLower.includes(tRaw)) {
+        score += 7;
+        if (!matchedToken) matchedToken = tag;
+        mappedFromAlias = true;
+      }
+    }
+
     // Stage 5: Explicit disambiguation rules
     score = applyDisambiguationBoosts(rawLower, normalized, rawTokens, deity.id, score);
 
@@ -499,6 +521,7 @@ export function matchMantraToDeity(transcript, deities) {
         deity,
         score,
         matchedToken,
+        mappedFromAlias,
         matchedMantra: bestMantra || (canonicalList[0] || null)
       };
     }
@@ -511,7 +534,8 @@ export function matchMantraToDeity(transcript, deities) {
     matchedMantra: best.matchedMantra,
     score: best.score,
     confidence,
-    matchedToken: best.matchedToken
+    matchedToken: best.matchedToken,
+    mapped_from_alias: Boolean(best.mappedFromAlias)
   };
 }
 
