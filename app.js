@@ -35,8 +35,8 @@ import {
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const APP_VERSION = 49;
-const APP_VERSION_LABEL = 'v49';
+const APP_VERSION = 50;
+const APP_VERSION_LABEL = 'v50';
 const REMOTE_VERSION_URL = 'https://sachin-imt.github.io/mantra-darshan/version.json';
 const SETTINGS_KEY = 'md_settings_v5';
 const ONBOARDING_KEY = 'md_onboarding_done_v1';
@@ -524,60 +524,42 @@ function renderQuickChips() {
         ? 'Waheguru'
         : d.id === 'guru_nanak'
           ? 'Guru Nanak'
-          : d.id === 'neem_karoli_baba'
-            ? 'Neem Karoli Baba'
-            : d.id === 'green_tara'
-              ? 'Green Tara'
-              : d.name.replace(/\s*\(.*?\)/, '').replace(/^(Lord|Goddess|Dev|Shri|Sri)\s+/i, '').replace(/\s+Dev$/, '');
+          : d.id === 'ramakrishna'
+            ? 'Ramakrishna'
+            : d.id === 'neem_karoli_baba'
+              ? 'Neem Karoli'
+              : d.id === 'sri_m'
+                ? 'Sri M'
+                : d.id === 'green_tara'
+                  ? 'Green Tara'
+                  : d.name.replace(/\s*\(.*?\)/, '').replace(/^(Lord|Goddess|Dev|Shri|Sri|Sant|Swami|Paramahansa)\s+/i, '').replace(/\s+Dev$/, '');
     const count = (d.images?.length || 0) + (state.customImagesByDeity[d.id]?.length || 0);
-    const artTitle = count > 0 ? `${count} paintings` : (d.isNonIdol ? 'Sacred symbol' : 'Sacred yantra');
+    const artTitle = count > 0 ? `${count} painting${count > 1 ? 's' : ''}` : (d.isNonIdol ? 'Sacred symbol' : 'Sacred yantra');
     return `<button class="quick-chip quick-chip-photo" data-deity-id="${d.id}" title="${escapeHtml(d.name)} (${artTitle})">
       <img src="${thumb}" alt="" class="chip-thumb" />
       <span>${escapeHtml(shortName)}</span>
     </button>`;
   };
 
-  const recentIds = loadRecentIds();
-  const recentDeities = recentIds
-    .map((id) => state.allDeities.find((d) => d.id === id))
-    .filter(Boolean);
-
-  const groups = [
-    ...(recentDeities.length ? [{ label: 'Recent', items: recentDeities }] : []),
-    {
-      label: 'Hindu',
-      items: ['hanuman', 'shiva', 'ganesha', 'rama', 'vishnu', 'krishna', 'durga', 'lakshmi', 'parvati']
-        .map((id) => state.allDeities.find((d) => d.id === id)).filter(Boolean)
-    },
-    {
-      label: 'Navagraha',
-      items: ['surya', 'chandra', 'mangala', 'brihaspati', 'shani', 'rahu', 'ketu']
-        .map((id) => state.allDeities.find((d) => d.id === id)).filter(Boolean)
-    },
-    {
-      label: 'Bhairav',
-      items: ['kaal_bhairav', 'batuk_bhairav']
-        .map((id) => state.allDeities.find((d) => d.id === id)).filter(Boolean)
-    },
-    {
-      label: 'Gurus · Buddhist · Sages',
-      items: ['waheguru', 'guru_nanak', 'green_tara', 'neem_karoli_baba']
-        .map((id) => state.allDeities.find((d) => d.id === id)).filter(Boolean),
-      showMore: true
+  // Max 8 crisp chips on Home: user's recent picks first, topped up from balanced starter defaults
+  const starterOrder = ['hanuman', 'shiva', 'ganesha', 'krishna', 'durga', 'surya', 'kaal_bhairav', 'waheguru'];
+  const pickedIds = [];
+  for (const id of [...loadRecentIds(), ...starterOrder]) {
+    if (pickedIds.length >= 8) break;
+    if (!pickedIds.includes(id) && state.allDeities.some((d) => d.id === id)) {
+      pickedIds.push(id);
     }
-  ];
+  }
+  const items = pickedIds.map((id) => state.allDeities.find((d) => d.id === id)).filter(Boolean);
 
-  els.quickChips.innerHTML = groups
-    .map((g) => `
-      <div class="quick-group">
-        <div class="quick-group-label">${escapeHtml(g.label)}</div>
-        <div class="quick-group-row">
-          ${g.items.map(renderChip).join('')}
-          ${g.showMore ? `<button type="button" class="quick-chip quick-chip-more" id="btn-quick-browse-all">View All →</button>` : ''}
-        </div>
+  els.quickChips.innerHTML = `
+    <div class="quick-group">
+      <div class="quick-group-row">
+        ${items.map(renderChip).join('')}
+        <button type="button" class="quick-chip quick-chip-more" id="btn-quick-browse-all">View All (${getVisibleDeities(true).length}) →</button>
       </div>
-    `)
-    .join('');
+    </div>
+  `;
 
   els.quickChips.querySelectorAll('.quick-chip[data-deity-id]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -2950,7 +2932,7 @@ async function init() {
   if (els.btnDismissUpdate) els.btnDismissUpdate.addEventListener('click', () => els.updateBanner?.classList.add('hidden'));
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=49').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=50').then((reg) => {
       reg.update().catch(() => {});
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;
