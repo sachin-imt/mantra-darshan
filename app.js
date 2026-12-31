@@ -35,8 +35,8 @@ import {
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const APP_VERSION = 50;
-const APP_VERSION_LABEL = 'v50';
+const APP_VERSION = 51;
+const APP_VERSION_LABEL = 'v51';
 const REMOTE_VERSION_URL = 'https://sachin-imt.github.io/mantra-darshan/version.json';
 const SETTINGS_KEY = 'md_settings_v5';
 const ONBOARDING_KEY = 'md_onboarding_done_v1';
@@ -2063,7 +2063,12 @@ async function openDarshan(deity, confidence, matchedMantra = null, heardText = 
     els.darshanVizCue.textContent = vizCue;
     els.darshanVizCue.classList.toggle('hidden', !vizCue);
   }
-  if (els.dockMantraNative) els.dockMantraNative.textContent = breathAnchorOverride || nativeScript;
+  const hasNativeScript = (s) => /[\u0900-\u097F\u0A00-\u0A7F\u0F00-\u0FFF]/.test(String(s || ''));
+  if (els.dockMantraNative) {
+    els.dockMantraNative.textContent = (breathAnchorOverride && hasNativeScript(breathAnchorOverride))
+      ? breathAnchorOverride
+      : nativeScript;
+  }
   if (els.dockMantraEn) els.dockMantraEn.textContent = englishMantra;
   if (els.darshanMatchBadge) els.darshanMatchBadge.classList.add('hidden');
 
@@ -2932,7 +2937,7 @@ async function init() {
   if (els.btnDismissUpdate) els.btnDismissUpdate.addEventListener('click', () => els.updateBanner?.classList.add('hidden'));
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=50').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=51').then((reg) => {
       reg.update().catch(() => {});
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;
