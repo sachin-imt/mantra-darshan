@@ -11,8 +11,8 @@
  *  - Saints & Sages — Visualization-First Dhyana Core (12)
  */
 
-import { DHYANA_BY_ID } from './dhyana-core.js?v=36';
-import { BUNDLED_WIKI_ART } from './bundled-wiki-art.js?v=40';
+import { DHYANA_BY_ID } from './dhyana-core.js?v=49';
+import { BUNDLED_WIKI_ART } from './bundled-wiki-art.js?v=49';
 
 export const CATEGORIES = [
   { id: 'all', label: 'All' },
@@ -1613,6 +1613,29 @@ export const BUILTIN_DEITIES = [
       { word: 'vitthal', weight: 14 }, { word: 'pandharpur', weight: 14 }, { word: 'abhanga', weight: 14 },
       { word: 'varkari', weight: 14 }, { word: 'namdev', weight: 12 }, { word: 'eknath', weight: 12 },
       { word: 'तुकाराम', weight: 15 }, { word: 'ज्ञानेश्वर', weight: 15 }, { word: 'विठ्ठल', weight: 14 }
+    ]
+  },
+  {
+    id: 'sri_m',
+    category: 'saints',
+    tradition: 'Saint & Sage',
+    name: 'Sri M',
+    sanskritName: 'श्री एम (मधुकरनाथ)',
+    primaryMantra: 'Om · Kriya & Oneness (Manav Ekta)',
+    devanagariMantra: 'ॐ · हम सब एक हैं (मानव एकता)',
+    accent: '#e0a954',
+    yantra: 'lotus',
+    wikiQuery: 'Sri M Satsang Foundation portrait',
+    sampleChants: ['Sri M', 'Shri M', 'Kriya Yoga Oneness'],
+    images: [],
+    phrases: [
+      'sri m', 'shri m', 'mumtaz ali', 'madhukarnath', 'satsang foundation',
+      'maheshwarnath babaji', 'himalayan master', 'walk of hope', 'manav ekta', 'श्री एम'
+    ],
+    keywords: [
+      { word: 'madhukarnath', weight: 15 }, { word: 'maheshwarnath', weight: 15 },
+      { word: 'mumtaz', weight: 13 }, { word: 'satsang', weight: 12 },
+      { word: 'श्री एम', weight: 15 }
     ]
   }
 ];

@@ -786,6 +786,23 @@ Ansuvan Jal Seench Seench, Prem Bel Boi`,
 
 साधु संग बैठि बैठि, लोक लाज खोई।
 अँसुवन जल सींचि सींचि, प्रेम बेल बोई॥`
+  },
+  sri_m: {
+    title: 'Sri M — Quiet Oneness Anchor',
+    nativeTitle: 'श्री एम — मानव एकता एवं ध्यान',
+    nativeLangLabel: 'हिंदी',
+    en: `Sit quietly with a straight spine.
+Take a slow, gentle breath inward and feel the stillness behind every thought.
+
+We are one humanity beneath the same sky.
+Rest in simple awareness:
+Om — Peace to all beings.`,
+    native: `शांत होकर सीधे बैठें।
+धीमी, कोमल श्वास लें और हर विचार के पीछे की निस्तब्धता को अनुभव करें।
+
+एक ही आकाश के नीचे हम सब एक हैं।
+सरल सजगता में विश्राम करें:
+ॐ — सभी प्राणियों को शान्ति मिले॥`
   }
 };
 

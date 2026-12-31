@@ -432,5 +432,14 @@ export const BUNDLED_WIKI_ART = {
       "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Narasimha",
       "license": "Public domain"
     }
+  ],
+  "sri_m": [
+    {
+      "src": "./assets/deities/sri_m_wiki_1.jpg?v=49",
+      "caption": "Sri M",
+      "attribution": "Sri M · CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sri_M.jpg",
+      "license": "CC BY-SA 4.0"
+    }
   ]
 };

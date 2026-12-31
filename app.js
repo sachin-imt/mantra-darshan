@@ -8,10 +8,10 @@
  *    after the 5–10s window or immediately upon a confident match.
  */
 
-import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=40';
-import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=36';
-import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=35';
-import { getPopularPrayerForDeity } from './prayer-library.js?v=35';
+import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=49';
+import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=49';
+import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=49';
+import { getPopularPrayerForDeity } from './prayer-library.js?v=49';
 import { startSacredDrone, stopSacredDrone, transitionSacredDroneForNewDeity } from './ambient-drone.js?v=36';
 import {
   getAllCustomImages,
@@ -35,8 +35,8 @@ import {
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const APP_VERSION = 48;
-const APP_VERSION_LABEL = 'v48';
+const APP_VERSION = 49;
+const APP_VERSION_LABEL = 'v49';
 const REMOTE_VERSION_URL = 'https://sachin-imt.github.io/mantra-darshan/version.json';
 const SETTINGS_KEY = 'md_settings_v5';
 const ONBOARDING_KEY = 'md_onboarding_done_v1';
@@ -311,10 +311,24 @@ function showToast(msg, ms = 2400) {
   showToast._t = setTimeout(() => els.toast.classList.add('hidden'), ms);
 }
 
+function resetViewportAfterKeyboard() {
+  try {
+    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+      document.activeElement.blur();
+    }
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  } catch {}
+}
+
 function switchView(name) {
+  resetViewportAfterKeyboard();
   state.view = name;
   els.app.dataset.view = name;
   Object.entries(els.views).forEach(([k, node]) => node.classList.toggle('active', k === name));
+  setTimeout(resetViewportAfterKeyboard, 120);
+  setTimeout(resetViewportAfterKeyboard, 350);
   if (name === 'darshan') {
     requestWakeLock();
   } else {
@@ -2936,7 +2950,7 @@ async function init() {
   if (els.btnDismissUpdate) els.btnDismissUpdate.addEventListener('click', () => els.updateBanner?.classList.add('hidden'));
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=48').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=49').then((reg) => {
       reg.update().catch(() => {});
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;

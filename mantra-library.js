@@ -454,6 +454,10 @@ export const MANTRA_LIBRARY = {
   ],
   varkari_saints: [
     { type: 'Abhanga', text: 'Vitthal Vitthal Gyanba Tukaram Sant Dnyaneshwar', devanagari: 'विठ्ठल विठ्ठल · ज्ञानबा तुकाराम' }
+  ],
+  sri_m: [
+    { type: 'Dhyana Anchor', text: 'Sri M Madhukarnath Kriya Yoga Oneness', devanagari: 'श्री एम · हम सब एक हैं' },
+    { type: 'Satsang', text: 'Satsang Foundation Manav Ekta Walk of Hope', devanagari: 'मानव एकता · ॐ' }
   ]
 };
 

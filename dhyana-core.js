@@ -157,6 +157,19 @@ export const DHYANA_CORE = [
     intent_tags: ['vitthal', 'abhanga', 'community', 'humble service', 'devotion', 'pilgrimage', 'marathi bhakti'],
     anchor_phrase: 'विठ्ठल विठ्ठल — सरल प्रेम और सेवा',
     visualization_cue: 'पंढरपुर के शांत आकाश तले, ताल-मृदंग की गूँज संग विट्ठल भक्ति में लीन संतों को देखें।'
+  },
+  {
+    id: 'sri_m',
+    name: 'Sri M',
+    devanagari: 'श्री एम (मधुकरनाथ)',
+    aliases: [
+      'sri m', 'shri m', 'mumtaz ali', 'mumtaz ali khan', 'madhukarnath', 'madhukar nath',
+      'satsang foundation', 'maheshwarnath babaji', 'babaji', 'himalayan master',
+      'apprenticed to a himalayan master', 'walk of hope', 'श्री एम', 'मधुकरनाथ', 'सत्संग फाउंडेशन'
+    ],
+    intent_tags: ['kriya yoga', 'oneness', 'humanity', 'stillness', 'meditation', 'nath tradition', 'peace', 'inner journey'],
+    anchor_phrase: 'ॐ — हम सब एक हैं',
+    visualization_cue: 'शांत मुस्कान लिए श्री एम के साथ हिमालय की निर्मल निस्तब्धता में गहरी श्वास लें।'
   }
 ];
 
