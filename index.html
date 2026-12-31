@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
   <link rel="apple-touch-icon" href="./assets/icons/icon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=33" />
+  <link rel="stylesheet" href="./styles.css?v=34" />
 </head>
 <body>
   <div id="app" class="app" data-view="home">
@@ -86,7 +86,7 @@
           <img src="./assets/icons/icon.svg" alt="" class="brand-icon" />
           <div>
             <div class="brand-title">Mantra Darshan</div>
-            <div class="brand-sub">48 Deities · v33</div>
+            <div class="brand-sub">48 Deities · v34</div>
           </div>
         </div>
         <div class="top-actions">
@@ -131,7 +131,7 @@
         </div>
 
         <p class="home-hint">
-          Say any mantra, chalisa, aarti, Sundarkand, or shabad across <strong>Hindu</strong>, <strong>Bhairav</strong>, <strong>Navagraha</strong>, <strong>Buddhist</strong>, or <strong>Sikh</strong> traditions—the mic turns off automatically once recognized.
+          Begin your chant, and let the sacred image appear. The microphone turns off right after.
         </p>
 
         <div class="quick-try">
@@ -233,6 +233,7 @@
               <h1 id="darshan-deity-name" class="darshan-name">Lord Hanuman</h1>
               <div id="darshan-sanskrit" class="darshan-sanskrit">ॐ श्री हनुमते नमः</div>
               <div id="darshan-mantra" class="darshan-mantra">Om Shri Hanumate Namaha</div>
+              <button type="button" id="btn-open-prayer-link" class="prayer-inline-link">Read Prayer</button>
               <div id="darshan-caption" class="darshan-caption"></div>
             </div>
 
@@ -284,7 +285,27 @@
                 <rect x="14" y="14" width="7" height="7" rx="1.5"/>
               </svg>
             </button>
+            <button id="btn-toggle-prayer" class="glass-icon-btn" title="Read Prayer" aria-label="Read popular prayer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14a1.5 1.5 0 0 0-1.5-1.5H4a2 2 0 0 1-2-2V5Z"/>
+                <path d="M22 5a2 2 0 0 0-2-2h-6a2 2 0 0 0-2 2v14a1.5 1.5 0 0 1 1.5-1.5H20a2 2 0 0 0 2-2V5Z"/>
+              </svg>
+            </button>
           </div>
+          </div>
+          <!-- Translucent scrollable prayer sheath overlaid gently over live deity image -->
+          <div id="prayer-sheath" class="prayer-sheath hidden" role="dialog" aria-label="Deity Prayer">
+            <div class="prayer-sheath-header">
+              <div id="prayer-sheath-title" class="prayer-sheath-title">Prayer</div>
+              <div class="prayer-sheath-actions">
+                <div class="prayer-lang-toggle" role="tablist">
+                  <button type="button" id="btn-prayer-en" class="prayer-lang-btn active">English</button>
+                  <button type="button" id="btn-prayer-native" class="prayer-lang-btn">हिंदी</button>
+                </div>
+                <button type="button" id="btn-close-prayer" class="glass-icon-btn prayer-close-btn" title="Hide prayer" aria-label="Hide prayer">✕</button>
+              </div>
+            </div>
+            <div id="prayer-sheath-body" class="prayer-sheath-body"></div>
           </div>
           <!-- Stationary rightmost Japa counter: NEVER moves or fades during Darshan -->
           <button id="btn-japa-count" class="japa-btn japa-fixed hidden" title="Tap to count chant" aria-label="Japa counter">
@@ -502,6 +523,6 @@
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   </div>
 
-  <script type="module" src="./app.js?v=33"></script>
+  <script type="module" src="./app.js?v=34"></script>
 </body>
 </html>

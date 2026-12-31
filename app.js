@@ -8,9 +8,11 @@
  *    after the 5–10s window or immediately upon a confident match.
  */
 
-import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=33';
-import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=33';
-import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=33';
+import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=34';
+import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=34';
+import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=34';
+import { getPopularPrayerForDeity } from './prayer-library.js?v=34';
+import { startSacredDrone, stopSacredDrone } from './ambient-drone.js?v=34';
 import {
   getAllCustomImages,
   addCustomImage,
@@ -19,7 +21,7 @@ import {
   clearAllCustomData,
   readImageFileAsDataUrl
 } from './storage.js';
-import { fetchPublicDomainImages, generateSacredYantraDataUri } from './gallery.js?v=33';
+import { fetchPublicDomainImages, generateSacredYantraDataUri } from './gallery.js?v=34';
 
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -140,6 +142,14 @@ const els = {
   dockMantraNative: el('dock-mantra-native'),
   dockMantraEn: el('dock-mantra-en'),
   darshanCaption: el('darshan-caption'),
+  prayerSheath: el('prayer-sheath'),
+  prayerSheathTitle: el('prayer-sheath-title'),
+  prayerSheathBody: el('prayer-sheath-body'),
+  btnPrayerEn: el('btn-prayer-en'),
+  btnPrayerNative: el('btn-prayer-native'),
+  btnClosePrayer: el('btn-close-prayer'),
+  btnTogglePrayer: el('btn-toggle-prayer'),
+  btnOpenPrayerLink: el('btn-open-prayer-link'),
   slideProgressFill: el('slide-progress-fill'),
   slideDots: el('slide-dots'),
   btnJapa: el('btn-japa-count'),
@@ -513,6 +523,8 @@ function startListeningSession() {
 
   stopSlideshow();
   clearInfoFadeTimer();
+  closePrayerSheath();
+  stopSacredDrone(true); // Silence gentle drone immediately before mic opens
   stopMicrophoneCompletely();
 
   state.transcript = '';
@@ -1470,7 +1482,9 @@ async function openDarshan(deity, confidence, matchedMantra = null, heardText = 
   state.slideIndex = 0;
 
   switchView('darshan');
+  closePrayerSheath();
   playTempleChime();
+  startSacredDrone(); // Subtle fixed-volume sanctuary vibration during Darshan
   if (navigator.vibrate) navigator.vibrate([15, 40, 20]);
 
   showSlide(0, true);
@@ -1549,6 +1563,44 @@ function showSlide(index, instant = false) {
   updateCounter();
   updateDots();
   state.slideStartedAt = performance.now();
+}
+
+function renderPrayerSheathContent() {
+  const deity = state.activeDeity;
+  if (!deity || !els.prayerSheathBody) return;
+  const prayer = getPopularPrayerForDeity(deity);
+  if (!prayer) return;
+  const lang = state.prayerLang || 'en';
+  if (els.prayerSheathTitle) {
+    els.prayerSheathTitle.textContent = lang === 'native' ? prayer.nativeTitle : prayer.title;
+  }
+  if (els.btnPrayerNative) {
+    els.btnPrayerNative.textContent = prayer.nativeLangLabel || 'हिंदी';
+    els.btnPrayerNative.classList.toggle('active', lang === 'native');
+  }
+  if (els.btnPrayerEn) els.btnPrayerEn.classList.toggle('active', lang === 'en');
+  els.prayerSheathBody.textContent = lang === 'native' ? prayer.native : prayer.en;
+  els.prayerSheathBody.scrollTop = 0;
+}
+
+function openPrayerSheath() {
+  if (!state.activeDeity || !els.prayerSheath) return;
+  if (!state.prayerLang) {
+    const primary = (navigator.languages?.[0] || navigator.language || 'en').toLowerCase();
+    state.prayerLang = /^(hi|sa|mr|ne|pa|bo)/.test(primary) ? 'native' : 'en';
+  }
+  renderPrayerSheathContent();
+  els.prayerSheath.classList.remove('hidden');
+}
+
+function closePrayerSheath() {
+  if (els.prayerSheath) els.prayerSheath.classList.add('hidden');
+}
+
+function togglePrayerSheath() {
+  if (!els.prayerSheath) return;
+  if (els.prayerSheath.classList.contains('hidden')) openPrayerSheath();
+  else closePrayerSheath();
 }
 
 function clearInfoFadeTimer() {
@@ -1970,8 +2022,23 @@ function wireEvents() {
   el('btn-darshan-home').addEventListener('click', () => {
     stopSlideshow();
     clearInfoFadeTimer();
+    closePrayerSheath();
+    stopSacredDrone();
     stopMicrophoneCompletely();
     switchView('home');
+  });
+  if (els.btnTogglePrayer) els.btnTogglePrayer.addEventListener('click', togglePrayerSheath);
+  if (els.btnOpenPrayerLink) els.btnOpenPrayerLink.addEventListener('click', openPrayerSheath);
+  if (els.btnClosePrayer) els.btnClosePrayer.addEventListener('click', closePrayerSheath);
+  if (els.btnPrayerEn) {
+    els.btnPrayerEn.addEventListener('click', () => { state.prayerLang = 'en'; renderPrayerSheathContent(); });
+  }
+  if (els.btnPrayerNative) {
+    els.btnPrayerNative.addEventListener('click', () => { state.prayerLang = 'native'; renderPrayerSheathContent(); });
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopSacredDrone(true);
+    else if (state.view === 'darshan' && !state.listenActive) startSacredDrone();
   });
   el('btn-toggle-play').addEventListener('click', () => {
     state.isPlaying = !state.isPlaying;
@@ -2158,7 +2225,7 @@ async function init() {
   }
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=33').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=34').then((reg) => {
       reg.update().catch(() => {});
     }).catch(() => {});
   }
