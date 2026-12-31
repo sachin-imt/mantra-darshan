@@ -1004,12 +1004,21 @@ html, body {
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.8);
 }
 .darshan-caption {
-  font-size: 11px;
-  color: var(--text-muted);
+  font-size: 10.5px;
+  color: rgba(247, 239, 226, 0.48);
   margin-top: 6px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.credit-link {
+  color: rgba(252, 225, 166, 0.62);
+  text-decoration: none;
+  border-bottom: 1px dotted rgba(252, 225, 166, 0.32);
+  pointer-events: auto;
+}
+.credit-link:hover {
+  color: var(--gold-bright);
 }
 
 .slide-progress-wrap {

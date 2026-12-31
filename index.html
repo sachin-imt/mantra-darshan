@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
   <link rel="apple-touch-icon" href="./assets/icons/icon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=39" />
+  <link rel="stylesheet" href="./styles.css?v=40" />
 </head>
 <body>
   <div id="app" class="app" data-view="home">
@@ -35,22 +35,22 @@
             <div class="ob-point">
               <span class="ob-badge">1</span>
               <div>
-                <strong>100% Private Listening</strong>
-                <span>Mic stays completely off until you tap Begin or Next Chant.</span>
+                <strong>Private by Design</strong>
+                <span>Your microphone stays off until you tap Begin or Next Chant.</span>
               </div>
             </div>
             <div class="ob-point">
               <span class="ob-badge">2</span>
               <div>
-                <strong>One-Time Free Offline Model</strong>
-                <span>Download Whisper once to this device for accurate Sanskrit, Hindi, Punjabi &amp; English chant recognition — no API key, no subscription.</span>
+                <strong>Quick One-Time Setup</strong>
+                <span>A small save lets the app recognize your chants easily in Hindi, Sanskrit, Punjabi &amp; English.</span>
               </div>
             </div>
           </div>
 
           <div class="field onboarding-model-field">
-            <span>Choose Offline Speech Tier</span>
-            <div id="ob-tier-picker" class="tier-picker" role="radiogroup" aria-label="Speech recognition tier"></div>
+            <span>How should we listen to your chants?</span>
+            <div id="ob-tier-picker" class="tier-picker" role="radiogroup" aria-label="Speech listening option"></div>
           </div>
 
           <div id="ob-progress" class="whisper-progress onboarding-progress hidden">
@@ -59,7 +59,7 @@
           </div>
 
           <button id="btn-ob-download" type="button" class="gold-btn full-width">
-            Download Offline Model &amp; Begin
+            Set Up &amp; Start
           </button>
           <button id="btn-ob-continue" type="button" class="ghost-btn full-width hidden">
             Continue to App While Downloading
@@ -80,7 +80,7 @@
           <img src="./assets/icons/icon.svg" alt="" class="brand-icon" />
           <div>
             <div class="brand-title">Mantra Darshan</div>
-            <div class="brand-sub">Sacred Traditions &amp; Gurus · v39</div>
+            <div class="brand-sub">Sacred Traditions &amp; Gurus · v40</div>
           </div>
         </div>
         <div class="top-actions">
@@ -438,9 +438,9 @@
           </label>
 
           <div class="field">
-            <span>Offline Speech Tier (Capability-Gated)</span>
-            <span class="setting-desc">Cached once on device · auto-downgrades safely if memory is low</span>
-            <div id="set-tier-picker" class="tier-picker" role="radiogroup" aria-label="Offline speech tier"></div>
+            <span>How should we listen to your chants?</span>
+            <span class="setting-desc">Saved once on your phone — switches automatically if memory runs low</span>
+            <div id="set-tier-picker" class="tier-picker" role="radiogroup" aria-label="Listening option"></div>
           </div>
 
           <label class="field">
@@ -542,6 +542,6 @@
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   </div>
 
-  <script type="module" src="./app.js?v=39"></script>
+  <script type="module" src="./app.js?v=40"></script>
 </body>
 </html>

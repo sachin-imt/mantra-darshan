@@ -1,14 +1,15 @@
-const CACHE_NAME = 'mantra-darshan-v39';
+const CACHE_NAME = 'mantra-darshan-v40';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=39',
-  './app.js?v=39',
-  './speechCapability.js?v=39',
+  './styles.css?v=40',
+  './app.js?v=40',
+  './speechCapability.js?v=40',
+  './bundled-wiki-art.js?v=40',
   './ambient-drone.js?v=36',
   './browser-whisper-worker.js?v=27',
   './dhyana-core.js?v=36',
-  './deities.js?v=36',
+  './deities.js?v=40',
   './matcher.js?v=36',
   './mantra-library.js?v=35',
   './prayer-library.js?v=35',

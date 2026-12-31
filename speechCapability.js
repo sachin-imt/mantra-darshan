@@ -15,44 +15,43 @@ export const DOWNGRADE_STORAGE_KEY = 'md_speech_downgrade_v1';
 export const SPEECH_TIERS = {
   base_multilingual: {
     id: 'base_multilingual',
-    label: 'Base Multilingual',
-    subtitle: 'Recommended · Fast & safe',
+    label: 'Works Offline',
+    subtitle: 'Simple & fast · One-time download',
     modelId: 'Xenova/whisper-base',
     approxSizeMB: 75,
     minFreeDiskMB: 150, // >= 2x model size buffer
-    description: '100% offline Sanskrit, Hindi, Punjabi & English recognition with lowest crash risk.'
+    description: 'Recognizes chants right on your phone, even without internet.'
   },
   balanced_hybrid: {
     id: 'balanced_hybrid',
-    label: 'Balanced Hybrid',
-    subtitle: 'Base + Smart Cloud Match',
+    label: 'Best Accuracy',
+    subtitle: 'Offline + smart online help',
     modelId: 'Xenova/whisper-base',
     approxSizeMB: 75,
     minFreeDiskMB: 150,
-    description: 'Runs Base offline first; auto-escalates ambiguous chants to Gemini 3.5 Flash-Lite when online & within your $20/mo budget.'
+    description: 'Listens privately offline, and asks for online help only when a chant is hard to hear.'
   },
   small_multilingual: {
     id: 'small_multilingual',
-    label: 'Small Multilingual',
-    subtitle: 'Optional HD · Device-gated',
+    label: 'Extra Detailed Offline',
+    subtitle: 'Larger download · Needs more memory',
     modelId: 'Xenova/whisper-small',
     approxSizeMB: 240,
     minFreeDiskMB: 480, // >= 2x model size buffer
-    description: 'Higher offline multilingual accuracy; requires generous free RAM & storage.'
+    description: 'Higher accuracy without internet on phones with extra space and memory.'
   }
 };
 
 export const PRIMARY_TIER_ORDER = [
-  'base_multilingual',
   'balanced_hybrid',
   'small_multilingual'
 ];
 
 // Demoted fallback kept out of primary picker (still resolves legacy saved settings)
 export const LEGACY_MODEL_TO_TIER = {
-  'Xenova/whisper-base': 'base_multilingual',
-  'Xenova/whisper-base.en': 'base_multilingual',
-  'Xenova/whisper-tiny.en': 'base_multilingual',
+  'Xenova/whisper-base': 'balanced_hybrid',
+  'Xenova/whisper-base.en': 'balanced_hybrid',
+  'Xenova/whisper-tiny.en': 'balanced_hybrid',
   'Xenova/whisper-small': 'small_multilingual'
 };
 
@@ -193,10 +192,10 @@ export function evaluateSpeechTiers(caps) {
     ...SPEECH_TIERS.base_multilingual,
     status: baseDiskOk ? 'recommended' : 'warning',
     eligible: baseDiskOk,
-    badge: baseDiskOk ? 'Recommended' : `Low storage (< ${SPEECH_TIERS.base_multilingual.minFreeDiskMB} MB)`,
+    badge: baseDiskOk ? 'Great choice' : `Needs ${SPEECH_TIERS.base_multilingual.minFreeDiskMB} MB free`,
     reason: baseDiskOk
-      ? 'Fast, private, lowest crash risk across Android, iOS & browsers.'
-      : `Needs at least ${SPEECH_TIERS.base_multilingual.minFreeDiskMB} MB free storage (2× model buffer).`
+      ? 'Works right on your phone with no internet needed.'
+      : `Please free up at least ${SPEECH_TIERS.base_multilingual.minFreeDiskMB} MB of space first.`
   };
 
   // --- Balanced Hybrid (Base local + cloud escalation when online & budgeted) ---
@@ -205,10 +204,10 @@ export function evaluateSpeechTiers(caps) {
     ...SPEECH_TIERS.balanced_hybrid,
     status: hybridReady && baseDiskOk ? 'recommended' : (baseDiskOk ? 'eligible' : 'warning'),
     eligible: baseDiskOk,
-    badge: hybridReady ? 'Recommended · Smart Cloud' : 'Online fallback ready',
+    badge: hybridReady ? 'Recommended' : 'Ready when online',
     reason: hybridReady
-      ? 'Instant Base offline match; escalates ambiguous chants to Gemini 3.5 Flash-Lite within your $20/mo cap.'
-      : 'Uses Base offline; auto-enables Gemini escalation whenever online & budget allows.'
+      ? 'Works offline first, and uses online help only when a chant is hard to hear.'
+      : 'Works offline now, and uses online help whenever you are connected.'
   };
 
   // --- Small Multilingual (~240 MB, strictly device-gated) ---
@@ -222,29 +221,29 @@ export function evaluateSpeechTiers(caps) {
   const wasDowngraded = Boolean(caps?.downgradedSmall);
 
   let smallStatus = 'eligible';
-  let smallBadge = 'Eligible · HD Offline';
-  let smallReason = 'Device storage and memory clear the threshold for HD offline Whisper.';
+  let smallBadge = 'Ready to use';
+  let smallReason = 'Your phone has enough space and memory for this option.';
 
   if (wasDowngraded) {
     smallStatus = 'warning';
     smallBadge = 'May reload on this device';
-    smallReason = `Previously downgraded (${caps.downgradedSmall.reason}). Base or Balanced Hybrid is safer here.`;
+    smallReason = 'This option struggled earlier on your phone. Best Accuracy above is smoother here.';
   } else if (isConstrainedContainer || isIOS) {
     smallStatus = 'warning';
     smallBadge = 'May reload on this device';
     smallReason = isIOS
-      ? 'iOS browsers & WebViews cap tab memory (~300–500 MB), so Small Multilingual can trigger reloads.'
-      : 'Browser/WebView sessions constrain WASM memory; native Android app is recommended for Small Multilingual.';
+      ? 'May slow down or reload on iPhone browsers. Best Accuracy above works much smoother.'
+      : 'Works best inside the installed Android app — may reload in a browser.';
   } else if (!smallDiskOk) {
     smallStatus = 'warning';
-    smallBadge = 'Low free storage';
-    smallReason = `Needs >= ${SPEECH_TIERS.small_multilingual.minFreeDiskMB} MB free disk (2× model buffer); ${freeDisk} MB available.`;
+    smallBadge = 'Needs more space';
+    smallReason = `Needs ${SPEECH_TIERS.small_multilingual.minFreeDiskMB} MB free space (${freeDisk} MB available right now).`;
   } else if (!memOk) {
     smallStatus = 'warning';
     smallBadge = 'May reload on this device';
     smallReason = caps?.lowMemory
-      ? 'System reported low memory state — Small Multilingual may crash or reload.'
-      : 'Available memory did not clear the HD offline threshold; Base or Balanced Hybrid is safer.';
+      ? 'Your phone is low on memory right now — Best Accuracy above will be smoother.'
+      : 'Best Accuracy above will run faster and smoother on this phone.';
   }
 
   const smallEval = {
@@ -255,8 +254,8 @@ export function evaluateSpeechTiers(caps) {
     reason: smallReason
   };
 
-  // Pick safest recommended default tier
-  const recommendedTier = hybridReady && baseDiskOk ? 'balanced_hybrid' : 'base_multilingual';
+  // Always default to Best Accuracy (offline + smart online help)
+  const recommendedTier = 'balanced_hybrid';
 
   return {
     recommendedTier,

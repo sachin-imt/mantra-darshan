@@ -8,7 +8,7 @@
  *    after the 5–10s window or immediately upon a confident match.
  */
 
-import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=36';
+import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=40';
 import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=36';
 import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=35';
 import { getPopularPrayerForDeity } from './prayer-library.js?v=35';
@@ -30,7 +30,7 @@ import {
   evaluateSpeechTiers,
   recordTierDowngrade,
   getSafeFallbackTier
-} from './speechCapability.js?v=39';
+} from './speechCapability.js?v=40';
 
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -918,16 +918,12 @@ async function startGeminiClipRecording() {
    ============================================================================ */
 function getEffectiveSpeechTier() {
   const saved = state.settings.speechTier;
-  if (saved && ['base_multilingual', 'balanced_hybrid', 'small_multilingual'].includes(saved)) {
-    return saved;
-  }
-  return LEGACY_MODEL_TO_TIER[state.settings.browserWhisperModel] || 'base_multilingual';
+  if (saved === 'small_multilingual') return 'small_multilingual';
+  return 'balanced_hybrid';
 }
 
 function selectSpeechTier(tierId, triggerReload = false) {
-  const nextTier = ['base_multilingual', 'balanced_hybrid', 'small_multilingual'].includes(tierId)
-    ? tierId
-    : 'base_multilingual';
+  const nextTier = tierId === 'small_multilingual' ? 'small_multilingual' : 'balanced_hybrid';
   state.settings.speechTier = nextTier;
   state.settings.browserWhisperModel = modelIdForTier(nextTier);
   state.browserWhisperReady = false;
@@ -998,7 +994,7 @@ function downgradeSmallTierToSafe(reason) {
     els.btnObDownload.textContent = 'Continue with Base Multilingual';
   }
   refreshSpeechTierPickers();
-  showToast(`Switched to ${fallbackTier === 'balanced_hybrid' ? 'Balanced Hybrid' : 'Base Multilingual'} for smoother recognition on this device.`, 4500);
+  showToast(`Switched to ${fallbackTier === 'balanced_hybrid' ? 'Best Accuracy' : 'Works Offline'} for smoother listening on this phone.`, 4500);
   applySettingsToUI();
 }
 
@@ -2067,7 +2063,12 @@ function showSlide(index, instant = false) {
     });
   }
 
-  els.darshanCaption.textContent = [slide.caption, slide.attribution].filter(Boolean).join(' · ');
+  const capParts = [slide.caption, slide.attribution].filter(Boolean).map(escapeHtml).join(' · ');
+  if (slide.sourceUrl) {
+    els.darshanCaption.innerHTML = `${capParts} · <a class="credit-link" href="${escapeHtml(slide.sourceUrl)}" target="_blank" rel="noopener noreferrer">Source</a>`;
+  } else {
+    els.darshanCaption.textContent = [slide.caption, slide.attribution].filter(Boolean).join(' · ');
+  }
   updateCounter();
   updateDots();
   state.slideStartedAt = performance.now();
@@ -2449,8 +2450,8 @@ function bindSettingsControls() {
       if (els.btnObDownload) {
         els.btnObDownload.disabled = false;
         els.btnObDownload.textContent = state.browserWhisperReady
-          ? 'Model Ready — Enter App'
-          : 'Download Offline Model & Begin';
+          ? 'Ready — Start App'
+          : 'Set Up & Start';
       }
       if (els.btnObContinue) els.btnObContinue.classList.add('hidden');
       if (els.obProgress) els.obProgress.classList.toggle('hidden', !state.browserWhisperLoading);
@@ -2745,7 +2746,7 @@ async function init() {
   window.__MANTRA_TELEMETRY__ = loadTelemetry();
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=39').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=40').then((reg) => {
       reg.update().catch(() => {});
     }).catch(() => {});
   }

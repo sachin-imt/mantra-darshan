@@ -12,6 +12,7 @@
  */
 
 import { DHYANA_BY_ID } from './dhyana-core.js?v=36';
+import { BUNDLED_WIKI_ART } from './bundled-wiki-art.js?v=40';
 
 export const CATEGORIES = [
   { id: 'all', label: 'All' },
@@ -1617,16 +1618,21 @@ export const BUILTIN_DEITIES = [
 ];
 
 // Enrich the 12 core Saints & Sages entries with structured visualization-first Dhyana metadata
+// and attach curated open-license Wikimedia artwork to entries without custom paintings.
 for (const entry of BUILTIN_DEITIES) {
   const dhyana = DHYANA_BY_ID[entry.id];
-  if (!dhyana) continue;
-  entry.aliases = dhyana.aliases;
-  entry.intent_tags = dhyana.intent_tags;
-  entry.anchor_phrase = dhyana.anchor_phrase;
-  entry.visualization_cue = dhyana.visualization_cue;
-  entry.visualizationCue = dhyana.visualization_cue;
-  entry.breathOrMantra = dhyana.anchor_phrase;
-  entry.devanagari = dhyana.devanagari;
+  if (dhyana) {
+    entry.aliases = dhyana.aliases;
+    entry.intent_tags = dhyana.intent_tags;
+    entry.anchor_phrase = dhyana.anchor_phrase;
+    entry.visualization_cue = dhyana.visualization_cue;
+    entry.visualizationCue = dhyana.visualization_cue;
+    entry.breathOrMantra = dhyana.anchor_phrase;
+    entry.devanagari = dhyana.devanagari;
+  }
+  if ((!entry.images || entry.images.length === 0) && BUNDLED_WIKI_ART[entry.id]) {
+    entry.images = BUNDLED_WIKI_ART[entry.id];
+  }
 }
 
 /**
