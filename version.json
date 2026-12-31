@@ -1,0 +1,7 @@
+{
+  "version": 47,
+  "label": "v47",
+  "apkUrl": "https://github.com/sachin-imt/mantra-darshan-android/releases/download/latest-apk/mantra-darshan.apk",
+  "webUrl": "https://sachin-imt.github.io/mantra-darshan/",
+  "notes": "In-app update notifications for Web & Android APK, auto-incrementing APK versions, and centered 0/108 Japa counter."
+}

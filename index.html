@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
   <link rel="apple-touch-icon" href="./assets/icons/icon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=46" />
+  <link rel="stylesheet" href="./styles.css?v=47" />
 </head>
 <body>
   <div id="app" class="app" data-view="home">
@@ -70,7 +70,7 @@
           <img src="./assets/icons/icon.svg" alt="" class="brand-icon" />
           <div>
             <div class="brand-title">Mantra Darshan</div>
-            <div class="brand-sub">Sacred Traditions &amp; Gurus · v46</div>
+            <div class="brand-sub">Sacred Traditions &amp; Gurus · v47</div>
           </div>
         </div>
         <div class="top-actions">
@@ -536,6 +536,14 @@
             <input id="set-japa" type="checkbox" class="toggle" />
           </label>
 
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">App Updates</div>
+              <div id="update-status-text" class="setting-desc">Current version: v47</div>
+            </div>
+            <button id="btn-check-update" type="button" class="gold-btn-sm">Check</button>
+          </div>
+
           <button id="btn-replay-onboarding" type="button" class="ghost-btn-sm">Open First-Run Setup Page</button>
           <button id="btn-force-refresh" type="button" class="ghost-btn-sm">Force Refresh App &amp; Images (Clears Cache)</button>
           <button id="btn-clear-custom" class="danger-link">Clear custom photos &amp; cached museum links</button>
@@ -543,10 +551,17 @@
       </div>
     </div>
 
+    <!-- Non-blocking update banner (Web PWA & Android APK) -->
+    <div id="update-banner" class="update-banner hidden" role="status" aria-live="polite">
+      <span id="update-banner-text">Update available</span>
+      <button id="btn-apply-update" type="button" class="gold-btn-sm">Update</button>
+      <button id="btn-dismiss-update" type="button" class="update-dismiss-btn" aria-label="Dismiss update">✕</button>
+    </div>
+
     <!-- Subtle toast notification -->
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   </div>
 
-  <script type="module" src="./app.js?v=46"></script>
+  <script type="module" src="./app.js?v=47"></script>
 </body>
 </html>

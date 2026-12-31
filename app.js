@@ -35,6 +35,9 @@ import {
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
+const APP_VERSION = 47;
+const APP_VERSION_LABEL = 'v47';
+const REMOTE_VERSION_URL = 'https://sachin-imt.github.io/mantra-darshan/version.json';
 const SETTINGS_KEY = 'md_settings_v5';
 const ONBOARDING_KEY = 'md_onboarding_done_v1';
 const RECENT_KEY = 'md_recent_darshan_v1';
@@ -193,6 +196,12 @@ const els = {
   sheetAddDeity: el('sheet-add-deity'),
   formAddDeity: el('form-add-deity'),
   sheetSettings: el('sheet-settings'),
+  updateBanner: el('update-banner'),
+  updateBannerText: el('update-banner-text'),
+  btnApplyUpdate: el('btn-apply-update'),
+  btnDismissUpdate: el('btn-dismiss-update'),
+  btnCheckUpdate: el('btn-check-update'),
+  updateStatusText: el('update-status-text'),
   toast: el('toast')
 };
 
@@ -2875,11 +2884,79 @@ async function init() {
   updateRepoSubtitle();
   window.__MANTRA_TELEMETRY__ = loadTelemetry();
 
+  const isNative = Boolean(window.Capacitor?.isNativePlatform?.());
+  async function checkForAppUpdates(manual = false) {
+    if (manual && els.updateStatusText) els.updateStatusText.textContent = 'Checking for updates…';
+    try {
+      const url = `${isNative ? REMOTE_VERSION_URL : './version.json'}?t=${Date.now()}`;
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const remote = await res.json();
+      const remoteVer = Number(remote?.version || 0);
+      if (remoteVer > APP_VERSION) {
+        state.pendingUpdate = remote;
+        const label = remote.label || `v${remoteVer}`;
+        if (els.updateStatusText) els.updateStatusText.textContent = `New version ${label} available!`;
+        if (els.updateBannerText) els.updateBannerText.textContent = `Update available · ${label}`;
+        if (els.btnApplyUpdate) els.btnApplyUpdate.textContent = isNative ? 'Download' : 'Update';
+        if (els.updateBanner) els.updateBanner.classList.remove('hidden');
+        if (manual) showToast(`Update ${label} available`);
+      } else {
+        if (els.updateStatusText) els.updateStatusText.textContent = `Up to date (${APP_VERSION_LABEL})`;
+        if (manual) showToast(`You're on the latest version (${APP_VERSION_LABEL})`);
+      }
+    } catch {
+      if (els.updateStatusText) els.updateStatusText.textContent = `Current version: ${APP_VERSION_LABEL}`;
+      if (manual) showToast('Could not check updates right now');
+    }
+  }
+
+  async function applyAvailableUpdate() {
+    if (isNative && state.pendingUpdate?.apkUrl) {
+      window.open(state.pendingUpdate.apkUrl, '_blank', 'noopener');
+      return;
+    }
+    try {
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.filter((k) => k.startsWith('mantra-darshan-')).map((k) => caches.delete(k)));
+      }
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.update().catch(() => {})));
+      }
+    } catch {}
+    const u = new URL(location.href);
+    u.searchParams.set('cb', `v${state.pendingUpdate?.version || Date.now()}`);
+    location.replace(u.toString());
+  }
+
+  if (els.btnCheckUpdate) els.btnCheckUpdate.addEventListener('click', () => checkForAppUpdates(true));
+  if (els.btnApplyUpdate) els.btnApplyUpdate.addEventListener('click', applyAvailableUpdate);
+  if (els.btnDismissUpdate) els.btnDismissUpdate.addEventListener('click', () => els.updateBanner?.classList.add('hidden'));
+
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=46').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=47').then((reg) => {
       reg.update().catch(() => {});
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', () => {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+            if (els.updateBannerText) els.updateBannerText.textContent = 'New version ready';
+            if (els.btnApplyUpdate) els.btnApplyUpdate.textContent = 'Refresh';
+            if (els.updateBanner) els.updateBanner.classList.remove('hidden');
+          }
+        });
+      });
     }).catch(() => {});
   }
+
+  // Quietly check for updates on launch & whenever returning to the app
+  checkForAppUpdates(false);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) checkForAppUpdates(false);
+  });
 
   // First-run onboarding prompt (simple mic permission + 2-choice listener)
   let onboardingDone = false;

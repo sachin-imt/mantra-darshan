@@ -1174,7 +1174,7 @@ html, body {
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: center;
   gap: 3px;
   cursor: pointer;
@@ -1227,8 +1227,8 @@ html, body {
     padding: 0 10px;
   }
 }
-.japa-num { font-family: var(--serif); font-size: 20px; font-weight: 600; }
-.japa-lbl { font-size: 11px; color: var(--text-muted); }
+.japa-num { font-family: var(--serif); font-size: 20px; font-weight: 600; line-height: 1; }
+.japa-lbl { font-size: 11px; color: var(--text-muted); line-height: 1; }
 
 .gesture-hint {
   margin-top: 10px;
@@ -1555,6 +1555,36 @@ html, body {
   align-self: center;
   padding: 6px;
 }
+
+.update-banner {
+  position: fixed;
+  left: 50%;
+  top: calc(14px + var(--safe-top));
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px 8px 16px;
+  border-radius: 999px;
+  background: rgba(24, 17, 11, 0.94);
+  border: 1px solid rgba(252, 225, 166, 0.42);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  color: var(--gold-bright);
+  font-size: 12.5px;
+  z-index: 65;
+  white-space: nowrap;
+}
+.update-dismiss-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 13px;
+  padding: 2px 5px;
+  cursor: pointer;
+}
+.update-dismiss-btn:hover { color: var(--text); }
 
 .toast {
   position: fixed;
