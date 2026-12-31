@@ -8,7 +8,7 @@
  *    after the 5–10s window or immediately upon a confident match.
  */
 
-import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=52';
+import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=66';
 import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=49';
 import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=49';
 import { getPopularPrayerForDeity, getPrayersListForDeity } from './prayer-library.js?v=65';
@@ -48,8 +48,8 @@ import {
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const APP_VERSION = 65;
-const APP_VERSION_LABEL = 'v65';
+const APP_VERSION = 66;
+const APP_VERSION_LABEL = 'v66';
 const REMOTE_VERSION_URL = 'https://sachin-imt.github.io/mantra-darshan/version.json';
 const SETTINGS_KEY = 'md_settings_v5';
 const ONBOARDING_KEY = 'md_onboarding_done_v1';
@@ -775,23 +775,19 @@ function renderRepoTabs() {
   const counts = {
     all: visible.length,
     hindu: visible.filter((d) => d.category === 'hindu').length,
-    bhairav: visible.filter((d) => d.category === 'bhairav').length,
     navagraha: visible.filter((d) => d.category === 'navagraha').length,
-    buddhist: visible.filter((d) => d.category === 'buddhist').length,
-    sikh: visible.filter((d) => d.category === 'sikh').length,
     saints: visible.filter((d) => d.category === 'saints').length,
-    recitations: visible.filter((d) => d.category === 'recitations').length
+    sikh: visible.filter((d) => d.category === 'sikh').length,
+    buddhist: visible.filter((d) => d.category === 'buddhist').length
   };
 
   const catLabelMap = {
     all: tr('catAll'),
     hindu: tr('catHindu'),
-    bhairav: tr('catBhairav'),
     navagraha: tr('catNavagraha'),
-    buddhist: tr('catBuddhist'),
-    sikh: tr('catSikh'),
     saints: tr('catSaints'),
-    recitations: tr('catRecitations')
+    sikh: tr('catSikh'),
+    buddhist: tr('catBuddhist')
   };
 
   els.repoTabs.innerHTML = CATEGORIES.map(
@@ -812,13 +808,11 @@ function renderRepoTabs() {
 }
 
 const RELIGION_GROUPS = [
-  { id: 'hindu', label: 'Hinduism — Gods & Goddesses' },
-  { id: 'bhairav', label: 'Bhairav Tradition' },
+  { id: 'hindu', label: 'Hinduism — Gods, Goddesses & Bhairav' },
   { id: 'navagraha', label: 'Navagraha — All 9 Planets (incl. Guru)' },
-  { id: 'buddhist', label: 'Buddhism & Tibetan Traditions' },
-  { id: 'sikh', label: 'Sikh Tradition — Ek Onkar & Gurus' },
   { id: 'saints', label: 'Saints & Sages (Dhyana Core)' },
-  { id: 'recitations', label: 'Chants & Recitations' }
+  { id: 'sikh', label: 'Sikh — Ek Onkar & Gurus' },
+  { id: 'buddhist', label: 'Buddhist' }
 ];
 
 function renderDeityCardHtml(d) {
@@ -3210,7 +3204,7 @@ async function init() {
   if (els.btnDismissUpdate) els.btnDismissUpdate.addEventListener('click', () => els.updateBanner?.classList.add('hidden'));
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=65').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=66').then((reg) => {
       reg.update().catch(() => {});
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;

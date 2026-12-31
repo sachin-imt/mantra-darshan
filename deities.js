@@ -17,12 +17,10 @@ import { BUNDLED_WIKI_ART } from './bundled-wiki-art.js?v=49';
 export const CATEGORIES = [
   { id: 'all', label: 'All' },
   { id: 'hindu', label: 'Hindu' },
-  { id: 'bhairav', label: 'Bhairav' },
   { id: 'navagraha', label: 'Navagraha' },
-  { id: 'buddhist', label: 'Buddhist / Tibetan' },
-  { id: 'sikh', label: 'Sikh Gurus' },
   { id: 'saints', label: 'Saints & Sages' },
-  { id: 'recitations', label: 'Chants & Recitations' }
+  { id: 'sikh', label: 'Sikh' },
+  { id: 'buddhist', label: 'Buddhist' }
 ];
 
 export const BUILTIN_DEITIES = [
@@ -555,7 +553,7 @@ export const BUILTIN_DEITIES = [
   // =========================================================================
   {
     id: 'kaal_bhairav',
-    category: 'bhairav',
+    category: 'hindu',
     tradition: 'Hindu / Tantric',
     name: 'Kaal Bhairav',
     sanskritName: 'श्री काल भैरव',
@@ -589,7 +587,7 @@ export const BUILTIN_DEITIES = [
   },
   {
     id: 'batuk_bhairav',
-    category: 'bhairav',
+    category: 'hindu',
     tradition: 'Hindu / Tantric',
     name: 'Batuk Bhairav',
     sanskritName: 'श्री बटुक भैरव',
@@ -617,28 +615,6 @@ export const BUILTIN_DEITIES = [
       { word: 'apad', weight: 8 }, { word: 'बटुक', weight: 14 }, { word: 'बटुकाय', weight: 14 }
     ]
   },
-  {
-    id: 'swarna_bhairav',
-    category: 'bhairav',
-    tradition: 'Hindu / Tantric',
-    name: 'Swarna Akarshana Bhairav',
-    sanskritName: 'स्वर्णाकर्षण भैरव',
-    primaryMantra: 'Om Aim Hreem Shreem Swarna Akarshana Bhairavaya Namaha',
-    devanagariMantra: 'ॐ ऐं ह्रीं श्रीं स्वर्णाकर्षण भैरवाय नमः',
-    accent: '#d9a43d',
-    yantra: 'sriyantra',
-    wikiQuery: 'Bhairava gold statue painting Hindu',
-    sampleChants: ['Om Swarna Akarshana Bhairavaya Namaha'],
-    images: [],
-    phrases: [
-      'swarna akarshana bhairav', 'swarnakarshana', 'स्वर्णाकर्षण भैरव'
-    ],
-    keywords: [
-      { word: 'swarnakarshana', weight: 15 }, { word: 'swarna', weight: 10 }, { word: 'akarshana', weight: 10 },
-      { word: 'स्वर्णाकर्षण', weight: 15 }
-    ]
-  },
-
   // =========================================================================
   // NAVAGRAHA — ALL 9 PLANETS (9)
   // =========================================================================
@@ -982,7 +958,6 @@ export const BUILTIN_DEITIES = [
   {
     id: 'white_tara',
     category: 'buddhist',
-    advanced: true,
     tradition: 'Tibetan Buddhist',
     name: 'White Tara (Sitatara)',
     sanskritName: 'श्वेत तारा · སྒྲོལ་དཀར',
@@ -1027,7 +1002,6 @@ export const BUILTIN_DEITIES = [
   {
     id: 'manjushri',
     category: 'buddhist',
-    advanced: true,
     tradition: 'Tibetan Buddhist',
     name: 'Manjushri (Wisdom Bodhisattva)',
     sanskritName: 'मञ्जुश्री · འཇམ་དཔལ་དབྱངས',
@@ -1049,7 +1023,6 @@ export const BUILTIN_DEITIES = [
   {
     id: 'padmasambhava',
     category: 'buddhist',
-    advanced: true,
     tradition: 'Tibetan Buddhist',
     name: 'Padmasambhava (Guru Rinpoche)',
     sanskritName: 'पद्मसम्भव · གུ་རུ་རིན་པོ་ཆེ',
@@ -1095,7 +1068,6 @@ export const BUILTIN_DEITIES = [
   {
     id: 'amitabha',
     category: 'buddhist',
-    advanced: true,
     tradition: 'Buddhist / Pure Land',
     name: 'Amitabha Buddha',
     sanskritName: 'अमिताभ बुद्ध · འོད་དཔག་མེད',
@@ -1112,86 +1084,6 @@ export const BUILTIN_DEITIES = [
       { word: 'dewa', weight: 10 }, { word: 'hrih', weight: 8 }, { word: 'opame', weight: 11 }
     ]
   },
-  {
-    id: 'vajrapani',
-    category: 'buddhist',
-    advanced: true,
-    tradition: 'Tibetan Buddhist',
-    name: 'Vajrapani',
-    sanskritName: 'वज्रपाणि · ཕྱག་ན་རྡོ་རྗེ',
-    primaryMantra: 'Om Vajrapani Hum',
-    devanagariMantra: 'ॐ वज्रपाणि हूँ',
-    accent: '#3e62b5',
-    yantra: 'vajra',
-    wikiQuery: 'Vajrapani thangka Tibetan art',
-    sampleChants: ['Om Vajrapani Hum', 'Om Benza Pani Hung'],
-    images: [],
-    phrases: ['om vajrapani hum', 'om vajrapani hum phat', 'om benza pani hung'],
-    keywords: [
-      { word: 'vajrapani', weight: 14 }, { word: 'benzapani', weight: 14 }, { word: 'chana', weight: 9 }
-    ]
-  },
-  {
-    id: 'vajrasattva',
-    category: 'buddhist',
-    advanced: true,
-    tradition: 'Tibetan Buddhist',
-    name: 'Vajrasattva',
-    sanskritName: 'वज्रसत्त्व · རྡོ་རྗེ་སེམས་དཔའ',
-    primaryMantra: 'Om Benza Satto Hum',
-    devanagariMantra: 'ॐ वज्रसत्त्व हूँ',
-    accent: '#dde4ec',
-    yantra: 'vajra',
-    wikiQuery: 'Vajrasattva thangka Tibetan art',
-    sampleChants: ['Om Benza Satto Hum', 'Om Vajrasattva Samaya'],
-    images: [],
-    phrases: ['om benza satto hum', 'om vajrasattva hum', 'vajrasattva samaya', 'hundred syllable mantra'],
-    keywords: [
-      { word: 'vajrasattva', weight: 14 }, { word: 'benzasatto', weight: 14 }, { word: 'satto', weight: 11 },
-      { word: 'dorjesempa', weight: 12 }
-    ]
-  },
-  {
-    id: 'dzambhala',
-    category: 'buddhist',
-    advanced: true,
-    tradition: 'Tibetan Buddhist',
-    name: 'Yellow Dzambhala (Jambhala)',
-    sanskritName: 'जम्भल · ཛམ་བྷ་ལ',
-    primaryMantra: 'Om Dzambhala Jalendraye Svaha',
-    devanagariMantra: 'ॐ जम्भल जलेन्द्राय स्वाहा',
-    accent: '#e0b83a',
-    yantra: 'lotus',
-    wikiQuery: 'Jambhala Dzambhala thangka Tibetan art',
-    sampleChants: ['Om Dzambhala Jalendraye Svaha', 'Om Jambhala'],
-    images: [],
-    phrases: ['dzambhala jalendraye', 'dzambhala dzalendraye', 'jambhala jalendraye', 'om dzambhala'],
-    keywords: [
-      { word: 'dzambhala', weight: 14 }, { word: 'jambhala', weight: 14 }, { word: 'zambala', weight: 13 },
-      { word: 'jalendraye', weight: 13 }, { word: 'kubera', weight: 9 }
-    ]
-  },
-  {
-    id: 'mahakala',
-    category: 'buddhist',
-    advanced: true,
-    tradition: 'Tibetan Buddhist',
-    name: 'Mahakala (Protector)',
-    sanskritName: 'महाकाल · མགོན་པོ',
-    primaryMantra: 'Om Shri Mahakala Hum Phat',
-    devanagariMantra: 'ॐ श्री महाकाल हूँ फट्',
-    accent: '#5c5480',
-    yantra: 'trishul',
-    wikiQuery: 'Mahakala Tibetan thangka museum',
-    sampleChants: ['Om Shri Mahakala Hum Phat', 'Om Mahakala'],
-    images: [],
-    phrases: ['shri mahakala hum phat', 'om mahakala hum phat', 'om mahakala hum', 'mahakala bernagchen'],
-    keywords: [
-      { word: 'mahakala', weight: 14 }, { word: 'bernagchen', weight: 13 }, { word: 'gonpo', weight: 11 },
-      { word: 'महाकाल', weight: 14 }
-    ]
-  },
-
   // =========================================================================
   // SIKH TRADITION — EK ONKAR & GURUS (3 core, non-idol visualization)
   // =========================================================================
@@ -1283,37 +1175,6 @@ export const BUILTIN_DEITIES = [
       { word: 'ਗੋਬਿੰਦ', weight: 15 }, { word: 'गोबिंद', weight: 14 }
     ]
   },
-  // =========================================================================
-  // CHANTS & RECITATIONS (1 — liturgy collection, not a visual deity)
-  // =========================================================================
-  {
-    id: 'harmandir_gurbani',
-    category: 'recitations',
-    isRecitation: true,
-    isNonIdol: true,
-    tradition: 'Gurbani Recitation',
-    name: 'Gurbani Shabads & Ardas',
-    sanskritName: 'ਗੁਰਬਾਣੀ / ਅਰਦਾਸ',
-    primaryMantra: 'Tu Mera Pita Tu Hai Mera Mata',
-    devanagariMantra: 'ਤੂ ਮੇਰਾ ਪਿਤਾ ਤੂਹੈ ਮੇਰਾ ਮਾਤਾ · ਤੂ ਮੇਰਾ ਰਾਖਾ',
-    accent: '#e0a943',
-    yantra: 'mandala',
-    wikiQuery: 'Sikh Gurdwara Harmandir Sahib art',
-    sampleChants: ['Tu Mera Pita Tu Hai Mera Mata', 'Tera Kiya Meetha Lage', 'Aukhi Ghadi Na Dekhan Deyi'],
-    images: [],
-    phrases: [
-      'tu mera pita tu hai mera mata', 'tera kiya meetha lage', 'aukhi ghadi na dekhan deyi',
-      'dukh bhanjani sahib', 'jo mange thakur apne te', 'lakh khushian patshahian',
-      'nanak naam chardi kala', 'tere bhane sarbat da bhala', 'ardas', 'gurbani'
-    ],
-    keywords: [
-      { word: 'gurbani', weight: 15 }, { word: 'ardas', weight: 14 }, { word: 'shabad', weight: 13 },
-      { word: 'sarbat', weight: 14 }, { word: 'chardi', weight: 13 }, { word: 'patshahian', weight: 14 },
-      { word: 'bhanjani', weight: 13 }, { word: 'meetha', weight: 9 }, { word: 'aukhi', weight: 13 },
-      { word: 'ਗੁਰਬਾਣੀ', weight: 15 }, { word: 'अरदास', weight: 14 }
-    ]
-  },
-
   // =========================================================================
   // SAINTS & SAGES — VOICE-TO-DHYANA ARCHETYPES (12)
   // =========================================================================
