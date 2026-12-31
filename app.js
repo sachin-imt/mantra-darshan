@@ -13,6 +13,7 @@ import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=49';
 import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=49';
 import { getPopularPrayerForDeity, getPrayersListForDeity } from './prayer-library.js?v=65';
 import { detectDefaultUiLang, normalizeUiLang, t } from './i18n.js?v=67';
+import { initDiagnostics, trackEvent } from './telemetry.js?v=69';
 import { startSacredDrone, stopSacredDrone, transitionSacredDroneForNewDeity } from './ambient-drone.js?v=36';
 import {
   getAllCustomImages,
@@ -48,8 +49,8 @@ import {
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const APP_VERSION = 68;
-const APP_VERSION_LABEL = 'v68';
+const APP_VERSION = 69;
+const APP_VERSION_LABEL = 'v69';
 const REMOTE_VERSION_URL = 'https://sachin-imt.github.io/mantra-darshan/version.json';
 const SETTINGS_KEY = 'md_settings_v5';
 const ONBOARDING_KEY = 'md_onboarding_done_v1';
@@ -1291,6 +1292,7 @@ async function refreshSpeechTierPickers() {
 
 function downgradeSmallTierToSafe(reason) {
   recordTierDowngrade('small_multilingual', reason);
+  trackEvent('whisper_downgrade', { severity: 'warn', meta: { reason: String(reason || 'downgrade').slice(0, 120) } });
   if (state.browserWhisperWorker) {
     try { state.browserWhisperWorker.terminate(); } catch {}
     state.browserWhisperWorker = null;
@@ -1393,6 +1395,7 @@ function initBrowserWhisper(force = false) {
         if (els.browserWhisperFill) els.browserWhisperFill.style.width = '100%';
         if (els.obProgressFill) els.obProgressFill.style.width = '100%';
         if (els.obProgressLabel) els.obProgressLabel.textContent = tr('readyOffline');
+        trackEvent('whisper_load_ok', { severity: 'info', meta: { model: msg.model, fromCache: Boolean(msg.fromCache) } });
         setTimeout(() => {
           if (els.browserWhisperProgress) els.browserWhisperProgress.classList.add('hidden');
         }, 500);
@@ -1418,6 +1421,7 @@ function initBrowserWhisper(force = false) {
           els.btnObDownload.textContent = tr('continueBtn');
         }
         showToast(tr('toastOfflineFailed'), 3200);
+        trackEvent('whisper_load_error', { severity: 'error', meta: { error: String(msg.error || 'load failed').slice(0, 120) } });
         applySettingsToUI();
       } else if (msg.type === 'result' && msg.requestId) {
         const pending = state.browserWhisperPending[msg.requestId];
@@ -1438,6 +1442,7 @@ function initBrowserWhisper(force = false) {
       state.browserWhisperReady = false;
       if (els.browserWhisperProgress) els.browserWhisperProgress.classList.add('hidden');
       showToast(tr('toastOfflinePaused'), 3200);
+      trackEvent('whisper_load_error', { severity: 'error', meta: { error: String(err?.message || 'worker error').slice(0, 120) } });
       applySettingsToUI();
     });
 
@@ -2133,11 +2138,19 @@ async function finishListeningWindow() {
       const matched = state.allDeities.find((d) => d.id === parsed.deityId) || textMatch?.deity;
 
       if (matched) {
+        trackEvent('chant_match_ok', {
+          severity: 'info',
+          meta: { deityId: matched.id, engine: cloudFirst ? 'gemini' : 'whisper', latencyMs: Math.round(performance.now() - txStart) }
+        });
         const conf = parsed.deityId
           ? Math.max(75, Math.min(99, Number(parsed.confidence) || 95))
           : (textMatch?.confidence || 90);
         openDarshan(matched, conf, textMatch?.matchedMantra || null, state.transcript, parsed.visualization_cue || '', parsed.breath_or_mantra || '');
       } else {
+        trackEvent('chant_match_miss', {
+          severity: 'warn',
+          meta: { engine: cloudFirst ? 'gemini' : 'whisper', latencyMs: Math.round(performance.now() - txStart) }
+        });
         const d = parsed.diag;
         const diagNote = d
           ? ` [${Math.round((d.elapsedMs || 0) / 100) / 10}s · ${d.promptUsed ? 'prompted' : 'unprompted'} · peak ${d.peak ?? '?'}]`
@@ -3199,7 +3212,7 @@ async function init() {
   if (els.btnDismissUpdate) els.btnDismissUpdate.addEventListener('click', () => els.updateBanner?.classList.add('hidden'));
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=68').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=69').then((reg) => {
       reg.update().catch(() => {});
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;
@@ -3217,6 +3230,16 @@ async function init() {
 
   state.prayerLang = getUiLang() === 'hi' ? 'native' : 'en';
   applyUiLanguage();
+
+  // Initialize silent diagnostic & failure telemetry (zero PII / zero raw audio)
+  initDiagnostics({
+    appVersion: APP_VERSION_LABEL,
+    platform: window.Capacitor?.isNativePlatform?.() ? 'android-apk' : (IS_IOS ? 'ios-web' : 'web'),
+    getExtras: () => ({
+      japaSummary: typeof window.getMantraJapaSummary === 'function' ? window.getMantraJapaSummary() : null,
+      aiBudget: loadTelemetry()
+    })
+  });
 
   // Hydrate silent lifetime Japa (108) telemetry across all persistent stores
   hydrateLifetimeJapaLedger();
