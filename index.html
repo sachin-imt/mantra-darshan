@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
   <link rel="apple-touch-icon" href="./assets/icons/icon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=61" />
+  <link rel="stylesheet" href="./styles.css?v=67" />
 </head>
 <body>
   <div id="app" class="app" data-view="home">
@@ -264,11 +264,17 @@
           <!-- Minimal floating dock shown once deity name fades away -->
           <div id="darshan-mini-dock-wrap" class="darshan-mini-dock-wrap">
             <div id="darshan-mini-dock" class="darshan-mini-dock" role="toolbar" aria-label="Darshan controls">
-            <button id="btn-dock-next" class="glass-icon-btn dock-next-btn" title="Home" aria-label="Go to Home">
-              <span class="dock-next-label" data-i18n="homeBtn">Home</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="6 17 11 12 6 7"/>
-                <polyline points="13 17 18 12 13 7"/>
+            <button id="btn-dock-next" class="glass-icon-btn dock-next-btn" title="Chant another mantra" aria-label="Chant another mantra">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              </svg>
+              <span class="dock-next-label" data-i18n="chantBtn">Chant</span>
+            </button>
+            <button id="btn-dock-home" class="glass-icon-btn" title="Home" aria-label="Go to Home">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 10.5L12 3l9 7.5"/>
+                <path d="M5 9.5V20h14V9.5"/>
               </svg>
             </button>
             <button id="btn-toggle-play" class="glass-icon-btn" title="Pause / Resume Transitions" aria-label="Pause or resume slideshow">
@@ -511,7 +517,7 @@
           <div class="setting-row">
             <div>
               <div class="setting-title" data-i18n="appUpdatesTitle">App Updates</div>
-              <div id="update-status-text" class="setting-desc">Current version: v66</div>
+              <div id="update-status-text" class="setting-desc">Current version: v67</div>
             </div>
             <button id="btn-check-update" type="button" class="gold-btn-sm" data-i18n="checkBtn">Check</button>
           </div>
@@ -534,6 +540,6 @@
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   </div>
 
-  <script type="module" src="./app.js?v=66"></script>
+  <script type="module" src="./app.js?v=67"></script>
 </body>
 </html>

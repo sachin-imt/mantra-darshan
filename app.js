@@ -12,7 +12,7 @@ import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=66';
 import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=49';
 import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=49';
 import { getPopularPrayerForDeity, getPrayersListForDeity } from './prayer-library.js?v=65';
-import { detectDefaultUiLang, normalizeUiLang, t } from './i18n.js?v=61';
+import { detectDefaultUiLang, normalizeUiLang, t } from './i18n.js?v=67';
 import { startSacredDrone, stopSacredDrone, transitionSacredDroneForNewDeity } from './ambient-drone.js?v=36';
 import {
   getAllCustomImages,
@@ -48,8 +48,8 @@ import {
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const APP_VERSION = 66;
-const APP_VERSION_LABEL = 'v66';
+const APP_VERSION = 67;
+const APP_VERSION_LABEL = 'v67';
 const REMOTE_VERSION_URL = 'https://sachin-imt.github.io/mantra-darshan/version.json';
 const SETTINGS_KEY = 'md_settings_v5';
 const ONBOARDING_KEY = 'md_onboarding_done_v1';
@@ -2859,19 +2859,21 @@ function escapeHtml(str) {
    EVENT WIRING & BOOTSTRAP
    ============================================================================ */
 function wireEvents() {
+  const goHomeFromDarshan = () => {
+    stopSlideshow();
+    clearInfoFadeTimer();
+    closePrayerSheath();
+    stopSacredDrone(1.2);
+    stopMicrophoneCompletely();
+    switchView('home');
+  };
+
   el('btn-begin-chant').addEventListener('click', startListeningSession);
   el('btn-next-chant').addEventListener('click', startListeningSession);
   const btnDockNext = el('btn-dock-next');
-  if (btnDockNext) {
-    btnDockNext.addEventListener('click', () => {
-      stopSlideshow();
-      clearInfoFadeTimer();
-      closePrayerSheath();
-      stopSacredDrone(1.2);
-      stopMicrophoneCompletely();
-      switchView('home');
-    });
-  }
+  if (btnDockNext) btnDockNext.addEventListener('click', startListeningSession);
+  const btnDockHome = el('btn-dock-home');
+  if (btnDockHome) btnDockHome.addEventListener('click', goHomeFromDarshan);
   el('btn-retry-listen').addEventListener('click', startListeningSession);
   const btnRecNow = el('btn-recognize-now');
   if (btnRecNow) btnRecNow.addEventListener('click', finishListeningWindow);
@@ -2910,14 +2912,7 @@ function wireEvents() {
     if (e.key === 'Enter') el('btn-manual-match').click();
   });
 
-  el('btn-darshan-home').addEventListener('click', () => {
-    stopSlideshow();
-    clearInfoFadeTimer();
-    closePrayerSheath();
-    stopSacredDrone();
-    stopMicrophoneCompletely();
-    switchView('home');
-  });
+  el('btn-darshan-home').addEventListener('click', goHomeFromDarshan);
   if (els.btnTogglePrayer) els.btnTogglePrayer.addEventListener('click', togglePrayerSheath);
   if (els.btnOpenPrayerLink) els.btnOpenPrayerLink.addEventListener('click', openPrayerSheath);
   if (els.btnClosePrayer) els.btnClosePrayer.addEventListener('click', closePrayerSheath);
@@ -3204,7 +3199,7 @@ async function init() {
   if (els.btnDismissUpdate) els.btnDismissUpdate.addEventListener('click', () => els.updateBanner?.classList.add('hidden'));
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=66').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=67').then((reg) => {
       reg.update().catch(() => {});
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;

@@ -1314,29 +1314,31 @@ html[lang="hi"] .cta-sub {
 }
 @media (max-width: 480px) {
   .darshan-chrome.has-japa .darshan-mini-dock-wrap {
-    left: 12px;
-    width: calc(100% - 112px);
+    left: 10px;
+    width: calc(100% - 96px);
     transform: translate(0, 16px);
   }
   .darshan-chrome.has-japa.minimal-chrome .darshan-mini-dock-wrap {
     transform: translate(0, 0);
   }
   .darshan-mini-dock {
-    gap: 5px;
-    padding: 4px 6px;
+    gap: 4px;
+    padding: 4px 5px;
   }
   .darshan-mini-dock .glass-icon-btn {
-    width: 34px;
-    height: 34px;
+    width: 31px;
+    height: 31px;
   }
   .dock-next-btn {
-    padding: 0 10px !important;
+    padding: 0 9px !important;
+    gap: 3px !important;
   }
   .dock-next-label {
     font-size: 11px;
   }
   .dock-prayer-btn {
-    padding: 0 9px !important;
+    padding: 0 8px !important;
+    gap: 3px !important;
   }
   .dock-prayer-label {
     font-size: 11px;

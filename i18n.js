@@ -54,6 +54,7 @@ export const STRINGS = {
 
     micOff: 'Mic Off',
     nextChant: 'Next Chant',
+    chantBtn: 'Chant',
     homeBtn: 'Home',
     prayerBtn: 'Prayer',
     malaSingle: 'mala',
@@ -174,6 +175,7 @@ export const STRINGS = {
 
     micOff: 'माइक बंद',
     nextChant: 'अगला मंत्र',
+    chantBtn: 'मंत्र',
     homeBtn: 'होम',
     prayerBtn: 'प्रार्थना',
     malaSingle: 'माला',

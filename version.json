@@ -1,7 +1,7 @@
 {
-  "version": 66,
-  "label": "v66",
+  "version": 67,
+  "label": "v67",
   "apkUrl": "https://github.com/sachin-imt/mantra-darshan-android/releases/download/latest-apk/mantra-darshan.apk",
   "webUrl": "https://sachin-imt.github.io/mantra-darshan/",
-  "notes": "Cleaner traditions: removed Chants & Recitations, folded Kaal & Batuk Bhairav into Hindu, Saints & Sages beside Navagraha, Sikh label, 8 popular Buddhist deities."
+  "notes": "Consistent Darshan dock: Chant button always listens for next chant, with a dedicated Home icon right beside it."
 }
