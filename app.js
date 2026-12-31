@@ -32,7 +32,7 @@ const RECENT_KEY = 'md_recent_darshan_v1';
 const TELEMETRY_KEY = 'md_ai_telemetry_v1';
 const GEMINI_CACHE_KEY = 'md_gemini_cache_v1';
 // Public Cloudflare Worker proxy URL (safe to publish — GEMINI_API_KEY stays secret in Cloudflare!)
-const SHARED_PROXY_URL = '';
+const SHARED_PROXY_URL = 'https://mantra-darshan-proxy.sachin-mantra-darshan.workers.dev';
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash'];
 const GEMINI_TRANSCRIBE_MODELS = ['gemini-transcribe-1', ...GEMINI_MODELS];
 const DEFAULT_SETTINGS = {
@@ -2609,7 +2609,7 @@ async function init() {
   window.__MANTRA_TELEMETRY__ = loadTelemetry();
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=37').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=38').then((reg) => {
       reg.update().catch(() => {});
     }).catch(() => {});
   }
