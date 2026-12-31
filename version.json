@@ -1,7 +1,7 @@
 {
-  "version": 58,
-  "label": "v58",
+  "version": 59,
+  "label": "v59",
   "apkUrl": "https://github.com/sachin-imt/mantra-darshan-android/releases/download/latest-apk/mantra-darshan.apk",
   "webUrl": "https://sachin-imt.github.io/mantra-darshan/",
-  "notes": "Up to 5 most popular prayers per deity with clean, untruncated tab names."
+  "notes": "Show only genuine popular prayers per deity (fewer than 5 when appropriate, no filler variants)."
 }

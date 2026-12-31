@@ -1387,6 +1387,18 @@ Dekh Phirio Ghar Jog Jati Ke`,
 
 export const MAX_PRAYERS_PER_DEITY = 5;
 
+const FILLER_PRAYER_TYPE_RE = /short variant|guru variant|sanskrit variant|tibetan variant|short mantra|long mantra|full mantra|opening line|popular chant|puranic \/ nama|vedic mantra|tibetan pronunciation|sanskrit form|tibetan form|krodha form|pitambara form|east asian|name mantra|wealth mantra|archetype|satsang|dhyana anchor|shirdi mantra|theravada|grace mantra|sanskrit short/i;
+
+function prayerPopularityScore(rawType = '') {
+  const s = String(rawType || '');
+  if (/chalisa|saptashati|aditya hridaya|sahasranama|atharva|sri suktam|kanakadhara|kanda sashti|subramanya/i.test(s)) return 1;
+  if (/aarti|vandana|ashtalakshmi|rudra|mrityunjaya|bhairavashtakam|ugram viram|stuti|ardas|shabad|japji|chaupai|sukhmani|anand|jaap|tav prasad|mitar pyare/i.test(s)) return 2;
+  if (/stotram|stotra|ashtak|21 taras|heart sutra|pure land|three refuges|hundred-syllable|panchadashi|swayamvara|gauri mantra|mahavakya/i.test(s)) return 3;
+  if (/gayatri|maha kali|tripura sundari|navarna|guru vandana|gurudev datta/i.test(s)) return 4;
+  if (/beej|mool|heart mantra|longevity|wisdom|vajra guru|protection|yellow dzambhala|dhan guru nanak|nanak naam/i.test(s)) return 5;
+  return 6;
+}
+
 function shortPrayerTabLabel(rawType, index = 0) {
   const s = String(rawType || '').trim();
   if (!s) return `Prayer ${index + 1}`;
@@ -1399,6 +1411,10 @@ function shortPrayerTabLabel(rawType, index = 0) {
   if (/ramchandra|ram stuti/i.test(s)) return 'Ram Stuti';
   if (/kalabhairav/i.test(s)) return 'Bhairavashtakam';
   if (/madhurashtakam/i.test(s)) return 'Madhurashtakam';
+  if (/kanakadhara/i.test(s)) return 'Kanakadhara';
+  if (/aditya hridaya/i.test(s)) return 'Aditya Hridayam';
+  if (/sri suktam/i.test(s)) return 'Sri Suktam';
+  if (/ashtalakshmi/i.test(s)) return 'Ashtalakshmi';
   if (/guru vandana/i.test(s)) return 'Guru Vandana';
   if (/apad uddharana/i.test(s)) return 'Apad Uddharana';
   if (/nirvana shatakam/i.test(s)) return 'Nirvana Shatakam';
@@ -1409,6 +1425,7 @@ function shortPrayerTabLabel(rawType, index = 0) {
   if (/kanda sashti/i.test(s)) return 'Kanda Sashti';
   if (/subramanya bhuj/i.test(s)) return 'Subramanya';
   if (/pavan guru/i.test(s)) return 'Pavan Guru';
+  if (/slok \(japji end\)/i.test(s)) return 'Japji Slok';
   if (/deh shiva/i.test(s)) return 'Deh Shiva';
   if (/tu mera pita/i.test(s)) return 'Tu Mera Pita';
   if (/mool mantar/i.test(s)) return 'Mool Mantar';
@@ -1418,16 +1435,13 @@ function shortPrayerTabLabel(rawType, index = 0) {
   if (/giridhar gopal/i.test(s)) return 'Giridhar Gopal';
   if (/sri m/i.test(s)) return 'Quiet Oneness';
   if (/tibetan heart/i.test(s)) return 'Heart Mantra';
-  if (/tibetan/i.test(s)) return 'Tibetan Form';
   if (/hundred-syllable/i.test(s)) return '100-Syllable';
-  if (/puranic \/ nama/i.test(s)) return 'Puranic';
-  if (/vedic mantra/i.test(s)) return 'Vedic';
   if (/guru stotram/i.test(s)) return 'Guru Stotram';
+  if (/chalisa/i.test(s)) return 'Chalisa';
+  if (/aarti/i.test(s)) return 'Aarti';
   if (/beej/i.test(s)) return 'Beej Mantra';
   if (/mool/i.test(s)) return 'Mool Mantra';
   if (/gayatri/i.test(s)) return 'Gayatri';
-  if (/chalisa/i.test(s)) return 'Chalisa';
-  if (/aarti/i.test(s)) return 'Aarti';
   if (/bajrang/i.test(s)) return 'Bajrang Baan';
   if (/sundarkand/i.test(s)) return 'Sundarkand';
   if (/mrityunjaya/i.test(s)) return 'Mahamrityunjaya';
@@ -1482,6 +1496,8 @@ export function getPrayersListForDeity(deity, canonicalMantras = []) {
     const norm = key.replace(/[^a-z0-9]/g, '');
     if (seenLabels.has(key) || seenNorm.has(norm)) return false;
     if (norm === 'stotram' && items.some((x) => /stotram|ashtak/i.test(x.tabLabel))) return false;
+    // Skip duplicate generic "Aarti" when main prayer is already that deity's signature aarti
+    if (norm === 'aarti' && main && /om jai|jai lakshmi|jai ganesh|kunj bihari|ambe gauri/i.test(main.title)) return false;
     seenLabels.add(key);
     seenNorm.add(norm);
     items.push({ ...item, tabLabel: label });
@@ -1498,18 +1514,22 @@ export function getPrayersListForDeity(deity, canonicalMantras = []) {
     register(extra);
   }
 
-  // Group remaining canonical library items by readable category (Beej Mantra, Gayatri, etc.)
+  // Only add genuinely popular remaining prayers/mantras (skip filler variants!)
   if (items.length < MAX_PRAYERS_PER_DEITY) {
     const grouped = new Map();
     canonicalMantras.forEach((m, idx) => {
-      const label = shortPrayerTabLabel(m.type, idx);
+      const rawType = String(m.type || '').trim();
+      if (!rawType || FILLER_PRAYER_TYPE_RE.test(rawType)) return;
+      if (deity.category === 'saints' && items.length >= 1) return;
+      const label = shortPrayerTabLabel(rawType, idx);
       const norm = label.toLowerCase().replace(/[^a-z0-9]/g, '');
       if (seenLabels.has(label.toLowerCase()) || seenNorm.has(norm)) return;
-      if (!grouped.has(label)) grouped.set(label, []);
-      grouped.get(label).push(m);
+      if (!grouped.has(label)) grouped.set(label, { list: [], score: prayerPopularityScore(rawType) });
+      grouped.get(label).list.push(m);
     });
 
-    for (const [label, list] of grouped.entries()) {
+    const ranked = Array.from(grouped.entries()).sort((a, b) => a[1].score - b[1].score);
+    for (const [label, { list }] of ranked) {
       if (items.length >= MAX_PRAYERS_PER_DEITY) break;
       register({
         id: `lib_${label.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`,
