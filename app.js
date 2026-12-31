@@ -2160,8 +2160,11 @@ function renderPrayerSheathContent() {
     els.btnPrayerNative.classList.toggle('active', lang === 'native');
   }
   if (els.btnPrayerEn) els.btnPrayerEn.classList.toggle('active', lang === 'en');
-  els.prayerSheathBody.textContent = lang === 'native' ? prayer.native : prayer.en;
+  els.prayerSheathBody.textContent = String((lang === 'native' ? prayer.native : prayer.en) || '').trim();
   els.prayerSheathBody.scrollTop = 0;
+  requestAnimationFrame(() => {
+    if (els.prayerSheathBody) els.prayerSheathBody.scrollTop = 0;
+  });
 }
 
 function openPrayerSheath() {
@@ -2170,9 +2173,9 @@ function openPrayerSheath() {
     const primary = (navigator.languages?.[0] || navigator.language || 'en').toLowerCase();
     state.prayerLang = /^(hi|sa|mr|ne|pa|bo)/.test(primary) ? 'native' : 'en';
   }
-  renderPrayerSheathContent();
   els.prayerSheath.classList.remove('hidden');
   if (els.darshanChrome) els.darshanChrome.classList.add('prayer-open');
+  renderPrayerSheathContent();
 }
 
 function closePrayerSheath() {
@@ -2826,7 +2829,7 @@ async function init() {
   window.__MANTRA_TELEMETRY__ = loadTelemetry();
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=41').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=42').then((reg) => {
       reg.update().catch(() => {});
     }).catch(() => {});
   }
