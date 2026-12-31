@@ -1,7 +1,7 @@
 {
-  "version": 51,
-  "label": "v51",
+  "version": 52,
+  "label": "v52",
   "apkUrl": "https://github.com/sachin-imt/mantra-darshan-android/releases/download/latest-apk/mantra-darshan.apk",
   "webUrl": "https://sachin-imt.github.io/mantra-darshan/",
-  "notes": "Mic Off pill fades away after 5s; dead-center bilingual mantra (native script + English) above the dock."
+  "notes": "Categorized multi-prayer tabs, Home >> dock button, clean titles for Rahu & Ketu Dev, and concise single-line primary mantra always."
 }

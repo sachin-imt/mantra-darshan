@@ -567,11 +567,8 @@ export const BUILTIN_DEITIES = [
     sampleChants: ['Om Kaal Bhairavaya Namaha', 'Kalabhairava Ashtakam', 'Om Hreem Bhairavaya Namaha'],
     images: [
       { src: './assets/deities/kaal_bhairav_drive_1.jpg?v=24', caption: 'Cosmic Protector with Shvan', attribution: 'From Your Drive' },
-      { src: './assets/deities/kaal_bhairav_upload_4.jpg?v=31', caption: 'Flaming Sanctum Guardian', attribution: 'Uploaded Artwork' },
-      { src: './assets/deities/kaal_bhairav_upload_5.jpg?v=31', caption: 'Fierce Four-Armed Protector', attribution: 'Uploaded Artwork' },
       { src: './assets/deities/kaal_bhairav_upload_2.jpg?v=31', caption: 'Before the Sacred Lingam', attribution: 'Uploaded Artwork' },
       { src: './assets/deities/kaal_bhairav_upload_1.jpg?v=31', caption: 'Seated with Trishul & Skull Garland', attribution: 'Uploaded Artwork' },
-      { src: './assets/deities/kaal_bhairav_upload_3.jpg?v=31', caption: 'With Shvan & Golden Halo', attribution: 'Uploaded Artwork' },
       { src: './assets/deities/kaal_bhairav_1.jpg?v=24', caption: 'Seated in Temple Sanctuary Glow', attribution: 'Bundled Devotional Art' }
     ],
     phrases: [
@@ -862,8 +859,8 @@ export const BUILTIN_DEITIES = [
   {
     id: 'rahu',
     category: 'navagraha',
-    tradition: 'Navagraha (North Node)',
-    name: 'Rahu Dev (North Node)',
+    tradition: 'Navagraha',
+    name: 'Rahu Dev',
     sanskritName: 'राहु देव',
     primaryMantra: 'Om Bhram Bhreem Bhraum Sah Rahave Namaha',
     devanagariMantra: 'ॐ भ्रां भ्रीं भ्रौं सः राहवे नमः',
@@ -897,8 +894,8 @@ export const BUILTIN_DEITIES = [
   {
     id: 'ketu',
     category: 'navagraha',
-    tradition: 'Navagraha (South Node)',
-    name: 'Ketu Dev (South Node)',
+    tradition: 'Navagraha',
+    name: 'Ketu Dev',
     sanskritName: 'केतु देव',
     primaryMantra: 'Om Stram Streem Straum Sah Ketave Namaha',
     devanagariMantra: 'ॐ स्त्रां स्त्रीं स्त्रौं सः केतवे नमः',

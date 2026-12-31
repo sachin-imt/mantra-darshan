@@ -8,10 +8,10 @@
  *    after the 5–10s window or immediately upon a confident match.
  */
 
-import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=49';
+import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=52';
 import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=49';
 import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=49';
-import { getPopularPrayerForDeity } from './prayer-library.js?v=49';
+import { getPopularPrayerForDeity, getPrayersListForDeity } from './prayer-library.js?v=52';
 import { startSacredDrone, stopSacredDrone, transitionSacredDroneForNewDeity } from './ambient-drone.js?v=36';
 import {
   getAllCustomImages,
@@ -35,8 +35,8 @@ import {
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const APP_VERSION = 51;
-const APP_VERSION_LABEL = 'v51';
+const APP_VERSION = 52;
+const APP_VERSION_LABEL = 'v52';
 const REMOTE_VERSION_URL = 'https://sachin-imt.github.io/mantra-darshan/version.json';
 const SETTINGS_KEY = 'md_settings_v5';
 const ONBOARDING_KEY = 'md_onboarding_done_v1';
@@ -174,6 +174,7 @@ const els = {
   darshanCaption: el('darshan-caption'),
   prayerSheath: el('prayer-sheath'),
   prayerSheathTitle: el('prayer-sheath-title'),
+  prayerCategoryTabs: el('prayer-category-tabs'),
   prayerSheathBody: el('prayer-sheath-body'),
   btnPrayerEn: el('btn-prayer-en'),
   btnPrayerNative: el('btn-prayer-native'),
@@ -2053,21 +2054,24 @@ async function openDarshan(deity, confidence, matchedMantra = null, heardText = 
   els.iconPlay.classList.add('hidden');
 
   if (els.darshanTradition) els.darshanTradition.textContent = '';
-  const nativeScript = pickLocalizedScriptMantra(deity, matchedMantra);
-  const englishMantra = matchedMantra?.text || deity.primaryMantra;
+  // Always display the deity's concise, iconic primary mantra (never a long verse)
+  const nativeScript = pickLocalizedScriptMantra(deity, null);
+  const englishMantra = String(deity.primaryMantra || matchedMantra?.text || '').split('·')[0].trim();
+  const shortNative = String(nativeScript || '').split('·')[0].trim();
   const vizCue = (vizCueOverride || deity.visualizationCue || '').trim();
   els.darshanName.textContent = deity.name;
-  els.darshanSanskrit.textContent = nativeScript;
+  els.darshanSanskrit.textContent = shortNative;
   els.darshanMantra.textContent = englishMantra;
   if (els.darshanVizCue) {
     els.darshanVizCue.textContent = vizCue;
     els.darshanVizCue.classList.toggle('hidden', !vizCue);
   }
   const hasNativeScript = (s) => /[\u0900-\u097F\u0A00-\u0A7F\u0F00-\u0FFF]/.test(String(s || ''));
+  const conciseAnchor = (breathAnchorOverride && hasNativeScript(breathAnchorOverride) && breathAnchorOverride.length <= 44)
+    ? breathAnchorOverride
+    : shortNative;
   if (els.dockMantraNative) {
-    els.dockMantraNative.textContent = (breathAnchorOverride && hasNativeScript(breathAnchorOverride))
-      ? breathAnchorOverride
-      : nativeScript;
+    els.dockMantraNative.textContent = conciseAnchor;
   }
   if (els.dockMantraEn) els.dockMantraEn.textContent = englishMantra;
   if (els.darshanMatchBadge) els.darshanMatchBadge.classList.add('hidden');
@@ -2193,9 +2197,29 @@ function showSlide(index, instant = false) {
 function renderPrayerSheathContent() {
   const deity = state.activeDeity;
   if (!deity || !els.prayerSheathBody) return;
-  const prayer = getPopularPrayerForDeity(deity);
-  if (!prayer) return;
+  const prayers = getPrayersListForDeity(deity, getMantrasForDeity(deity.id));
+  if (!prayers.length) return;
+  const activeIdx = Math.max(0, Math.min(prayers.length - 1, Number(state.prayerTabIdx) || 0));
+  const prayer = prayers[activeIdx];
   const lang = state.prayerLang || 'en';
+
+  if (els.prayerCategoryTabs) {
+    if (prayers.length > 1) {
+      els.prayerCategoryTabs.classList.remove('hidden');
+      els.prayerCategoryTabs.innerHTML = prayers
+        .map((p, i) => `<button type="button" class="prayer-cat-pill ${i === activeIdx ? 'active' : ''}" data-pidx="${i}">${escapeHtml(p.tabLabel)}</button>`)
+        .join('');
+      els.prayerCategoryTabs.querySelectorAll('.prayer-cat-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.prayerTabIdx = Number(btn.dataset.pidx);
+          renderPrayerSheathContent();
+        });
+      });
+    } else {
+      els.prayerCategoryTabs.classList.add('hidden');
+    }
+  }
+
   if (els.prayerSheathTitle) {
     els.prayerSheathTitle.textContent = lang === 'native' ? prayer.nativeTitle : prayer.title;
   }
@@ -2213,6 +2237,7 @@ function renderPrayerSheathContent() {
 
 function openPrayerSheath() {
   if (!state.activeDeity || !els.prayerSheath) return;
+  state.prayerTabIdx = 0;
   if (!state.prayerLang) {
     const primary = (navigator.languages?.[0] || navigator.language || 'en').toLowerCase();
     state.prayerLang = /^(hi|sa|mr|ne|pa|bo)/.test(primary) ? 'native' : 'en';
@@ -2624,7 +2649,16 @@ function wireEvents() {
   el('btn-begin-chant').addEventListener('click', startListeningSession);
   el('btn-next-chant').addEventListener('click', startListeningSession);
   const btnDockNext = el('btn-dock-next');
-  if (btnDockNext) btnDockNext.addEventListener('click', startListeningSession);
+  if (btnDockNext) {
+    btnDockNext.addEventListener('click', () => {
+      stopSlideshow();
+      clearInfoFadeTimer();
+      closePrayerSheath();
+      stopSacredDrone(1.2);
+      stopMicrophoneCompletely();
+      switchView('home');
+    });
+  }
   el('btn-retry-listen').addEventListener('click', startListeningSession);
   const btnRecNow = el('btn-recognize-now');
   if (btnRecNow) btnRecNow.addEventListener('click', finishListeningWindow);
@@ -2937,7 +2971,7 @@ async function init() {
   if (els.btnDismissUpdate) els.btnDismissUpdate.addEventListener('click', () => els.updateBanner?.classList.add('hidden'));
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=51').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=52').then((reg) => {
       reg.update().catch(() => {});
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;

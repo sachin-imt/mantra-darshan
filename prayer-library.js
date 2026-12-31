@@ -806,6 +806,172 @@ Om — Peace to all beings.`,
   }
 };
 
+// Extra full-length categorized prayers (Aarti, Bajrang Baan, Beej, Stotram, etc.)
+export const EXTRA_PRAYERS = {
+  hanuman: [
+    {
+      id: 'hanuman_aarti',
+      tabLabel: 'Aarti',
+      title: 'Hanuman Aarti',
+      nativeTitle: 'श्री हनुमान आरती',
+      nativeLangLabel: 'हिंदी',
+      en: `Aarti Kije Hanuman Lala Ki
+Dusht Dalan Raghunath Kala Ki
+
+Jake Bal Se Girivar Kampe
+Rog Dosh Jake Nikat Na Jhanke
+
+Anjani Putra Maha Baldayi
+Santan Ke Prabhu Sada Sahayi
+
+De Bira Raghunath Pathaye
+Lanka Jari Siya Sudhi Laye
+
+Lanka So Kot Samudra Si Khai
+Jaat Pavan Sut Baar Na Lai
+
+Lanka Jari Asur Sanhare
+Siyaram Ji Ke Kaj Sanvare`,
+      native: `आरती कीजै हनुमान लला की।
+दुष्ट दलन रघुनाथ कला की॥
+
+जाके बल से गिरिवर काँपै।
+रोग दोष जाके निकट न झाँपै॥
+
+अंजनि पुत्र महा बलदाई।
+संतान के प्रभु सदा सहाई॥
+
+दे बीरा रघुनाथ पठाए।
+लंका जारि सिया सुधि लाए॥
+
+लंका सो कोट समुद्र सी खाई।
+जात पवनसुत बार न लाई॥
+
+लंका जारि असुर संहारे।
+सियाराम जी के काज सँवारे॥`
+    },
+    {
+      id: 'bajrang_baan',
+      tabLabel: 'Bajrang Baan',
+      title: 'Bajrang Baan',
+      nativeTitle: 'श्री बजरंग बाण',
+      nativeLangLabel: 'हिंदी',
+      en: `Nishchay Prem Prateet Te, Binay Karai Sanman
+Tehi Ke Karaj Sakal Shubh, Siddh Karai Hanuman
+
+Jai Hanumant Sant Hitkari
+Sun Lije Prabhu Araj Hamari
+
+Jan Ke Kaj Bilamb Na Kije
+Aatur Dauri Maha Sukh Dije
+
+Jaise Koodi Sindhu Ke Para
+Sursa Badan Paithi Bistara
+
+Aage Jaya Lankini Roka
+Marehu Laat Gayi Sur Loka`,
+      native: `निश्चय प्रेम प्रतीति ते, बिनय करैं सनमान।
+तेहि के कारज सकल शुभ, सिद्ध करैं हनुमान॥
+
+जय हनुमन्त सन्त हितकारी।
+सुन लीजै प्रभु अरज हमारी॥
+
+जन के काज बिलम्ब न कीजै।
+आतुर दौरि महा सुख दीजै॥
+
+जैसे कूदि सिन्धु के पारा।
+सुरसा बदन पैठि बिस्तारा॥
+
+आगे जाय लंकिनी रोका।
+मारेहु लात गई सुर लोका॥`
+    }
+  ],
+  shiva: [
+    {
+      id: 'mahamrityunjaya',
+      tabLabel: 'Mahamrityunjaya',
+      title: 'Maha Mrityunjaya Mantra',
+      nativeTitle: 'महामृत्युंजय मंत्र',
+      nativeLangLabel: 'हिंदी',
+      en: `Om Tryambakam Yajamahe
+Sugandhim Pushtivardhanam
+Urvarukamiva Bandhanan
+Mrityor Mukshiya Maamritat`,
+      native: `ॐ त्र्यम्बकं यजामहे
+सुगन्धिं पुष्टिवर्धनम्।
+उर्वारुकमिव बन्धनान्
+मृत्योर्मुक्षीय मामृतात्॥`
+    },
+    {
+      id: 'rudrashtakam',
+      tabLabel: 'Rudrashtakam',
+      title: 'Sri Rudrashtakam',
+      nativeTitle: 'श्री रुद्राष्टकम्',
+      nativeLangLabel: 'हिंदी',
+      en: `Namamisha Mishana Nirvana Rupam
+Vibhum Vyapakam Brahma Veda Svarupam
+
+Nijam Nirgunam Nirvikalpam Niriham
+Chidakasha Makasha Vasam Bhaje Ham
+
+Nirakara Monkara Mulam Turiyam
+Gira Gnana Gotita Misham Girisham`,
+      native: `नमामीशमीशान निर्वाणरूपं
+विभुं व्यापकं ब्रह्मवेदस्वरूपम्।
+
+निजं निर्गुणं निर्विकल्पं निरीहं
+चिदाकाशमाकाशवासं भजेऽहम्॥
+
+निराकारमोंकारमूलं तुरीयं
+गिरा ज्ञान गोतीतमीशं गिरीशम्॥`
+    }
+  ],
+  ganesha: [
+    {
+      id: 'sukh_karta',
+      tabLabel: 'Sukh Karta',
+      title: 'Sukh Karta Dukh Harta',
+      nativeTitle: 'सुखकर्ता दुखहर्ता आरती',
+      nativeLangLabel: 'हिंदी',
+      en: `Sukh Karta Dukh Harta, Varta Vighnachi
+Nurvi Purvi Prem, Krupa Jayachi
+
+Sarvangi Sundar, Uti Shendurachi
+Kanthi Jhalke Mal, Muktafalanchi
+
+Jaidev Jaidev, Jai Mangal Murti
+Darshan Matre, Man Kamna Purti`,
+      native: `सुखकर्ता दुखहर्ता, वार्ता विघ्नाची।
+नुरवी पुरवी प्रेम, कृपा जयाची॥
+
+सर्वांगी सुन्दर, उटी शेंदुराची।
+कंठी झळके माळ, मुक्ताफळांची॥
+
+जय देव जय देव, जय मंगल मूर्ति।
+दर्शनमात्रे मन कामना पूर्ति॥`
+    }
+  ]
+};
+
+function shortPrayerTabLabel(rawType, index) {
+  const s = String(rawType || '').trim();
+  if (!s) return `Mantra ${index + 1}`;
+  if (/beej/i.test(s)) return 'Beej Mantra';
+  if (/mool/i.test(s)) return 'Mool Mantra';
+  if (/gayatri/i.test(s)) return 'Gayatri';
+  if (/chalisa/i.test(s)) return 'Chalisa';
+  if (/aarti/i.test(s)) return 'Aarti';
+  if (/bajrang/i.test(s)) return 'Bajrang Baan';
+  if (/sundarkand/i.test(s)) return 'Sundarkand';
+  if (/mrityunjaya/i.test(s)) return 'Mahamrityunjaya';
+  if (/rudra/i.test(s)) return 'Rudrashtakam';
+  if (/sahasra/i.test(s)) return 'Sahasranama';
+  if (/shabad/i.test(s)) return 'Shabad';
+  if (/ardas/i.test(s)) return 'Ardas';
+  if (/stotram|ashtak/i.test(s)) return 'Stotram';
+  return s.length > 18 ? s.slice(0, 16) + '…' : s;
+}
+
 export function getPopularPrayerForDeity(deity) {
   if (!deity) return null;
   if (POPULAR_PRAYERS[deity.id]) return POPULAR_PRAYERS[deity.id];
@@ -819,4 +985,60 @@ export function getPopularPrayerForDeity(deity) {
     en: [deity.primaryMantra, ...(deity.sampleChants || []).filter((c) => c !== deity.primaryMantra)].join('\n\n'),
     native: nativeScript || deity.primaryMantra
   };
+}
+
+/**
+ * Returns categorized prayers & mantras for a deity (Chalisa, Aarti, Bajrang Baan,
+ * Beej Mantra, Mool Mantra, Gayatri, Stotram, etc.) for the tabbed Prayer stream.
+ */
+export function getPrayersListForDeity(deity, canonicalMantras = []) {
+  if (!deity) return [];
+  const isSikh = deity.category === 'sikh' || deity.isRecitation;
+  const isTibetan = deity.category === 'buddhist';
+  const defaultLangLabel = isSikh ? 'ਪੰਜਾਬੀ' : isTibetan ? 'བོད་ཡིག / हिंदी' : 'हिंदी';
+
+  const items = [];
+  const seenLabels = new Set();
+
+  const main = POPULAR_PRAYERS[deity.id];
+  if (main) {
+    const tab = shortPrayerTabLabel(main.title);
+    seenLabels.add(tab.toLowerCase());
+    items.push({ id: 'main', tabLabel: tab, ...main });
+  }
+
+  for (const extra of EXTRA_PRAYERS[deity.id] || []) {
+    const key = extra.tabLabel.toLowerCase();
+    if (seenLabels.has(key)) continue;
+    seenLabels.add(key);
+    items.push(extra);
+  }
+
+  // Group canonical library items by readable category (Beej Mantra, Mool Mantra, Gayatri, etc.)
+  const grouped = new Map();
+  canonicalMantras.forEach((m, idx) => {
+    const label = shortPrayerTabLabel(m.type, idx);
+    if (seenLabels.has(label.toLowerCase())) return;
+    if (!grouped.has(label)) grouped.set(label, []);
+    grouped.get(label).push(m);
+  });
+
+  for (const [label, list] of grouped.entries()) {
+    if (items.length >= 7) break;
+    items.push({
+      id: `lib_${label.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`,
+      tabLabel: label,
+      title: `${deity.name} · ${label}`,
+      nativeTitle: `${(deity.sanskritName || deity.name).split('·')[0].trim()} · ${label}`,
+      nativeLangLabel: main?.nativeLangLabel || defaultLangLabel,
+      en: list.map((m) => m.text).filter(Boolean).join('\n\n'),
+      native: list.map((m) => m.devanagari || m.text).filter(Boolean).join('\n\n')
+    });
+  }
+
+  if (!items.length) {
+    const fb = getPopularPrayerForDeity(deity);
+    items.push({ id: 'fallback', tabLabel: 'Mantra', ...fb });
+  }
+  return items;
 }

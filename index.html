@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
   <link rel="apple-touch-icon" href="./assets/icons/icon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=51" />
+  <link rel="stylesheet" href="./styles.css?v=52" />
 </head>
 <body>
   <div id="app" class="app" data-view="home">
@@ -70,7 +70,7 @@
           <img src="./assets/icons/icon.svg" alt="" class="brand-icon" />
           <div>
             <div class="brand-title">Mantra Darshan</div>
-            <div class="brand-sub">Sacred Traditions &amp; Gurus · v51</div>
+            <div class="brand-sub">Sacred Traditions &amp; Gurus · v52</div>
           </div>
         </div>
         <div class="top-actions">
@@ -253,8 +253,8 @@
           <!-- Minimal floating dock shown once deity name fades away -->
           <div id="darshan-mini-dock-wrap" class="darshan-mini-dock-wrap">
             <div id="darshan-mini-dock" class="darshan-mini-dock" role="toolbar" aria-label="Darshan controls">
-            <button id="btn-dock-next" class="glass-icon-btn dock-next-btn" title="Next Chant" aria-label="Next Chant">
-              <span class="dock-next-label">Next</span>
+            <button id="btn-dock-next" class="glass-icon-btn dock-next-btn" title="Home" aria-label="Go to Home">
+              <span class="dock-next-label">Home</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="6 17 11 12 6 7"/>
                 <polyline points="13 17 18 12 13 7"/>
@@ -300,6 +300,7 @@
                 <button type="button" id="btn-close-prayer" class="glass-icon-btn prayer-close-btn" title="Hide prayer" aria-label="Hide prayer">✕</button>
               </div>
             </div>
+            <div id="prayer-category-tabs" class="prayer-category-tabs hidden" role="tablist" aria-label="Prayer categories"></div>
             <div id="prayer-sheath-body" class="prayer-sheath-body"></div>
           </div>
           <!-- Stationary rightmost Japa counter: NEVER moves or fades during Darshan -->
@@ -535,7 +536,7 @@
           <div class="setting-row">
             <div>
               <div class="setting-title">App Updates</div>
-              <div id="update-status-text" class="setting-desc">Current version: v51</div>
+              <div id="update-status-text" class="setting-desc">Current version: v52</div>
             </div>
             <button id="btn-check-update" type="button" class="gold-btn-sm">Check</button>
           </div>
@@ -558,6 +559,6 @@
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   </div>
 
-  <script type="module" src="./app.js?v=51"></script>
+  <script type="module" src="./app.js?v=52"></script>
 </body>
 </html>
