@@ -14,7 +14,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png?v=68" />
   <link rel="apple-touch-icon" sizes="512x512" href="./assets/icons/icon-512.png?v=68" />
-  <link rel="stylesheet" href="./styles.css?v=68" />
+  <link rel="stylesheet" href="./styles.css?v=71" />
 </head>
 <body>
   <div id="app" class="app" data-view="home">
@@ -41,6 +41,11 @@
             </div>
           </div>
 
+          <div class="ob-intro">
+            <p class="ob-intro-main" data-i18n="obWhatAppDoes">Chant your deity’s name or mantra — sacred imagery, complete prayers, and a 108 japa mala appear right away.</p>
+            <p class="ob-intro-perm" data-i18n="obWhyMic">We only use the microphone to hear your chant when you tap. It turns off automatically right after.</p>
+          </div>
+
           <div id="ob-mic-row" class="ob-mic-row">
             <button id="btn-ob-mic" type="button" class="ob-mic-btn">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -52,8 +57,6 @@
             </button>
             <button id="btn-ob-mic-toggle" type="button" class="ob-mic-toggle hidden">Disable</button>
           </div>
-
-          <div id="ob-tier-picker" class="tier-picker" role="radiogroup" aria-label="Listening mode"></div>
 
           <div id="ob-progress" class="whisper-progress onboarding-progress hidden">
             <div id="ob-progress-label" class="whisper-progress-label">Setting up…</div>
@@ -546,7 +549,7 @@
           <div class="setting-row">
             <div>
               <div class="setting-title" data-i18n="appUpdatesTitle">App Updates</div>
-              <div id="update-status-text" class="setting-desc">Current version: v70</div>
+              <div id="update-status-text" class="setting-desc">Current version: v71</div>
             </div>
             <button id="btn-check-update" type="button" class="gold-btn-sm" data-i18n="checkBtn">Check</button>
           </div>
@@ -569,6 +572,6 @@
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   </div>
 
-  <script type="module" src="./app.js?v=70"></script>
+  <script type="module" src="./app.js?v=71"></script>
 </body>
 </html>

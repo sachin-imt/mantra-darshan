@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090605" />
+  <title>Privacy Policy — Mantra Darshan</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png" />
+  <style>
+    :root {
+      --bg: #090605;
+      --surface: #140f0c;
+      --border: rgba(242, 200, 122, 0.2);
+      --gold: #fce1a6;
+      --text: #f7efe2;
+      --dim: rgba(247, 239, 226, 0.72);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 18px 60px;
+      background: radial-gradient(circle at 50% 0%, #24150c, var(--bg) 55%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.65;
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+    .head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .head img {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      border: 1px solid rgba(252, 225, 166, 0.35);
+    }
+    h1 {
+      margin: 0;
+      font-family: Georgia, serif;
+      font-size: 24px;
+      color: var(--gold);
+    }
+    .updated { font-size: 12.5px; color: var(--dim); margin-top: 2px; }
+    h2 {
+      font-family: Georgia, serif;
+      font-size: 18px;
+      color: var(--gold);
+      margin: 26px 0 8px;
+    }
+    p, li { color: var(--dim); font-size: 14.5px; }
+    ul { padding-left: 20px; }
+    a { color: var(--gold); }
+    .back {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      text-decoration: none;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="head">
+      <img src="./assets/icons/icon-192.png" alt="Mantra Darshan" />
+      <div>
+        <h1>Privacy Policy — Mantra Darshan</h1>
+        <div class="updated">Last updated: January 1, 2027 · Package: <code>com.mantradarshan.app</code></div>
+      </div>
+    </div>
+
+    <p>Mantra Darshan is a privacy-first devotional chanting and visualization app. We do not require an account, do not show ads, and do not sell or share personal data.</p>
+
+    <h2>1. Microphone &amp; Voice Processing</h2>
+    <ul>
+      <li><strong>No always-on listening:</strong> The microphone turns on <strong>only</strong> when you manually tap <em>Tap to Chant</em> or <em>Chant</em> (or use the optional eyes-free gesture).</li>
+      <li><strong>Automatic shutoff:</strong> Recording stops automatically after a short window (default 5 seconds) and immediately releases the microphone hardware.</li>
+      <li><strong>Encrypted matching:</strong> When online, the short audio clip is sent over HTTPS strictly to identify the matching deity or mantra via our secure proxy and Gemini AI service. Audio clips are <strong>not</strong> stored, retained for advertising, or sold.</li>
+      <li><strong>Offline backup:</strong> Optional on-device speech recognition processes audio locally on your device.</li>
+    </ul>
+
+    <h2>2. Data Stored Locally on Your Device</h2>
+    <ul>
+      <li>Your Japa / Mala (108) counts and session streaks</li>
+      <li>Your language preference (English / हिंदी) and display settings</li>
+      <li>Basic non-personal app diagnostic counters (crash/error counts without audio or personal speech)</li>
+    </ul>
+    <p>You can clear local app data anytime from your device settings or by uninstalling the app.</p>
+
+    <h2>3. Permissions Used</h2>
+    <ul>
+      <li><code>RECORD_AUDIO</code> — Used strictly when you tap to chant so the app can recognize your mantra.</li>
+      <li><code>INTERNET</code> — Used for optional fast chant recognition, checking updates, and loading curated artwork.</li>
+    </ul>
+
+    <h2>4. Third-Party Services &amp; Artwork Credits</h2>
+    <p>Online chant matching uses the Google Gemini API via a Cloudflare Worker proxy. Public-domain and Creative Commons deity portraits sourced from Wikimedia Commons / Wikipedia retain subtle attribution links inside the app where required.</p>
+
+    <h2>5. Contact</h2>
+    <p>If you have any privacy questions or requests, please contact us at <a href="mailto:sachin.imt@gmail.com">sachin.imt@gmail.com</a>.</p>
+
+    <hr style="border:none;border-top:1px solid rgba(242,200,122,0.16);margin:28px 0;" />
+
+    <h2>गोपनीयता नीति (संक्षेप — हिंदी)</h2>
+    <p>मंत्र दर्शन एक निजता-प्रथम (privacy-first) भक्ति ऐप है। इसमें कोई विज्ञापन नहीं है और कोई खाता बनाने की आवश्यकता नहीं है।</p>
+    <ul>
+      <li><strong>माइक केवल आपके छूने पर खुलता है:</strong> यह पीछे से कभी नहीं सुनता और सुनने के तुरंत बाद अपने आप बंद हो जाता है।</li>
+      <li><strong>आवाज़ सुरक्षित रूप से प्रोसेस होती है:</strong> ऑनलाइन पहचान के लिए केवल कुछ सेकंड की ऑडियो एन्क्रिप्टेड रूप से भेजी जाती है और सहेजी नहीं जाती।</li>
+      <li><strong>जप (108) गिनती और सेटिंग्स:</strong> केवल आपके फ़ोन पर ही सुरक्षित रहती हैं।</li>
+    </ul>
+
+    <a class="back" href="./index.html">← Back to Mantra Darshan</a>
+  </main>
+</body>
+</html>

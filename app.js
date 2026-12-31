@@ -12,8 +12,13 @@ import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=66';
 import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=49';
 import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=49';
 import { getPopularPrayerForDeity, getPrayersListForDeity } from './prayer-library.js?v=65';
-import { detectDefaultUiLang, normalizeUiLang, t } from './i18n.js?v=67';
+import { detectDefaultUiLang, normalizeUiLang, t } from './i18n.js?v=71';
 import { initDiagnostics, trackEvent } from './telemetry.js?v=69';
+import {
+  readCachedGalleryManifest,
+  fetchRemoteGalleryManifest,
+  mergeRemoteGalleryIntoDeities
+} from './remote-gallery.js?v=71';
 import { startSacredDrone, stopSacredDrone, transitionSacredDroneForNewDeity } from './ambient-drone.js?v=36';
 import {
   getAllCustomImages,
@@ -49,8 +54,8 @@ import {
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const APP_VERSION = 70;
-const APP_VERSION_LABEL = 'v70';
+const APP_VERSION = 71;
+const APP_VERSION_LABEL = 'v71';
 const REMOTE_VERSION_URL = 'https://sachin-imt.github.io/mantra-darshan/version.json';
 const SETTINGS_KEY = 'md_settings_v5';
 const ONBOARDING_KEY = 'md_onboarding_done_v1';
@@ -464,10 +469,24 @@ async function reloadRepository() {
     state.customImagesByDeity[img.deityId].push(img);
   }
 
-  state.allDeities = [...BUILTIN_DEITIES, ...customDeities];
+  state.allDeities = [...BUILTIN_DEITIES.map((d) => ({ ...d, images: [...(d.images || [])] })), ...customDeities];
+  const cachedManifest = readCachedGalleryManifest();
+  if (cachedManifest) mergeRemoteGalleryIntoDeities(state.allDeities, cachedManifest);
   renderQuickChips();
   renderRepoTabs();
   renderRepoList();
+}
+
+async function syncRemoteGalleryInBackground() {
+  const manifest = await fetchRemoteGalleryManifest();
+  if (!manifest) return;
+  const added = mergeRemoteGalleryIntoDeities(state.allDeities, manifest);
+  if (added > 0) {
+    renderQuickChips();
+    renderRepoList();
+    updateRepoSubtitle();
+    trackEvent('remote_gallery_synced', { severity: 'info', meta: { added, manifestVersion: manifest.manifestVersion || 1 } });
+  }
 }
 
 function getPreviewThumb(deity) {
@@ -3211,7 +3230,7 @@ async function init() {
   if (els.btnDismissUpdate) els.btnDismissUpdate.addEventListener('click', () => els.updateBanner?.classList.add('hidden'));
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=70').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=71').then((reg) => {
       reg.update().catch(() => {});
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;
@@ -3243,6 +3262,9 @@ async function init() {
   // Hydrate silent lifetime Japa (108) telemetry across all persistent stores
   hydrateLifetimeJapaLedger();
   window.addEventListener('pagehide', () => { flushLifetimeJapaLedger(); });
+
+  // Check remote Cloudflare R2 / manifest gallery silently (zero app update needed for new art!)
+  syncRemoteGalleryInBackground();
 
   // Quietly check for updates on launch & whenever returning to the app
   checkForAppUpdates(false);

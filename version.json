@@ -1,7 +1,7 @@
 {
-  "version": 70,
-  "label": "v70",
+  "version": 71,
+  "label": "v71",
   "apkUrl": "https://github.com/sachin-imt/mantra-darshan-android/releases/download/latest-apk/mantra-darshan.apk",
   "webUrl": "https://sachin-imt.github.io/mantra-darshan/",
-  "notes": "Removed + Photo button from deity cards."
+  "notes": "Play Store readiness: API 36 + signed release AAB pipeline, permanent upload keystore, bilingual privacy policy, 1024x500 feature graphic, and dynamic Cloudflare R2 remote gallery loader."
 }

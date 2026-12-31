@@ -28,11 +28,11 @@ async function main() {
   const evals = runMatcherEvals();
   if (!evals.ok) ok = false;
 
-  // 3. Unit tests (Japa telemetry, diagnostic telemetry & speech capability tiering)
-  console.log('\n=== Unit Tests (Japa Telemetry, Diagnostics & Speech Capability) ===');
+  // 3. Unit tests (Japa telemetry, diagnostic telemetry, remote gallery & speech capability)
+  console.log('\n=== Unit Tests (Japa Telemetry, Diagnostics, Remote Gallery & Speech Capability) ===');
   const ut = spawnSync(
     process.execPath,
-    ['--test', 'tests/japa-telemetry.test.mjs', 'tests/telemetry.test.mjs', 'tests/speech-capability.test.mjs'],
+    ['--test', 'tests/japa-telemetry.test.mjs', 'tests/telemetry.test.mjs', 'tests/remote-gallery.test.mjs', 'tests/speech-capability.test.mjs'],
     { cwd: ROOT, stdio: 'inherit' }
   );
   if (ut.status !== 0) ok = false;

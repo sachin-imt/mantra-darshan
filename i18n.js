@@ -19,6 +19,8 @@ export const STRINGS = {
     appTitle: 'Mantra Darshan',
     brandSub: 'Sacred Traditions & Gurus',
     obSub: 'Chant a mantra. See the sacred image.',
+    obWhatAppDoes: 'Chant your deity’s name or mantra — sacred imagery, complete prayers, and a 108 japa mala appear right away.',
+    obWhyMic: 'We only use the microphone to hear your chant when you tap. It turns off automatically right after.',
     chooseLanguage: 'Language',
     allowMic: 'Allow Microphone',
     micAllowed: 'Microphone Allowed',
@@ -127,19 +129,21 @@ export const STRINGS = {
     updateBannerText: 'Update available',
     updateBtn: 'Update',
 
-    tierBalancedTitle: 'Best Accuracy',
+    tierBalancedTitle: 'Standard',
     tierBalancedBadge: 'Recommended',
-    tierBalancedDesc: 'Smart listening online, with automatic offline backup.',
-    tierSmallTitle: 'Extra Detailed Offline',
-    tierSmallBadgeReady: 'Ready to use',
-    tierSmallBadgeWarn: 'Needs more memory',
-    tierSmallDescReady: 'Larger one-time save for detailed offline listening.',
-    tierSmallDescWarn: 'May feel heavy on this device. Best Accuracy is safer.'
+    tierBalancedDesc: 'Best experience — works with internet and saves a small backup for offline use.',
+    tierSmallTitle: 'Full Offline Backup',
+    tierSmallBadgeReady: 'Available',
+    tierSmallBadgeWarn: 'Not recommended on this phone',
+    tierSmallDescReady: 'Better recognition when you have no internet (takes extra phone storage).',
+    tierSmallDescWarn: 'This phone may run slower with this option. Standard works better.'
   },
   hi: {
     appTitle: 'मंत्र दर्शन',
     brandSub: 'पावन परम्पराएँ एवं गुरु',
     obSub: 'मंत्र बोलें। पावन दर्शन पाएँ।',
+    obWhatAppDoes: 'अपने इष्ट देव का नाम या मंत्र बोलें — पावन दर्शन, संपूर्ण प्रार्थनाएँ और 108 जप माला तुरंत खुलती है।',
+    obWhyMic: 'माइक का उपयोग केवल आपके छूने पर मंत्र सुनने के लिए होता है — इसके तुरंत बाद यह अपने आप बंद हो जाता है।',
     chooseLanguage: 'भाषा चुनें',
     allowMic: 'माइक की अनुमति दें',
     micAllowed: 'माइक चालू है',
@@ -248,14 +252,14 @@ export const STRINGS = {
     updateBannerText: 'नया अपडेट उपलब्ध',
     updateBtn: 'अपडेट करें',
 
-    tierBalancedTitle: 'सर्वोत्तम सटीकता',
+    tierBalancedTitle: 'सामान्य',
     tierBalancedBadge: 'सुझावित',
-    tierBalancedDesc: 'ऑनलाइन सटीक पहचान, और ऑफ़लाइन सहायता अपने आप।',
-    tierSmallTitle: 'अधिक विस्तृत ऑफ़लाइन',
-    tierSmallBadgeReady: 'उपयोग के लिए तैयार',
-    tierSmallBadgeWarn: 'अधिक मेमोरी चाहिए',
-    tierSmallDescReady: 'विस्तृत ऑफ़लाइन सुनने के लिए एक बार बड़ा डाउनलोड।',
-    tierSmallDescWarn: 'इस फ़ोन पर भारी पड़ सकता है। सर्वोत्तम सटीकता अधिक सुरक्षित है।'
+    tierBalancedDesc: 'सर्वोत्तम अनुभव — इंटरनेट पर सटीक और बिना इंटरनेट भी सहायक।',
+    tierSmallTitle: 'पूर्ण ऑफ़लाइन सहायता',
+    tierSmallBadgeReady: 'उपलब्ध',
+    tierSmallBadgeWarn: 'इस फ़ोन पर सुझाव नहीं',
+    tierSmallDescReady: 'बिना इंटरनेट बेहतर पहचान (फ़ोन में अधिक जगह लेता है)।',
+    tierSmallDescWarn: 'इस फ़ोन पर धीमा चल सकता है। सामान्य विकल्प बेहतर है।'
   }
 };
 

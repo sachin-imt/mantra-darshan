@@ -1884,6 +1884,28 @@ html[lang="hi"] .cta-sub {
 .onboarding-skip { align-self: center; font-size: 13px; color: var(--text-muted); padding: 4px 10px; }
 .full-width { width: 100%; }
 
+.ob-intro {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(252, 225, 166, 0.06);
+  border: 1px solid rgba(252, 225, 166, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ob-intro-main {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.48;
+  color: var(--gold-bright);
+  font-weight: 500;
+}
+.ob-intro-perm {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-dim);
+}
 .ob-lang-row {
   display: flex;
   align-items: center;

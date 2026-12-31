@@ -1,0 +1,7 @@
+{
+  "manifestVersion": 1,
+  "updatedAt": "2027-01-01T00:00:00Z",
+  "baseUrl": "https://mantra-darshan-proxy.sachin-mantra-darshan.workers.dev/gallery",
+  "notes": "Add new image paths under images.<deityId> to deliver fresh artwork to every user with zero app update.",
+  "images": {}
+}
