@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
   <link rel="apple-touch-icon" href="./assets/icons/icon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=52" />
+  <link rel="stylesheet" href="./styles.css?v=55" />
 </head>
 <body>
   <div id="app" class="app" data-view="home">
@@ -70,7 +70,7 @@
           <img src="./assets/icons/icon.svg" alt="" class="brand-icon" />
           <div>
             <div class="brand-title">Mantra Darshan</div>
-            <div class="brand-sub">Sacred Traditions &amp; Gurus · v54</div>
+            <div class="brand-sub">Sacred Traditions &amp; Gurus · v55</div>
           </div>
         </div>
         <div class="top-actions">
@@ -305,8 +305,11 @@
           </div>
           <!-- Stationary rightmost Japa counter: NEVER moves or fades during Darshan -->
           <button id="btn-japa-count" class="japa-btn japa-fixed hidden" title="Tap to count chant" aria-label="Japa counter">
-            <span class="japa-num" id="japa-num">0</span>
-            <span class="japa-lbl">/ 108</span>
+            <span id="japa-mala-badge" class="japa-mala-badge hidden" aria-hidden="true"></span>
+            <span class="japa-inner">
+              <span class="japa-num" id="japa-num">0</span>
+              <span class="japa-lbl">/ 108</span>
+            </span>
           </button>
         </div>
       </div>
@@ -481,7 +484,7 @@
           <div class="setting-row">
             <div>
               <div class="setting-title">App Updates</div>
-              <div id="update-status-text" class="setting-desc">Current version: v54</div>
+              <div id="update-status-text" class="setting-desc">Current version: v55</div>
             </div>
             <button id="btn-check-update" type="button" class="gold-btn-sm">Check</button>
           </div>
@@ -504,6 +507,6 @@
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   </div>
 
-  <script type="module" src="./app.js?v=54"></script>
+  <script type="module" src="./app.js?v=55"></script>
 </body>
 </html>

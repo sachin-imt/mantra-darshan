@@ -5,9 +5,11 @@
  */
 
 const DB_NAME = 'mantra-darshan-db';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const STORE_CUSTOM_IMAGES = 'customImages';
 const STORE_CUSTOM_DEITIES = 'customDeities';
+const STORE_LIFETIME_TELEMETRY = 'lifetimeTelemetry';
+const JAPA_LEDGER_IDB_KEY = 'japa_ledger';
 
 let dbPromise = null;
 
@@ -22,6 +24,9 @@ function openDB() {
       }
       if (!db.objectStoreNames.contains(STORE_CUSTOM_DEITIES)) {
         db.createObjectStore(STORE_CUSTOM_DEITIES, { keyPath: 'id' });
+      }
+      if (!db.objectStoreNames.contains(STORE_LIFETIME_TELEMETRY)) {
+        db.createObjectStore(STORE_LIFETIME_TELEMETRY, { keyPath: 'id' });
       }
     };
     req.onsuccess = () => resolve(req.result);
@@ -107,6 +112,38 @@ export async function clearAllCustomData() {
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
   });
+}
+
+export async function getLifetimeJapaLedgerFromIDB() {
+  try {
+    const db = await openDB();
+    return await new Promise((resolve) => {
+      const tx = db.transaction(STORE_LIFETIME_TELEMETRY, 'readonly');
+      const req = tx.objectStore(STORE_LIFETIME_TELEMETRY).get(JAPA_LEDGER_IDB_KEY);
+      req.onsuccess = () => resolve(req.result?.data || null);
+      req.onerror = () => resolve(null);
+    });
+  } catch {
+    return null;
+  }
+}
+
+export async function saveLifetimeJapaLedgerToIDB(ledger) {
+  try {
+    const db = await openDB();
+    await new Promise((resolve) => {
+      const tx = db.transaction(STORE_LIFETIME_TELEMETRY, 'readwrite');
+      tx.objectStore(STORE_LIFETIME_TELEMETRY).put({
+        id: JAPA_LEDGER_IDB_KEY,
+        data: ledger,
+        updatedAt: Date.now()
+      });
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    });
+  } catch {
+    // ignore storage errors
+  }
 }
 
 /**

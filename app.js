@@ -19,8 +19,20 @@ import {
   getAllCustomDeities,
   saveCustomDeity,
   clearAllCustomData,
-  readImageFileAsDataUrl
+  readImageFileAsDataUrl,
+  getLifetimeJapaLedgerFromIDB,
+  saveLifetimeJapaLedgerToIDB
 } from './storage.js';
+import {
+  JAPA_LIFETIME_KEY,
+  createEmptyLedger,
+  normalizeLedger,
+  mergeLedgers,
+  incrementDeityClick,
+  summarizeLedger,
+  getDisplayMalaProgress,
+  formatOrdinal
+} from './japa-telemetry.js?v=55';
 import { fetchPublicDomainImages, generateSacredYantraDataUri } from './gallery.js?v=36';
 import {
   PRIMARY_TIER_ORDER,
@@ -35,8 +47,8 @@ import {
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const APP_VERSION = 54;
-const APP_VERSION_LABEL = 'v54';
+const APP_VERSION = 55;
+const APP_VERSION_LABEL = 'v55';
 const REMOTE_VERSION_URL = 'https://sachin-imt.github.io/mantra-darshan/version.json';
 const SETTINGS_KEY = 'md_settings_v5';
 const ONBOARDING_KEY = 'md_onboarding_done_v1';
@@ -81,6 +93,8 @@ const state = {
   isPlaying: true,
   chromeVisible: true,
   japaCount: 0,
+  japaSessionId: null,
+  japaSessionStartedAt: null,
   repoCategory: 'all',
   uploadTargetDeityId: null,
 
@@ -185,6 +199,7 @@ const els = {
   slideDots: el('slide-dots'),
   btnJapa: el('btn-japa-count'),
   japaNum: el('japa-num'),
+  japaMalaBadge: el('japa-mala-badge'),
   iconPause: el('icon-pause'),
   iconPlay: el('icon-play'),
   gestureHint: el('gesture-hint'),
@@ -487,6 +502,138 @@ function recordAiCallTelemetry({ model, usageMetadata = null, cached = false, tr
 function isWithinMonthlyBudget() {
   const cap = Math.max(1, Math.min(20, Number(state.settings.monthlyBudgetUsd) || 20));
   return loadTelemetry().estimatedCostUsd < cap;
+}
+
+/* ============================================================================
+   PERMANENT LIFETIME JAPA (108) CLICK TELEMETRY (SILENT, SURVIVES UPDATES)
+   Mirrored across localStorage + IndexedDB + native Android SharedPreferences.
+   Never reset by deity switches, cache clears, or app updates.
+   ============================================================================ */
+let lifetimeJapaLedger = createEmptyLedger();
+let japaPersistTimer = null;
+
+function exposeJapaTelemetrySnapshot() {
+  try {
+    const clone = JSON.parse(JSON.stringify(lifetimeJapaLedger));
+    window.__MANTRA_JAPA_TELEMETRY__ = clone;
+    window.getMantraJapaTelemetry = () => JSON.parse(JSON.stringify(lifetimeJapaLedger));
+    window.getMantraJapaSummary = () => summarizeLedger(lifetimeJapaLedger);
+  } catch {
+    // ignore
+  }
+}
+
+function readJapaLedgerFromLocalStorage() {
+  try {
+    return normalizeLedger(localStorage.getItem(JAPA_LIFETIME_KEY));
+  } catch {
+    return createEmptyLedger();
+  }
+}
+
+function writeJapaLedgerToLocalStorage(ledger) {
+  try {
+    localStorage.setItem(JAPA_LIFETIME_KEY, JSON.stringify(ledger));
+  } catch {
+    // ignore
+  }
+}
+
+async function readJapaLedgerFromNative() {
+  try {
+    const plugin = window.Capacitor?.isNativePlatform?.() ? window.Capacitor?.Plugins?.MantraSpeech : null;
+    if (!plugin?.getLifetimeJapaLedger) return null;
+    const res = await plugin.getLifetimeJapaLedger();
+    return res?.raw ? normalizeLedger(res.raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+async function writeJapaLedgerToNative(ledger) {
+  try {
+    const plugin = window.Capacitor?.isNativePlatform?.() ? window.Capacitor?.Plugins?.MantraSpeech : null;
+    if (!plugin?.saveLifetimeJapaLedger) return;
+    await plugin.saveLifetimeJapaLedger({ raw: JSON.stringify(ledger) });
+  } catch {
+    // ignore
+  }
+}
+
+async function flushLifetimeJapaLedger() {
+  if (japaPersistTimer) {
+    clearTimeout(japaPersistTimer);
+    japaPersistTimer = null;
+  }
+  const snapshot = lifetimeJapaLedger;
+  writeJapaLedgerToLocalStorage(snapshot);
+  await Promise.all([
+    saveLifetimeJapaLedgerToIDB(snapshot),
+    writeJapaLedgerToNative(snapshot)
+  ]);
+}
+
+function scheduleLifetimeJapaPersist() {
+  if (japaPersistTimer) return;
+  japaPersistTimer = setTimeout(() => {
+    japaPersistTimer = null;
+    flushLifetimeJapaLedger();
+  }, 250);
+}
+
+async function hydrateLifetimeJapaLedger() {
+  const fromLS = readJapaLedgerFromLocalStorage();
+  const [fromIDB, fromNative] = await Promise.all([
+    getLifetimeJapaLedgerFromIDB(),
+    readJapaLedgerFromNative()
+  ]);
+  lifetimeJapaLedger = mergeLedgers(fromLS, fromIDB, fromNative, lifetimeJapaLedger);
+  exposeJapaTelemetrySnapshot();
+  // Re-sync all available layers so a wiped layer immediately self-heals
+  await flushLifetimeJapaLedger();
+}
+
+function recordLifetimeJapaClick(deityId, sessionCtx) {
+  lifetimeJapaLedger = incrementDeityClick(
+    lifetimeJapaLedger,
+    deityId,
+    APP_VERSION_LABEL,
+    new Date().toISOString(),
+    sessionCtx
+  );
+  // Sync localStorage immediately so rapid taps are never lost
+  writeJapaLedgerToLocalStorage(lifetimeJapaLedger);
+  exposeJapaTelemetrySnapshot();
+  // Coalesce IndexedDB + native SharedPreferences writes
+  scheduleLifetimeJapaPersist();
+}
+
+function updateJapaCounterUI(animateCelebrate = false) {
+  const { countInMala, completedMalas, pct } = getDisplayMalaProgress(state.japaCount);
+  els.japaNum.textContent = String(countInMala);
+  if (els.btnJapa) {
+    els.btnJapa.style.setProperty('--mala-pct', `${pct}%`);
+    els.btnJapa.setAttribute(
+      'aria-label',
+      completedMalas > 0
+        ? `Japa counter: ${countInMala} of 108, ${completedMalas} mala${completedMalas === 1 ? '' : 's'} completed`
+        : `Japa counter: ${countInMala} of 108`
+    );
+    if (animateCelebrate) {
+      els.btnJapa.classList.remove('mala-celebrate');
+      void els.btnJapa.offsetWidth;
+      els.btnJapa.classList.add('mala-celebrate');
+    }
+  }
+  if (els.japaMalaBadge) {
+    if (completedMalas > 0) {
+      els.japaMalaBadge.textContent = `${completedMalas} mala${completedMalas === 1 ? '' : 's'}`;
+      els.japaMalaBadge.classList.remove('hidden');
+    } else {
+      els.japaMalaBadge.textContent = '';
+      els.japaMalaBadge.classList.add('hidden');
+    }
+  }
 }
 
 function updateBudgetMeterUI(t = loadTelemetry()) {
@@ -2048,7 +2195,9 @@ async function openDarshan(deity, confidence, matchedMantra = null, heardText = 
   state.isPlaying = true;
   state.chromeVisible = true;
   state.japaCount = 0;
-  els.japaNum.textContent = '0';
+  state.japaSessionId = `s_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  state.japaSessionStartedAt = new Date().toISOString();
+  updateJapaCounterUI(false);
   els.darshanChrome.classList.remove('minimal-chrome', 'hidden-chrome');
   els.iconPause.classList.remove('hidden');
   els.iconPlay.classList.add('hidden');
@@ -2731,12 +2880,25 @@ function wireEvents() {
     }
   });
   els.btnJapa.addEventListener('click', () => {
-    state.japaCount = state.japaCount + 1;
-    els.japaNum.textContent = String(state.japaCount);
-    if (navigator.vibrate) {
-      navigator.vibrate(state.japaCount % 108 === 0 ? [40, 60, 40] : 10);
+    if (!state.japaSessionId) {
+      state.japaSessionId = `s_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      state.japaSessionStartedAt = new Date().toISOString();
     }
-    if (state.japaCount % 108 === 0) showToast('108 Chants Complete 🙏', 2800);
+    state.japaCount = state.japaCount + 1;
+    const isMalaDone = state.japaCount % 108 === 0;
+    const malasDone = Math.floor(state.japaCount / 108);
+    updateJapaCounterUI(isMalaDone);
+    recordLifetimeJapaClick(state.activeDeity?.id, {
+      id: state.japaSessionId,
+      clicks: state.japaCount,
+      startedAt: state.japaSessionStartedAt
+    });
+    if (navigator.vibrate) {
+      navigator.vibrate(isMalaDone ? [40, 60, 40] : 10);
+    }
+    if (isMalaDone) {
+      showToast(`${formatOrdinal(malasDone)} Mala Complete 🙏`, 2800);
+    }
   });
 
   el('btn-open-repo').addEventListener('click', () => openSheet(els.sheetRepo));
@@ -2971,7 +3133,7 @@ async function init() {
   if (els.btnDismissUpdate) els.btnDismissUpdate.addEventListener('click', () => els.updateBanner?.classList.add('hidden'));
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=54').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=55').then((reg) => {
       reg.update().catch(() => {});
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;
@@ -2987,10 +3149,15 @@ async function init() {
     }).catch(() => {});
   }
 
+  // Hydrate silent lifetime Japa (108) telemetry across all persistent stores
+  hydrateLifetimeJapaLedger();
+  window.addEventListener('pagehide', () => { flushLifetimeJapaLedger(); });
+
   // Quietly check for updates on launch & whenever returning to the app
   checkForAppUpdates(false);
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) checkForAppUpdates(false);
+    if (document.hidden) flushLifetimeJapaLedger();
+    else checkForAppUpdates(false);
   });
 
   // First-run onboarding prompt (simple mic permission + 2-choice listener)
