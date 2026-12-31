@@ -8,9 +8,9 @@
  *    after the 5–10s window or immediately upon a confident match.
  */
 
-import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=31';
-import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=31';
-import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=31';
+import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=32';
+import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=32';
+import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=32';
 import {
   getAllCustomImages,
   addCustomImage,
@@ -137,6 +137,8 @@ const els = {
   darshanName: el('darshan-deity-name'),
   darshanSanskrit: el('darshan-sanskrit'),
   darshanMantra: el('darshan-mantra'),
+  dockMantraNative: el('dock-mantra-native'),
+  dockMantraEn: el('dock-mantra-en'),
   darshanCaption: el('darshan-caption'),
   slideProgressFill: el('slide-progress-fill'),
   slideDots: el('slide-dots'),
@@ -1371,6 +1373,49 @@ async function finishListeningWindow() {
 /* ============================================================================
    DARSHAN DISPLAY & GRADUAL CROSSFADE TRANSITION ENGINE
    ============================================================================ */
+/**
+ * Pick the deity's native-script mantra adapted to the phone's configured language
+ * (Punjabi/Gurmukhi, Hindi/Sanskrit/Devanagari, Tibetan), falling back cleanly
+ * to the deity's authentic tradition script.
+ */
+function pickLocalizedScriptMantra(deity, matchedMantra) {
+  const candidates = [
+    matchedMantra?.devanagari,
+    deity.devanagariMantra,
+    deity.sanskritName
+  ]
+    .filter(Boolean)
+    .flatMap((s) => String(s).split(/\s*·\s*/))
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  if (!candidates.length) return '';
+
+  const langs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'])
+    .map((l) => String(l || '').toLowerCase());
+
+  const hasGurmukhi = (s) => /[\u0A00-\u0A7F]/.test(s);
+  const hasDevanagari = (s) => /[\u0900-\u097F]/.test(s);
+  const hasTibetan = (s) => /[\u0F00-\u0FFF]/.test(s);
+
+  const primaryLang = langs[0] || '';
+  if (primaryLang.startsWith('pa')) {
+    const g = candidates.find(hasGurmukhi);
+    if (g) return g;
+  } else if (/^(hi|sa|mr|ne)/.test(primaryLang)) {
+    const d = candidates.find(hasDevanagari);
+    if (d) return d;
+  } else if (primaryLang.startsWith('bo')) {
+    const t = candidates.find(hasTibetan);
+    if (t) return t;
+  }
+
+  // Default: show the deity's authentic respective script cleanly
+  if (deity.category === 'sikh') return candidates.find(hasGurmukhi) || candidates[0];
+  if (deity.category === 'buddhist') return candidates.find(hasTibetan) || candidates.find(hasDevanagari) || candidates[0];
+  return candidates.find(hasDevanagari) || candidates[0];
+}
+
 async function openDarshan(deity, confidence, matchedMantra = null, heardText = '') {
   stopMicrophoneCompletely();
   stopSlideshow();
@@ -1386,9 +1431,13 @@ async function openDarshan(deity, confidence, matchedMantra = null, heardText = 
   els.iconPlay.classList.add('hidden');
 
   if (els.darshanTradition) els.darshanTradition.textContent = '';
+  const nativeScript = pickLocalizedScriptMantra(deity, matchedMantra);
+  const englishMantra = matchedMantra?.text || deity.primaryMantra;
   els.darshanName.textContent = deity.name;
-  els.darshanSanskrit.textContent = matchedMantra?.devanagari || deity.devanagariMantra || deity.sanskritName || '';
-  els.darshanMantra.textContent = matchedMantra?.text || deity.primaryMantra;
+  els.darshanSanskrit.textContent = nativeScript;
+  els.darshanMantra.textContent = englishMantra;
+  if (els.dockMantraNative) els.dockMantraNative.textContent = nativeScript;
+  if (els.dockMantraEn) els.dockMantraEn.textContent = englishMantra;
   if (els.darshanMatchBadge) els.darshanMatchBadge.classList.add('hidden');
 
   // Assemble initial instant slides: bundled + custom user photos (or procedural sacred yantra)
@@ -2106,7 +2155,7 @@ async function init() {
   }
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=31').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=32').then((reg) => {
       reg.update().catch(() => {});
     }).catch(() => {});
   }

@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
   <link rel="apple-touch-icon" href="./assets/icons/icon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=29" />
+  <link rel="stylesheet" href="./styles.css?v=32" />
 </head>
 <body>
   <div id="app" class="app" data-view="home">
@@ -86,7 +86,7 @@
           <img src="./assets/icons/icon.svg" alt="" class="brand-icon" />
           <div>
             <div class="brand-title">Mantra Darshan</div>
-            <div class="brand-sub">48 Deities · v31</div>
+            <div class="brand-sub">48 Deities · v32</div>
           </div>
         </div>
         <div class="top-actions">
@@ -258,8 +258,13 @@
             </div>
           </footer>
 
-          <!-- Minimal floating dock shown once deity name fades away -->
-          <div id="darshan-mini-dock" class="darshan-mini-dock" role="toolbar" aria-label="Darshan controls">
+          <!-- Minimal floating dock shown once deity name fades away (+ subtle bilingual mantra) -->
+          <div id="darshan-mini-dock-wrap" class="darshan-mini-dock-wrap">
+            <div class="dock-mantra" aria-live="polite">
+              <div id="dock-mantra-native" class="dock-mantra-native">ॐ श्री हनुमते नमः</div>
+              <div id="dock-mantra-en" class="dock-mantra-en">Om Shri Hanumate Namaha</div>
+            </div>
+            <div id="darshan-mini-dock" class="darshan-mini-dock" role="toolbar" aria-label="Darshan controls">
             <button id="btn-dock-next" class="glass-icon-btn dock-next-btn" title="Next Chant" aria-label="Next Chant">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="6 17 11 12 6 7"/>
@@ -283,6 +288,7 @@
                 <rect x="14" y="14" width="7" height="7" rx="1.5"/>
               </svg>
             </button>
+          </div>
           </div>
         </div>
       </div>
@@ -495,6 +501,6 @@
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   </div>
 
-  <script type="module" src="./app.js?v=31"></script>
+  <script type="module" src="./app.js?v=32"></script>
 </body>
 </html>

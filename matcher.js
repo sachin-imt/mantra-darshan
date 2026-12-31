@@ -14,7 +14,7 @@
  * Returns { deity, matchedMantra, confidence, score, matchedToken } or null.
  */
 
-import { getMantrasForDeity } from './mantra-library.js?v=31';
+import { getMantrasForDeity } from './mantra-library.js?v=32';
 
 // Words shared across dozens of mantras — excluded from distinctive token overlap
 const GENERIC_MANTRA_TOKENS = new Set([
