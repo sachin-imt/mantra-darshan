@@ -1,7 +1,7 @@
 {
-  "version": 56,
-  "label": "v56",
+  "version": 57,
+  "label": "v57",
   "apkUrl": "https://github.com/sachin-imt/mantra-darshan-android/releases/download/latest-apk/mantra-darshan.apk",
   "webUrl": "https://sachin-imt.github.io/mantra-darshan/",
-  "notes": "Simpler Home screen line."
+  "notes": "Clearer Home headline and quiet privacy note moved to Home footer & Settings."
 }

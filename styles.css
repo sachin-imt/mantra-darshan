@@ -322,6 +322,15 @@ html, body {
 }
 .home-hint strong { color: var(--gold-bright); font-weight: 500; }
 
+.home-privacy-footer {
+  padding: 6px 20px calc(14px + var(--safe-bottom));
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  color: rgba(247, 239, 226, 0.42);
+}
+
 .quick-try { width: 100%; max-width: 620px; }
 .quick-groups {
   display: flex;

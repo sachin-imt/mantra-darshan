@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
   <link rel="apple-touch-icon" href="./assets/icons/icon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=55" />
+  <link rel="stylesheet" href="./styles.css?v=57" />
 </head>
 <body>
   <div id="app" class="app" data-view="home">
@@ -70,7 +70,7 @@
           <img src="./assets/icons/icon.svg" alt="" class="brand-icon" />
           <div>
             <div class="brand-title">Mantra Darshan</div>
-            <div class="brand-sub">Sacred Traditions &amp; Gurus · v56</div>
+            <div class="brand-sub">Sacred Traditions &amp; Gurus · v57</div>
           </div>
         </div>
         <div class="top-actions">
@@ -115,7 +115,7 @@
         </div>
 
         <p class="home-hint">
-          Just chant. The image appears.
+          Chant your deity’s name, and the image of your deity appears.
         </p>
 
         <div class="quick-divider" aria-hidden="true">
@@ -126,6 +126,9 @@
           <div id="quick-chips" class="quick-groups"></div>
         </div>
       </main>
+      <footer class="home-privacy-footer">
+        Private · Your mic turns off automatically after listening.
+      </footer>
     </section>
 
     <!-- ================================================================
@@ -483,8 +486,15 @@
 
           <div class="setting-row">
             <div>
+              <div class="setting-title">Privacy</div>
+              <div class="setting-desc">Your mic turns off automatically right after listening. It never listens in the background.</div>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
               <div class="setting-title">App Updates</div>
-              <div id="update-status-text" class="setting-desc">Current version: v56</div>
+              <div id="update-status-text" class="setting-desc">Current version: v57</div>
             </div>
             <button id="btn-check-update" type="button" class="gold-btn-sm">Check</button>
           </div>
@@ -507,6 +517,6 @@
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   </div>
 
-  <script type="module" src="./app.js?v=56"></script>
+  <script type="module" src="./app.js?v=57"></script>
 </body>
 </html>
