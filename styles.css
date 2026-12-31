@@ -1556,6 +1556,87 @@ html, body {
 .onboarding-skip { align-self: center; font-size: 13px; color: var(--text-muted); padding: 4px 10px; }
 .full-width { width: 100%; }
 
+/* Capability-gated 3-tier speech model picker */
+.tier-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+.tier-card {
+  width: 100%;
+  text-align: left;
+  padding: 11px 13px;
+  border-radius: 14px;
+  border: 1px solid rgba(252, 225, 166, 0.14);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.tier-card:hover {
+  border-color: rgba(233, 180, 90, 0.36);
+}
+.tier-card.selected {
+  border-color: rgba(233, 180, 90, 0.72);
+  background: rgba(233, 180, 90, 0.11);
+  box-shadow: 0 0 0 1px rgba(233, 180, 90, 0.18) inset;
+}
+.tier-card.warning-tier {
+  opacity: 0.9;
+}
+.tier-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tier-card-title {
+  font-family: var(--serif);
+  font-size: 14.5px;
+  color: var(--gold-bright);
+  font-weight: 500;
+}
+.tier-card-size {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.tier-card-sub {
+  font-size: 11.5px;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+.tier-card-reason {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+.tier-badge {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  letter-spacing: 0.2px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.tier-badge.recommended {
+  background: rgba(78, 209, 139, 0.16);
+  border: 1px solid rgba(78, 209, 139, 0.36);
+  color: #b7f2d0;
+}
+.tier-badge.eligible {
+  background: rgba(233, 180, 90, 0.16);
+  border: 1px solid rgba(233, 180, 90, 0.34);
+  color: var(--gold-bright);
+}
+.tier-badge.warning {
+  background: rgba(224, 128, 72, 0.18);
+  border: 1px solid rgba(224, 128, 72, 0.44);
+  color: #ffd0b0;
+}
+
 /* ============================================================================
    RELIGION SECTION HEADERS IN REPOSITORY LIST
    ============================================================================ */

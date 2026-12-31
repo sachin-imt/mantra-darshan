@@ -22,6 +22,15 @@ import {
   readImageFileAsDataUrl
 } from './storage.js';
 import { fetchPublicDomainImages, generateSacredYantraDataUri } from './gallery.js?v=36';
+import {
+  PRIMARY_TIER_ORDER,
+  LEGACY_MODEL_TO_TIER,
+  modelIdForTier,
+  detectSpeechCapabilities,
+  evaluateSpeechTiers,
+  recordTierDowngrade,
+  getSafeFallbackTier
+} from './speechCapability.js?v=39';
 
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -46,7 +55,8 @@ const DEFAULT_SETTINGS = {
   monthlyBudgetUsd: 20,
   showAdvancedTraditions: false,
   browserWhisperEnabled: false,
-  browserWhisperModel: IS_IOS ? 'Xenova/whisper-tiny.en' : 'Xenova/whisper-base',
+  speechTier: 'balanced_hybrid',
+  browserWhisperModel: 'Xenova/whisper-base',
   browserWhisperCachedModels: [],
   wikiEnabled: false,
   eyesFreeGesture: true,
@@ -111,7 +121,8 @@ const els = {
     listening: el('view-listening'),
     darshan: el('view-darshan')
   },
-  obWhisperModel: el('ob-whisper-model'),
+  obTierPicker: el('ob-tier-picker'),
+  setTierPicker: el('set-tier-picker'),
   obProgress: el('ob-progress'),
   obProgressLabel: el('ob-progress-label'),
   obProgressFill: el('ob-progress-fill'),
@@ -905,6 +916,92 @@ async function startGeminiClipRecording() {
 /* ============================================================================
    IN-BROWSER OFFLINE WHISPER (TRANSFORMERS.JS WEB WORKER)
    ============================================================================ */
+function getEffectiveSpeechTier() {
+  const saved = state.settings.speechTier;
+  if (saved && ['base_multilingual', 'balanced_hybrid', 'small_multilingual'].includes(saved)) {
+    return saved;
+  }
+  return LEGACY_MODEL_TO_TIER[state.settings.browserWhisperModel] || 'base_multilingual';
+}
+
+function selectSpeechTier(tierId, triggerReload = false) {
+  const nextTier = ['base_multilingual', 'balanced_hybrid', 'small_multilingual'].includes(tierId)
+    ? tierId
+    : 'base_multilingual';
+  state.settings.speechTier = nextTier;
+  state.settings.browserWhisperModel = modelIdForTier(nextTier);
+  state.browserWhisperReady = false;
+  saveSettings();
+  refreshSpeechTierPickers();
+  if (nextTier === 'small_multilingual' && state.tierMatrix?.tiers?.small_multilingual?.status === 'warning') {
+    showToast(state.tierMatrix.tiers.small_multilingual.reason, 4200);
+  }
+  if (triggerReload && state.settings.browserWhisperEnabled) {
+    initBrowserWhisper(true);
+  }
+}
+
+async function refreshSpeechTierPickers() {
+  const cloudAvailable = Boolean(hasUserGeminiKey() || getActiveProxyUrl() || state.hasServerGeminiKey);
+  const caps = await detectSpeechCapabilities({ cloudAvailable });
+  const matrix = evaluateSpeechTiers(caps);
+  state.speechCaps = caps;
+  state.tierMatrix = matrix;
+
+  const activeTier = getEffectiveSpeechTier();
+  const containers = [els.obTierPicker, els.setTierPicker].filter(Boolean);
+  for (const container of containers) {
+    container.innerHTML = PRIMARY_TIER_ORDER.map((id) => {
+      const t = matrix.tiers[id];
+      const isSelected = activeTier === id;
+      const badgeCls = t.status === 'recommended' ? 'recommended' : t.status === 'eligible' ? 'eligible' : 'warning';
+      return `
+        <button type="button" class="tier-card ${isSelected ? 'selected' : ''} ${t.status === 'warning' ? 'warning-tier' : ''}" data-tier="${t.id}" role="radio" aria-checked="${isSelected}">
+          <div class="tier-card-top">
+            <span class="tier-card-title">${escapeHtml(t.label)}</span>
+            <span class="tier-badge ${badgeCls}">${escapeHtml(t.badge)}</span>
+          </div>
+          <div class="tier-card-sub">${escapeHtml(t.subtitle)} · ~${t.approxSizeMB} MB</div>
+          <div class="tier-card-reason">${escapeHtml(t.reason)}</div>
+        </button>
+      `;
+    }).join('');
+    container.querySelectorAll('.tier-card').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectSpeechTier(btn.dataset.tier, container === els.setTierPicker);
+      });
+    });
+  }
+}
+
+function downgradeSmallTierToSafe(reason) {
+  recordTierDowngrade('small_multilingual', reason);
+  if (state.browserWhisperWorker) {
+    try { state.browserWhisperWorker.terminate(); } catch {}
+    state.browserWhisperWorker = null;
+  }
+  state.browserWhisperLoading = false;
+  state.browserWhisperReady = false;
+  const fallbackTier = getSafeFallbackTier(Boolean(hasUserGeminiKey() || getActiveProxyUrl() || state.hasServerGeminiKey));
+  state.settings.speechTier = fallbackTier;
+  state.settings.browserWhisperModel = modelIdForTier(fallbackTier);
+  saveSettings();
+  const t = loadTelemetry();
+  t.auditLog = [
+    { ts: new Date().toISOString(), model: 'whisper-downgrade', matchedId: null, mappedFromAlias: false, transcript: `small->${fallbackTier}: ${reason}`, costUsd: 0 },
+    ...(t.auditLog || [])
+  ].slice(0, 30);
+  saveTelemetry(t);
+  if (els.browserWhisperProgress) els.browserWhisperProgress.classList.add('hidden');
+  if (els.btnObDownload) {
+    els.btnObDownload.disabled = false;
+    els.btnObDownload.textContent = 'Continue with Base Multilingual';
+  }
+  refreshSpeechTierPickers();
+  showToast(`Switched to ${fallbackTier === 'balanced_hybrid' ? 'Balanced Hybrid' : 'Base Multilingual'} for smoother recognition on this device.`, 4500);
+  applySettingsToUI();
+}
+
 function initBrowserWhisper(force = false) {
   if (state.hasLocalWhisper) return;
   if (!force && !state.settings.browserWhisperEnabled) return;
@@ -916,15 +1013,17 @@ function initBrowserWhisper(force = false) {
 
   state.browserWhisperLoading = true;
   state.settings.browserWhisperEnabled = true;
-  saveSettings();
 
-  let modelId = state.settings.browserWhisperModel || (IS_IOS ? 'Xenova/whisper-tiny.en' : 'Xenova/whisper-base');
-  if (IS_IOS && /whisper-small/i.test(modelId)) {
-    modelId = 'Xenova/whisper-tiny.en';
-    state.settings.browserWhisperModel = modelId;
-    saveSettings();
-    showToast('Switched to Tiny EN on iPhone to prevent browser RAM crashes', 3500);
+  let activeTier = getEffectiveSpeechTier();
+  let modelId = modelIdForTier(activeTier);
+  // Prevent loop-retrying a previously OOM'd/failed Small Multilingual model on next launch
+  if (activeTier === 'small_multilingual' && state.tierMatrix?.tiers?.small_multilingual?.status === 'warning' && !force) {
+    activeTier = getSafeFallbackTier(Boolean(hasUserGeminiKey() || getActiveProxyUrl() || state.hasServerGeminiKey));
+    modelId = modelIdForTier(activeTier);
+    state.settings.speechTier = activeTier;
   }
+  state.settings.browserWhisperModel = modelId;
+  saveSettings();
   const alreadyCached = (state.settings.browserWhisperCachedModels || []).includes(modelId);
 
   // Terminate any prior worker so two Whisper models never sit in RAM together
@@ -993,15 +1092,19 @@ function initBrowserWhisper(force = false) {
           setTimeout(() => switchView('home'), 450);
         }
       } else if (msg.type === 'error') {
+        if (getEffectiveSpeechTier() === 'small_multilingual') {
+          downgradeSmallTierToSafe(msg.error || 'Model load failed');
+          return;
+        }
         state.browserWhisperLoading = false;
         state.browserWhisperReady = false;
         if (els.browserWhisperProgress) els.browserWhisperProgress.classList.add('hidden');
         if (els.obProgressLabel) els.obProgressLabel.textContent = `Download error: ${msg.error}`;
         if (els.btnObDownload) {
           els.btnObDownload.disabled = false;
-          els.btnObDownload.textContent = 'Retry Download';
+          els.btnObDownload.textContent = 'Continue without Offline Model';
         }
-        showToast(`Offline Whisper failed: ${msg.error}`, 3500);
+        showToast(`Offline Whisper failed: ${msg.error} — cloud/basic matching stays active.`, 3800);
         applySettingsToUI();
       } else if (msg.type === 'result' && msg.requestId) {
         const pending = state.browserWhisperPending[msg.requestId];
@@ -1014,6 +1117,10 @@ function initBrowserWhisper(force = false) {
     });
 
     worker.addEventListener('error', (err) => {
+      if (getEffectiveSpeechTier() === 'small_multilingual') {
+        downgradeSmallTierToSafe(err?.message || 'Worker crashed / OOM');
+        return;
+      }
       state.browserWhisperLoading = false;
       state.browserWhisperReady = false;
       if (els.browserWhisperProgress) els.browserWhisperProgress.classList.add('hidden');
@@ -1023,6 +1130,10 @@ function initBrowserWhisper(force = false) {
 
     worker.postMessage({ type: 'load', model: modelId });
   } catch (err) {
+    if (getEffectiveSpeechTier() === 'small_multilingual') {
+      downgradeSmallTierToSafe(err?.message || 'Init exception');
+      return;
+    }
     state.browserWhisperLoading = false;
     if (els.browserWhisperProgress) els.browserWhisperProgress.classList.add('hidden');
     showToast(`Could not start offline Whisper: ${err.message}`, 3500);
@@ -1056,14 +1167,23 @@ async function transcribeWithBrowserWhisper(blob) {
   }
   const pcm16k = await decodeBlobTo16kFloat32(blob);
   const requestId = `req_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+  const isSmall = getEffectiveSpeechTier() === 'small_multilingual';
+  const timeoutMs = isSmall ? 25000 : 45000;
   return await new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
       delete state.browserWhisperPending[requestId];
-      reject(new Error('In-browser Whisper timed out (45s)'));
-    }, 45000);
+      if (isSmall) downgradeSmallTierToSafe(`Transcription timed out (${Math.round(timeoutMs / 1000)}s)`);
+      reject(new Error(`In-browser Whisper timed out (${Math.round(timeoutMs / 1000)}s)`));
+    }, timeoutMs);
     state.browserWhisperPending[requestId] = {
       resolve: (res) => { clearTimeout(timer); resolve(res); },
-      reject: (err) => { clearTimeout(timer); reject(err); }
+      reject: (err) => {
+        clearTimeout(timer);
+        if (isSmall && /oom|memory|abort|alloc/i.test(err?.message || '')) {
+          downgradeSmallTierToSafe(err.message);
+        }
+        reject(err);
+      }
     };
     state.browserWhisperWorker.postMessage(
       {
@@ -1288,6 +1408,39 @@ async function classifyClipWithGemini(blob) {
       return { deityId: null, transcript: collapseRepeatedPhrases(res.text || ''), confidence: 90, model: 'budget-cap-whisper' };
     }
     throw new Error('Monthly AI spend cap reached — switch to Offline Whisper or type your chant below');
+  }
+
+  // Balanced Hybrid tier: try fast local Base offline first; escalate ambiguous/low-confidence
+  // clips to Gemini 3.5 Flash-Lite only when online & within the <= $20/mo budget!
+  const tier = getEffectiveSpeechTier();
+  const canCloud = Boolean((apiKey || proxyUrl) && navigator.onLine !== false && isWithinMonthlyBudget());
+  if (tier === 'balanced_hybrid' && state.browserWhisperReady && !state.hasLocalWhisper) {
+    try {
+      const localRes = await transcribeWithBrowserWhisper(blob);
+      const localText = collapseRepeatedPhrases(localRes.text || '');
+      const localMatch = matchMantraToDeity(localText, state.allDeities);
+      if (localMatch && localMatch.confidence >= 82) {
+        return {
+          deityId: localMatch.deity.id,
+          transcript: localText,
+          confidence: localMatch.confidence,
+          model: `${modelIdForTier('base_multilingual')} (local)`,
+          diag: localRes
+        };
+      }
+      if (!canCloud) {
+        return {
+          deityId: localMatch?.deity?.id || null,
+          transcript: localText,
+          confidence: localMatch?.confidence || 0,
+          model: `${modelIdForTier('base_multilingual')} (offline-only)`,
+          diag: localRes
+        };
+      }
+      // Ambiguous or unmatched -> escalate to Gemini 3.5 Flash-Lite below
+    } catch {
+      if (!canCloud) throw new Error('Offline recognition failed and cloud fallback is unavailable.');
+    }
   }
 
   // User's Gemini API key or shared proxy ALWAYS takes top priority over offline Whisper!
@@ -2186,20 +2339,6 @@ function bindSettingsControls() {
     });
   }
   if (sBrowserWhisperModel) {
-    if (IS_IOS) {
-      const smallOpt = sBrowserWhisperModel.querySelector('option[value="Xenova/whisper-small"]');
-      if (smallOpt) smallOpt.remove();
-      const note = el('ios-memory-note');
-      if (note) note.classList.remove('hidden');
-      const obNote = el('ob-ios-memory-note');
-      if (obNote) obNote.classList.remove('hidden');
-    }
-    if (IS_IOS && els.obWhisperModel) {
-      const obSmallOpt = els.obWhisperModel.querySelector('option[value="Xenova/whisper-small"]');
-      if (obSmallOpt) obSmallOpt.remove();
-    }
-    sBrowserWhisperModel.value = state.settings.browserWhisperModel || (IS_IOS ? 'Xenova/whisper-tiny.en' : 'Xenova/whisper-base');
-    if (els.obWhisperModel) els.obWhisperModel.value = sBrowserWhisperModel.value;
     sBrowserWhisperModel.addEventListener('change', () => {
       state.settings.browserWhisperModel = sBrowserWhisperModel.value;
       state.browserWhisperReady = false;
@@ -2306,7 +2445,7 @@ function bindSettingsControls() {
   if (btnReplayOnboarding) {
     btnReplayOnboarding.addEventListener('click', () => {
       closeSheet(els.sheetSettings);
-      if (els.obWhisperModel) els.obWhisperModel.value = state.settings.browserWhisperModel || 'Xenova/whisper-base.en';
+      refreshSpeechTierPickers();
       if (els.btnObDownload) {
         els.btnObDownload.disabled = false;
         els.btnObDownload.textContent = state.browserWhisperReady
@@ -2545,11 +2684,7 @@ function wireEvents() {
         switchView('home');
         return;
       }
-      if (els.obWhisperModel) {
-        state.settings.browserWhisperModel = els.obWhisperModel.value;
-        const setSel = el('set-browser-whisper-model');
-        if (setSel) setSel.value = els.obWhisperModel.value;
-      }
+      state.settings.browserWhisperModel = modelIdForTier(getEffectiveSpeechTier());
       state.settings.browserWhisperEnabled = true;
       saveSettings();
       const bwToggle = el('set-browser-whisper');
@@ -2605,20 +2740,21 @@ async function init() {
   bindSettingsControls();
   wireEvents();
   await Promise.all([reloadRepository(), detectServerGeminiKey()]);
+  await refreshSpeechTierPickers();
   updateRepoSubtitle();
   window.__MANTRA_TELEMETRY__ = loadTelemetry();
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=38').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=39').then((reg) => {
       reg.update().catch(() => {});
     }).catch(() => {});
   }
 
-  // First-run onboarding prompt for downloading the one-time free offline Whisper model
+  // First-run onboarding prompt for selecting the capability-gated speech tier
   let onboardingDone = false;
   try { onboardingDone = localStorage.getItem(ONBOARDING_KEY) === '1'; } catch {}
   if (!onboardingDone && !state.hasLocalWhisper && !state.browserWhisperReady && !state.settings.browserWhisperEnabled) {
-    if (els.obWhisperModel) els.obWhisperModel.value = state.settings.browserWhisperModel || 'Xenova/whisper-base.en';
+    await refreshSpeechTierPickers();
     switchView('onboarding');
   } else if (!state.hasLocalWhisper && state.settings.browserWhisperEnabled) {
     initBrowserWhisper(false);

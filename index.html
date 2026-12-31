@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
   <link rel="apple-touch-icon" href="./assets/icons/icon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=36" />
+  <link rel="stylesheet" href="./styles.css?v=39" />
 </head>
 <body>
   <div id="app" class="app" data-view="home">
@@ -48,16 +48,10 @@
             </div>
           </div>
 
-          <label class="field onboarding-model-field">
-            <span>Choose Offline Speech Model</span>
-            <select id="ob-whisper-model">
-              <option value="Xenova/whisper-base">Base Multilingual (~75 MB · Recommended · Sanskrit/Hindi/Punjabi)</option>
-              <option value="Xenova/whisper-base.en">Base EN (~75 MB · Fast English/Prompted)</option>
-              <option value="Xenova/whisper-tiny.en">Tiny EN (~40 MB · Safest for iPhone browser)</option>
-              <option value="Xenova/whisper-small">Small Multilingual (~240 MB · Desktop/Android Best Accuracy)</option>
-            </select>
-            <span id="ob-ios-memory-note" class="setting-desc hidden">iPhone tip: iOS browsers cap each tab at ~300–500 MB RAM. Use <strong>Tiny EN</strong> here to avoid crashes (or use our upcoming native iOS app!).</span>
-          </label>
+          <div class="field onboarding-model-field">
+            <span>Choose Offline Speech Tier</span>
+            <div id="ob-tier-picker" class="tier-picker" role="radiogroup" aria-label="Speech recognition tier"></div>
+          </div>
 
           <div id="ob-progress" class="whisper-progress onboarding-progress hidden">
             <div id="ob-progress-label" class="whisper-progress-label">Preparing offline Whisper model…</div>
@@ -86,7 +80,7 @@
           <img src="./assets/icons/icon.svg" alt="" class="brand-icon" />
           <div>
             <div class="brand-title">Mantra Darshan</div>
-            <div class="brand-sub">Sacred Traditions &amp; Gurus · v38</div>
+            <div class="brand-sub">Sacred Traditions &amp; Gurus · v39</div>
           </div>
         </div>
         <div class="top-actions">
@@ -443,19 +437,11 @@
             <input id="set-browser-whisper" type="checkbox" class="toggle" />
           </label>
 
-          <label class="setting-row">
-            <div>
-              <div class="setting-title">Offline Whisper Model</div>
-              <div class="setting-desc">Cached once in browser storage for instant offline reuse</div>
-              <div id="ios-memory-note" class="setting-desc hidden">iPhone browsers cap RAM per tab — Tiny EN is safest in Chrome/Safari.</div>
-            </div>
-            <select id="set-browser-whisper-model">
-              <option value="Xenova/whisper-base">Base Multilingual (~75 MB · Sanskrit/Hindi/Punjabi)</option>
-              <option value="Xenova/whisper-base.en">Base EN (~75 MB · Fast &amp; Prompted)</option>
-              <option value="Xenova/whisper-tiny.en">Tiny EN (~40 MB · Safest for iPhone)</option>
-              <option value="Xenova/whisper-small">Small Multilingual (~240 MB · Desktop/Android Best)</option>
-            </select>
-          </label>
+          <div class="field">
+            <span>Offline Speech Tier (Capability-Gated)</span>
+            <span class="setting-desc">Cached once on device · auto-downgrades safely if memory is low</span>
+            <div id="set-tier-picker" class="tier-picker" role="radiogroup" aria-label="Offline speech tier"></div>
+          </div>
 
           <label class="field">
             <span>Shared Proxy URL (Optional — hides key server-side)</span>
@@ -556,6 +542,6 @@
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   </div>
 
-  <script type="module" src="./app.js?v=38"></script>
+  <script type="module" src="./app.js?v=39"></script>
 </body>
 </html>
