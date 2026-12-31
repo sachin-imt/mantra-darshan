@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
   <link rel="apple-touch-icon" href="./assets/icons/icon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=45" />
+  <link rel="stylesheet" href="./styles.css?v=46" />
 </head>
 <body>
   <div id="app" class="app" data-view="home">
@@ -70,7 +70,7 @@
           <img src="./assets/icons/icon.svg" alt="" class="brand-icon" />
           <div>
             <div class="brand-title">Mantra Darshan</div>
-            <div class="brand-sub">Sacred Traditions &amp; Gurus · v45</div>
+            <div class="brand-sub">Sacred Traditions &amp; Gurus · v46</div>
           </div>
         </div>
         <div class="top-actions">
@@ -109,14 +109,18 @@
               <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
               <line x1="12" y1="19" x2="12" y2="22"/>
             </svg>
-            <span class="cta-label">Begin Chant</span>
-            <span class="cta-sub">Tap &amp; chant your mantra</span>
+            <span class="cta-label">Tap to Chant</span>
+            <span class="cta-sub">Speak any mantra</span>
           </button>
         </div>
 
         <p class="home-hint">
-          Begin your chant, and let the sacred image appear. The microphone turns off right after.
+          Speak for 5 seconds and the sacred image appears. The mic turns off right after.
         </p>
+
+        <div class="quick-divider" aria-hidden="true">
+          <span>or choose directly</span>
+        </div>
 
         <div class="quick-try">
           <div id="quick-chips" class="quick-groups"></div>
@@ -254,6 +258,7 @@
             </div>
             <div id="darshan-mini-dock" class="darshan-mini-dock" role="toolbar" aria-label="Darshan controls">
             <button id="btn-dock-next" class="glass-icon-btn dock-next-btn" title="Next Chant" aria-label="Next Chant">
+              <span class="dock-next-label">Next</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="6 17 11 12 6 7"/>
                 <polyline points="13 17 18 12 13 7"/>
@@ -542,6 +547,6 @@
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   </div>
 
-  <script type="module" src="./app.js?v=45"></script>
+  <script type="module" src="./app.js?v=46"></script>
 </body>
 </html>
