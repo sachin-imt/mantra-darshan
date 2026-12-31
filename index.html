@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
   <link rel="apple-touch-icon" href="./assets/icons/icon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=43" />
+  <link rel="stylesheet" href="./styles.css?v=44" />
 </head>
 <body>
   <div id="app" class="app" data-view="home">
@@ -67,7 +67,7 @@
           <img src="./assets/icons/icon.svg" alt="" class="brand-icon" />
           <div>
             <div class="brand-title">Mantra Darshan</div>
-            <div class="brand-sub">Sacred Traditions &amp; Gurus · v43</div>
+            <div class="brand-sub">Sacred Traditions &amp; Gurus · v44</div>
           </div>
         </div>
         <div class="top-actions">
@@ -209,11 +209,19 @@
           <!-- Initial 5s reveal: deity name + mantra + golden Next Chant button -->
           <footer class="darshan-bottom">
             <div class="darshan-meta">
-              <h1 id="darshan-deity-name" class="darshan-name">Lord Hanuman</h1>
+              <div class="darshan-name-row">
+                <h1 id="darshan-deity-name" class="darshan-name">Lord Hanuman</h1>
+                <button type="button" id="btn-open-prayer-link" class="prayer-pill-btn" aria-label="Read prayer">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14a1.5 1.5 0 0 0-1.5-1.5H4a2 2 0 0 1-2-2V5Z"/>
+                    <path d="M22 5a2 2 0 0 0-2-2h-6a2 2 0 0 0-2 2v14a1.5 1.5 0 0 1 1.5-1.5H20a2 2 0 0 0 2-2V5Z"/>
+                  </svg>
+                  <span>Prayer</span>
+                </button>
+              </div>
               <div id="darshan-sanskrit" class="darshan-sanskrit">ॐ श्री हनुमते नमः</div>
               <div id="darshan-mantra" class="darshan-mantra">Om Shri Hanumate Namaha</div>
               <div id="darshan-viz-cue" class="darshan-viz-cue hidden"></div>
-              <button type="button" id="btn-open-prayer-link" class="prayer-inline-link">Read Prayer</button>
               <div id="darshan-caption" class="darshan-caption"></div>
             </div>
 
@@ -265,11 +273,14 @@
                 <rect x="14" y="14" width="7" height="7" rx="1.5"/>
               </svg>
             </button>
-            <button id="btn-toggle-prayer" class="glass-icon-btn" title="Read Prayer" aria-label="Read popular prayer">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <button id="btn-toggle-prayer" class="glass-icon-btn dock-prayer-btn" title="Read Prayer" aria-label="Read popular prayer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M2 5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14a1.5 1.5 0 0 0-1.5-1.5H4a2 2 0 0 1-2-2V5Z"/>
                 <path d="M22 5a2 2 0 0 0-2-2h-6a2 2 0 0 0-2 2v14a1.5 1.5 0 0 1 1.5-1.5H20a2 2 0 0 0 2-2V5Z"/>
+                <line x1="6" y1="8" x2="9.5" y2="8"/>
+                <line x1="14.5" y1="8" x2="18" y2="8"/>
               </svg>
+              <span class="dock-prayer-label">Prayer</span>
             </button>
           </div>
           </div>
@@ -528,6 +539,6 @@
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   </div>
 
-  <script type="module" src="./app.js?v=43"></script>
+  <script type="module" src="./app.js?v=44"></script>
 </body>
 </html>

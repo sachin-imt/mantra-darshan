@@ -62,7 +62,7 @@ const DEFAULT_SETTINGS = {
   eyesFreeGesture: true,
   chimeEnabled: false,
   wakeLockEnabled: true,
-  showJapaCounter: false
+  showJapaCounter: true
 };
 
 const state = {
@@ -2833,7 +2833,7 @@ async function init() {
   window.__MANTRA_TELEMETRY__ = loadTelemetry();
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=43').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=44').then((reg) => {
       reg.update().catch(() => {});
     }).catch(() => {});
   }

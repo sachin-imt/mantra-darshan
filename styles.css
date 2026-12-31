@@ -780,22 +780,58 @@ html, body {
   border: 1px solid rgba(233, 180, 90, 0.32) !important;
 }
 
-/* Inline subtle link to open scrollable prayer sheath */
-.prayer-inline-link {
-  display: inline-block;
-  margin-top: 6px;
-  padding: 0;
-  background: transparent;
-  border: none;
-  color: var(--gold-bright);
-  font-size: 12px;
-  letter-spacing: 0.4px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  opacity: 0.85;
-  cursor: pointer;
+.darshan-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
-.prayer-inline-link:hover { opacity: 1; }
+.prayer-pill-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(252, 225, 166, 0.42);
+  background: rgba(24, 16, 10, 0.62);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--gold-bright);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+.prayer-pill-btn:hover { background: rgba(233, 180, 90, 0.22); }
+.prayer-pill-btn:active { transform: scale(0.96); }
+
+.dock-prayer-btn {
+  width: auto !important;
+  padding: 0 12px !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid rgba(252, 225, 166, 0.3) !important;
+  background: rgba(233, 180, 90, 0.14) !important;
+  color: var(--gold-bright) !important;
+}
+.dock-prayer-btn svg {
+  width: 16px !important;
+  height: 16px !important;
+}
+.dock-prayer-label {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  color: var(--gold-bright);
+}
+
+/* Inline subtle link fallback (kept unused) */
+.prayer-inline-link { display: none; }
 
 /* Borderless feathered prayer stream over lower half — top ~55% (deity's face) stays 100% sharp & unobstructed */
 .darshan-chrome.prayer-open .darshan-bottom,
@@ -1115,12 +1151,31 @@ html, body {
 }
 @media (max-width: 480px) {
   .darshan-chrome.has-japa .darshan-mini-dock-wrap {
-    left: 14px;
-    width: calc(100% - 122px);
+    left: 12px;
+    width: calc(100% - 112px);
     transform: translate(0, 16px);
   }
   .darshan-chrome.has-japa.minimal-chrome .darshan-mini-dock-wrap {
     transform: translate(0, 0);
+  }
+  .darshan-mini-dock {
+    gap: 5px;
+    padding: 4px 6px;
+  }
+  .darshan-mini-dock .glass-icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+  .dock-prayer-btn {
+    padding: 0 10px !important;
+  }
+  .dock-prayer-label {
+    font-size: 11px;
+  }
+  .japa-fixed {
+    right: 12px;
+    min-width: 72px;
+    padding: 0 11px;
   }
 }
 .japa-num { font-family: var(--serif); font-size: 20px; font-weight: 600; }
