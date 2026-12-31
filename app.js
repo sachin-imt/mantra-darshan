@@ -48,8 +48,8 @@ import {
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const APP_VERSION = 63;
-const APP_VERSION_LABEL = 'v63';
+const APP_VERSION = 64;
+const APP_VERSION_LABEL = 'v64';
 const REMOTE_VERSION_URL = 'https://sachin-imt.github.io/mantra-darshan/version.json';
 const SETTINGS_KEY = 'md_settings_v5';
 const ONBOARDING_KEY = 'md_onboarding_done_v1';
@@ -1359,8 +1359,8 @@ function initBrowserWhisper(force = false) {
   }
 
   const initialMsg = alreadyCached
-    ? 'Preparing offline listening…'
-    : 'Setting up offline listening…';
+    ? tr('settingUp')
+    : tr('settingUp');
 
   if (els.browserWhisperProgress) els.browserWhisperProgress.classList.remove('hidden');
   if (els.browserWhisperLabel) els.browserWhisperLabel.textContent = initialMsg;
@@ -1376,15 +1376,14 @@ function initBrowserWhisper(force = false) {
     worker.addEventListener('message', (event) => {
       const msg = event.data || {};
       if (msg.type === 'status' && msg.message) {
-        if (els.browserWhisperLabel) els.browserWhisperLabel.textContent = msg.message;
-        if (els.obProgressLabel) els.obProgressLabel.textContent = msg.message;
+        const localized = tr('settingUp');
+        if (els.browserWhisperLabel) els.browserWhisperLabel.textContent = localized;
+        if (els.obProgressLabel) els.obProgressLabel.textContent = localized;
       } else if (msg.type === 'progress') {
         const pct = typeof msg.progress === 'number' ? msg.progress : null;
         if (pct !== null) {
           const w = `${Math.max(8, pct)}%`;
-          const lbl = msg.fromCache
-            ? `Preparing offline listening… ${pct}%`
-            : `Setting up offline listening… ${pct}%`;
+          const lbl = `${tr('settingUp')} ${pct}%`;
           if (els.browserWhisperFill) els.browserWhisperFill.style.width = w;
           if (els.browserWhisperLabel) els.browserWhisperLabel.textContent = lbl;
           if (els.obProgressFill) els.obProgressFill.style.width = w;
@@ -3093,22 +3092,22 @@ function wireEvents() {
   }
   if (els.btnObDownload) {
     els.btnObDownload.addEventListener('click', async () => {
-      await ensureMicPermissionNow();
-      if (state.browserWhisperReady) {
-        try { localStorage.setItem(ONBOARDING_KEY, '1'); } catch {}
-        switchView('home');
-        return;
+      if (state.settings.micEnabled !== false) {
+        await ensureMicPermissionNow();
       }
-      state.settings.browserWhisperModel = modelIdForTier(getEffectiveSpeechTier());
-      state.settings.browserWhisperEnabled = true;
-      saveSettings();
-      const bwToggle = el('set-browser-whisper');
-      if (bwToggle) bwToggle.checked = true;
-      els.btnObDownload.disabled = true;
-      els.btnObDownload.textContent = 'Setting up…';
-      if (els.btnObContinue) els.btnObContinue.classList.remove('hidden');
       try { localStorage.setItem(ONBOARDING_KEY, '1'); } catch {}
-      initBrowserWhisper(true);
+      if (!state.browserWhisperReady) {
+        state.settings.browserWhisperModel = modelIdForTier(getEffectiveSpeechTier());
+        state.settings.browserWhisperEnabled = true;
+        saveSettings();
+        const bwToggle = el('set-browser-whisper');
+        if (bwToggle) bwToggle.checked = true;
+      }
+      // Enter Home immediately — download runs quietly in the background
+      switchView('home');
+      if (!state.browserWhisperReady && !state.browserWhisperLoading && !state.hasLocalWhisper) {
+        setTimeout(() => initBrowserWhisper(true), 400);
+      }
     });
   }
   if (els.btnObContinue) {
@@ -3211,7 +3210,7 @@ async function init() {
   if (els.btnDismissUpdate) els.btnDismissUpdate.addEventListener('click', () => els.updateBanner?.classList.add('hidden'));
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=63').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=64').then((reg) => {
       reg.update().catch(() => {});
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;
