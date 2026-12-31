@@ -86,7 +86,7 @@
           <img src="./assets/icons/icon.svg" alt="" class="brand-icon" />
           <div>
             <div class="brand-title">Mantra Darshan</div>
-            <div class="brand-sub">Sacred Traditions &amp; Gurus · v36</div>
+            <div class="brand-sub">Sacred Traditions &amp; Gurus · v37</div>
           </div>
         </div>
         <div class="top-actions">
@@ -458,7 +458,13 @@
           </label>
 
           <label class="field">
-            <span>Gemini API Key (Gemini 3.5 Flash-Lite Audio)</span>
+            <span>Shared Proxy URL (Optional — hides key server-side)</span>
+            <input id="set-proxy-url" type="url" placeholder="https://mantra-darshan-proxy.yourname.workers.dev" autocomplete="off" />
+            <span class="setting-desc">Once deployed on Cloudflare Workers, paste your public Worker URL here (your Gemini key stays secret in Cloudflare).</span>
+          </label>
+
+          <label class="field">
+            <span>Gemini API Key (Optional personal key)</span>
             <div class="fallback-input-row">
               <input id="set-gemini-key" type="password" placeholder="Paste Gemini key (AQ.… or AIza…)" autocomplete="off" />
               <button id="btn-test-gemini" type="button" class="gold-btn-sm">Test</button>
@@ -550,6 +556,6 @@
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   </div>
 
-  <script type="module" src="./app.js?v=36"></script>
+  <script type="module" src="./app.js?v=37"></script>
 </body>
 </html>

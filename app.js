@@ -31,6 +31,8 @@ const ONBOARDING_KEY = 'md_onboarding_done_v1';
 const RECENT_KEY = 'md_recent_darshan_v1';
 const TELEMETRY_KEY = 'md_ai_telemetry_v1';
 const GEMINI_CACHE_KEY = 'md_gemini_cache_v1';
+// Public Cloudflare Worker proxy URL (safe to publish — GEMINI_API_KEY stays secret in Cloudflare!)
+const SHARED_PROXY_URL = '';
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash'];
 const GEMINI_TRANSCRIBE_MODELS = ['gemini-transcribe-1', ...GEMINI_MODELS];
 const DEFAULT_SETTINGS = {
@@ -39,6 +41,7 @@ const DEFAULT_SETTINGS = {
   fadeSec: 2.5,
   lang: 'en-IN',
   geminiApiKey: '',
+  proxyUrl: '',
   twoStepTranscriptAudit: false,
   monthlyBudgetUsd: 20,
   showAdvancedTraditions: false,
@@ -199,8 +202,12 @@ function hasUserGeminiKey() {
   return Boolean((state.settings.geminiApiKey || '').trim());
 }
 
+function getActiveProxyUrl() {
+  return String(state.settings.proxyUrl || SHARED_PROXY_URL || '').trim().replace(/\/+$/, '');
+}
+
 function isAudioServerMode() {
-  return state.hasLocalWhisper || state.hasServerGeminiKey;
+  return Boolean(getActiveProxyUrl()) || state.hasLocalWhisper || state.hasServerGeminiKey;
 }
 
 function isGeminiActive() {
@@ -246,6 +253,8 @@ function applySettingsToUI() {
   }
   if (els.geminiKeyStatus && hasUserGeminiKey()) {
     els.geminiKeyStatus.textContent = '✓ Gemini 3.5 Flash-Lite audio matching is active (voice-in only, no TTS).';
+  } else if (els.geminiKeyStatus && getActiveProxyUrl()) {
+    els.geminiKeyStatus.textContent = '✓ Shared Gemini proxy active — key stays hidden server-side for all users.';
   } else if (els.geminiKeyStatus && state.hasLocalWhisper) {
     els.geminiKeyStatus.textContent = `✓ Local offline Whisper (${state.whisperModel || 'base'}) is active — 100% free, zero API key needed.`;
   } else if (els.geminiKeyStatus && state.browserWhisperReady) {
@@ -1270,8 +1279,9 @@ async function callGeminiClient(apiKey, models, bodyPayload) {
 
 async function classifyClipWithGemini(blob) {
   const apiKey = (state.settings.geminiApiKey || '').trim();
+  const proxyUrl = getActiveProxyUrl();
   // Hard monthly spend-cap guardrail: fall back to free local Whisper / matcher when cap reached
-  if (apiKey && !isWithinMonthlyBudget()) {
+  if ((apiKey || proxyUrl) && !isWithinMonthlyBudget()) {
     showToast('Monthly AI budget cap reached — using free local matching', 3400);
     if (state.browserWhisperReady) {
       const res = await transcribeWithBrowserWhisper(blob);
@@ -1280,8 +1290,8 @@ async function classifyClipWithGemini(blob) {
     throw new Error('Monthly AI spend cap reached — switch to Offline Whisper or type your chant below');
   }
 
-  // User's Gemini API key ALWAYS takes top priority over offline Whisper!
-  if (!apiKey && state.browserWhisperReady && !isAudioServerMode()) {
+  // User's Gemini API key or shared proxy ALWAYS takes top priority over offline Whisper!
+  if (!apiKey && !isAudioServerMode() && state.browserWhisperReady) {
     const res = await transcribeWithBrowserWhisper(blob);
     return {
       deityId: null,
@@ -1291,8 +1301,8 @@ async function classifyClipWithGemini(blob) {
       diag: res
     };
   }
-  const vad = apiKey ? await trimSilenceForGemini(blob) : { blob, silent: false };
-  if (apiKey && vad.silent) {
+  const vad = (apiKey || proxyUrl) ? await trimSilenceForGemini(blob) : { blob, silent: false };
+  if ((apiKey || proxyUrl) && vad.silent) {
     return { deityId: null, transcript: '', confidence: 0, model: 'vad-silence' };
   }
   const uploadBlob = vad.blob;
@@ -1301,11 +1311,12 @@ async function classifyClipWithGemini(blob) {
   const systemText = buildGeminiSystemCatalog(Boolean(state.settings.showAdvancedTraditions));
   const userPrompt = 'Identify the best matching entry from the catalog for this short chant or dhyana voice note.';
 
-  if (isAudioServerMode()) {
+  if (proxyUrl || isAudioServerMode()) {
+    const endpoint = proxyUrl ? `${proxyUrl}/api/classify-chant` : './api/classify-chant';
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 25000);
     try {
-      const res = await fetch('./api/classify-chant', {
+      const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1320,7 +1331,19 @@ async function classifyClipWithGemini(blob) {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || `Server HTTP ${res.status}`);
-      return data;
+      const resolvedId = data.matched_id || data.deityId || null;
+      const validId = resolvedId && state.allDeities.some((d) => d.id === resolvedId) ? resolvedId : null;
+      if (proxyUrl) {
+        recordAiCallTelemetry({
+          model: data.model || GEMINI_MODELS[0],
+          usageMetadata: data.usageMetadata || null,
+          cached: false,
+          transcript: data.transcript || '',
+          matchedId: validId,
+          mappedFromAlias: Boolean(data.mapped_from_alias)
+        });
+      }
+      return { ...data, deityId: validId, matched_id: validId };
     } finally {
       clearTimeout(timeout);
     }
@@ -2087,6 +2110,15 @@ function bindSettingsControls() {
   const sBrowserWhisper = el('set-browser-whisper');
   const sBrowserWhisperModel = el('set-browser-whisper-model');
   const sGeminiKey = el('set-gemini-key');
+  const sProxyUrl = el('set-proxy-url');
+  if (sProxyUrl) {
+    sProxyUrl.value = state.settings.proxyUrl || SHARED_PROXY_URL || '';
+    sProxyUrl.addEventListener('change', () => {
+      state.settings.proxyUrl = sProxyUrl.value.trim().replace(/\/+$/, '');
+      saveSettings();
+      showToast(state.settings.proxyUrl ? 'Shared proxy URL saved' : 'Shared proxy cleared');
+    });
+  }
   const sTwoStepAudit = el('set-two-step-audit');
   const sBudgetCap = el('set-budget-cap');
   const vBudgetCap = el('val-budget-cap');
@@ -2191,14 +2223,16 @@ function bindSettingsControls() {
     btnTestGemini.addEventListener('click', async () => {
       saveGeminiKey(true);
       const key = state.settings.geminiApiKey;
-      if (!key && isAudioServerMode()) {
-        els.geminiKeyStatus.textContent = 'Testing server GEMINI_API_KEY…';
+      const proxyUrl = getActiveProxyUrl();
+      if (!key && (proxyUrl || isAudioServerMode())) {
+        const testEndpoint = proxyUrl ? `${proxyUrl}/api/test-gemini` : './api/test-gemini';
+        els.geminiKeyStatus.textContent = proxyUrl ? 'Testing shared Gemini proxy…' : 'Testing server GEMINI_API_KEY…';
         try {
-          const res = await fetch('./api/test-gemini', { method: 'POST' });
+          const res = await fetch(testEndpoint, { method: 'POST' });
           const data = await res.json().catch(() => ({}));
           if (res.ok) {
-            els.geminiKeyStatus.textContent = `✓ Connected via server env (${data.model || 'gemini-3.5-flash-lite'})!`;
-            showToast('Gemini Audio connected ✓');
+            els.geminiKeyStatus.textContent = `✓ Connected via ${proxyUrl ? 'shared proxy' : 'server env'} (${data.model || 'gemini-3.5-flash-lite'})!`;
+            showToast('Gemini proxy connected ✓');
           } else {
             els.geminiKeyStatus.textContent = `✗ ${data.error || `HTTP ${res.status}`}`;
           }
@@ -2575,7 +2609,7 @@ async function init() {
   window.__MANTRA_TELEMETRY__ = loadTelemetry();
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=36').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=37').then((reg) => {
       reg.update().catch(() => {});
     }).catch(() => {});
   }
