@@ -48,8 +48,8 @@ import {
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const APP_VERSION = 61;
-const APP_VERSION_LABEL = 'v61';
+const APP_VERSION = 62;
+const APP_VERSION_LABEL = 'v62';
 const REMOTE_VERSION_URL = 'https://sachin-imt.github.io/mantra-darshan/version.json';
 const SETTINGS_KEY = 'md_settings_v5';
 const ONBOARDING_KEY = 'md_onboarding_done_v1';
@@ -2400,11 +2400,14 @@ function showSlide(index, instant = false) {
     });
   }
 
-  const capParts = [slide.caption, slide.attribution].filter(Boolean).map(escapeHtml).join(' · ');
-  if (slide.sourceUrl) {
-    els.darshanCaption.innerHTML = `${capParts} · <a class="credit-link" href="${escapeHtml(slide.sourceUrl)}" target="_blank" rel="noopener noreferrer">Source</a>`;
-  } else {
-    els.darshanCaption.textContent = [slide.caption, slide.attribution].filter(Boolean).join(' · ');
+  if (els.darshanCaption) {
+    if (slide.sourceUrl) {
+      els.darshanCaption.innerHTML = `<a class="credit-link" href="${escapeHtml(slide.sourceUrl)}" target="_blank" rel="noopener noreferrer">Source</a>`;
+      els.darshanCaption.classList.remove('hidden');
+    } else {
+      els.darshanCaption.textContent = '';
+      els.darshanCaption.classList.add('hidden');
+    }
   }
   updateCounter();
   updateDots();
@@ -3208,7 +3211,7 @@ async function init() {
   if (els.btnDismissUpdate) els.btnDismissUpdate.addEventListener('click', () => els.updateBanner?.classList.add('hidden'));
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=61').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=62').then((reg) => {
       reg.update().catch(() => {});
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;

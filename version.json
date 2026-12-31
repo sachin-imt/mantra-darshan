@@ -1,7 +1,7 @@
 {
-  "version": 61,
-  "label": "v61",
+  "version": 62,
+  "label": "v62",
   "apkUrl": "https://github.com/sachin-imt/mantra-darshan-android/releases/download/latest-apk/mantra-darshan.apk",
   "webUrl": "https://sachin-imt.github.io/mantra-darshan/",
-  "notes": "Updated Hindi chant button wording and clean circle wrapping."
+  "notes": "Removed image descriptions and 'From Your Drive' captions on Darshan screen."
 }
