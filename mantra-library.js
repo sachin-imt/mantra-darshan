@@ -411,6 +411,49 @@ export const MANTRA_LIBRARY = {
     { type: 'Ardas Closing', text: 'Nanak Naam Chardi Kala Tere Bhane Sarbat Da Bhala', devanagari: 'ਨਾਨਕ ਨਾਮ ਚੜ੍ਹਦੀ ਕਲਾ ਤੇਰੇ ਭਾਣੇ ਸਰਬੱਤ ਦਾ ਭਲਾ' },
     { type: 'Shabad', text: 'Lakh Khushian Patshahian Je Satguru Nadar Kare', devanagari: 'ਲਖ ਖੁਸੀਆ ਪਾਤਿਸਾਹੀਆ' },
     { type: 'Shabad', text: 'Jo Mange Thakur Apne Te Soi Soi Deve', devanagari: 'ਜੋ ਮਾਗਹਿ ਠਾਕੁਰ ਅਪੁਨੇ ਤੇ' }
+  ],
+
+  // =========================================================================
+  // SAINTS & SAGES (12)
+  // =========================================================================
+  vivekananda: [
+    { type: 'Upanishadic Call', text: 'Uttishthat Jagrata Prapya Varan Nibodhata', devanagari: 'उत्तिष्ठत जाग्रत प्राप्य वरान्निबोधत' },
+    { type: 'Archetype', text: 'Swami Vivekananda Strength Karma Yoga', devanagari: 'स्वामी विवेकानन्द' }
+  ],
+  yogananda: [
+    { type: 'Kriya Anchor', text: 'Paramahansa Yogananda Kriya Yoga Inner Light', devanagari: 'परमहंस योगानन्द' }
+  ],
+  ramana_maharshi: [
+    { type: 'Self Inquiry', text: 'Ramana Maharshi Who Am I Arunachala Shiva', devanagari: 'श्री रमण महर्षि' }
+  ],
+  neem_karoli_baba: [
+    { type: 'Grace Mantra', text: 'Neem Karoli Baba Maharajji Ram Ram Sub Ek', devanagari: 'नीम करोली बाबा · राम राम' }
+  ],
+  anandamayi_ma: [
+    { type: 'Surrender', text: 'Anandamayi Ma Quiet Peace Surrender', devanagari: 'श्री आनन्दमयी माँ' }
+  ],
+  ramakrishna: [
+    { type: 'Mool', text: 'Om Shri Ramakrishnaya Namaha', devanagari: 'ॐ श्री रामकृष्णाय नमः' }
+  ],
+  sai_baba: [
+    { type: 'Mool', text: 'Om Sai Ram Sabka Malik Ek', devanagari: 'ॐ साईं राम · सबका मालिक एक' },
+    { type: 'Shirdi Mantra', text: 'Om Sai Nathaya Namaha Shraddha Saburi', devanagari: 'ॐ साईं नाथाय नमः' }
+  ],
+  tulsidas: [
+    { type: 'Devotion', text: 'Goswami Tulsidas Ramcharitmanas', devanagari: 'गोस्वामी तुलसीदास' }
+  ],
+  kabir: [
+    { type: 'Sahaj', text: 'Sant Kabir Das Direct Truth', devanagari: 'सन्त कबीर दास' }
+  ],
+  meerabai: [
+    { type: 'Bhakti', text: 'Meerabai Mere To Giridhar Gopal', devanagari: 'मेरे तो गिरिधर गोपाल' }
+  ],
+  adi_shankaracharya: [
+    { type: 'Nirvana Shatakam', text: 'Chidananda Rupah Shivoham Shivoham', devanagari: 'चिदानन्दरूपः शिवोऽहं शिवोऽहम्' },
+    { type: 'Mahavakya', text: 'Aham Brahmasmi Adi Shankaracharya', devanagari: 'अहं ब्रह्मास्मि' }
+  ],
+  varkari_saints: [
+    { type: 'Abhanga', text: 'Vitthal Vitthal Gyanba Tukaram Sant Dnyaneshwar', devanagari: 'विठ्ठल विठ्ठल · ज्ञानबा तुकाराम' }
   ]
 };
 

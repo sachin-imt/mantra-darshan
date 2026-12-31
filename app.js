@@ -8,11 +8,11 @@
  *    after the 5–10s window or immediately upon a confident match.
  */
 
-import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=34';
-import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=34';
-import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=34';
-import { getPopularPrayerForDeity } from './prayer-library.js?v=34';
-import { startSacredDrone, stopSacredDrone } from './ambient-drone.js?v=34';
+import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=35';
+import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=35';
+import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=35';
+import { getPopularPrayerForDeity } from './prayer-library.js?v=35';
+import { startSacredDrone, stopSacredDrone } from './ambient-drone.js?v=35';
 import {
   getAllCustomImages,
   addCustomImage,
@@ -21,7 +21,7 @@ import {
   clearAllCustomData,
   readImageFileAsDataUrl
 } from './storage.js';
-import { fetchPublicDomainImages, generateSacredYantraDataUri } from './gallery.js?v=34';
+import { fetchPublicDomainImages, generateSacredYantraDataUri } from './gallery.js?v=35';
 
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -139,6 +139,7 @@ const els = {
   darshanName: el('darshan-deity-name'),
   darshanSanskrit: el('darshan-sanskrit'),
   darshanMantra: el('darshan-mantra'),
+  darshanVizCue: el('darshan-viz-cue'),
   dockMantraNative: el('dock-mantra-native'),
   dockMantraEn: el('dock-mantra-en'),
   darshanCaption: el('darshan-caption'),
@@ -393,7 +394,8 @@ function renderRepoTabs() {
     bhairav: state.allDeities.filter((d) => d.category === 'bhairav').length,
     navagraha: state.allDeities.filter((d) => d.category === 'navagraha').length,
     buddhist: state.allDeities.filter((d) => d.category === 'buddhist').length,
-    sikh: state.allDeities.filter((d) => d.category === 'sikh').length
+    sikh: state.allDeities.filter((d) => d.category === 'sikh').length,
+    saints: state.allDeities.filter((d) => d.category === 'saints').length
   };
 
   els.repoTabs.innerHTML = CATEGORIES.map(
@@ -417,7 +419,8 @@ const RELIGION_GROUPS = [
   { id: 'bhairav', label: 'Bhairav Tradition' },
   { id: 'navagraha', label: 'Navagraha — All 9 Planets (incl. Guru)' },
   { id: 'buddhist', label: 'Buddhism & Tibetan Deities' },
-  { id: 'sikh', label: 'Sikhism — Gurbani & Shabads' }
+  { id: 'sikh', label: 'Sikhism — Gurbani & Shabads' },
+  { id: 'saints', label: 'Saints & Sages (Dhyana Archetypes)' }
 ];
 
 function renderDeityCardHtml(d) {
@@ -1018,8 +1021,9 @@ async function classifyClipWithGemini(blob) {
     '- "Namamisha Mishana Nirvana Rupam" / "Om Tryambakam Yajamahe" / "Om Jai Shiv Omkara" => shiva',
     '- "Ik Onkar Satnam" / "Waheguru" => waheguru; "Dhan Guru Nanak" => guru_nanak; "Deh Shiva Bar Mohe Ehai" => guru_gobind_singh',
     '- "Om Bhairavaya Namah" / "Om Kaal Bhairavaya Namah" => kaal_bhairav; "Batukaya" => batuk_bhairav; "Swarna Akarshana" => swarna_bhairav',
-    'If the audio is silence, unrelated speech, or matches none of the deities, set deityId to null.',
-    'Return ONLY valid JSON: {"deityId": string|null, "transcript": string, "confidence": number (0-100)}.',
+    'If the audio is silence, unrelated speech, or matches none of the deities/saints, set deityId to null.',
+    'If the user asks about a lesser-known regional saint not in the list, map to the closest archetype (devotion/service -> neem_karoli_baba or sai_baba; Advaita -> ramana_maharshi or adi_shankaracharya) and set "mapped_from_alias": true.',
+    'Return ONLY valid JSON: {"deityId": string|null, "transcript": string, "confidence": number (0-100), "mapped_from_alias": boolean, "visualization_cue": "1 concise calm Hindi Devanagari sensory cue under 20 words", "breath_or_mantra": "short anchor phrase"}.',
     '',
     'Catalog:',
     catalog
@@ -1335,7 +1339,7 @@ async function finishListeningWindow() {
         const conf = parsed.deityId
           ? Math.max(75, Math.min(99, Number(parsed.confidence) || 95))
           : (textMatch?.confidence || 90);
-        openDarshan(matched, conf, textMatch?.matchedMantra || null, state.transcript);
+        openDarshan(matched, conf, textMatch?.matchedMantra || null, state.transcript, parsed.visualization_cue || '', parsed.breath_or_mantra || '');
       } else {
         const d = parsed.diag;
         const diagNote = d
@@ -1431,7 +1435,7 @@ function pickLocalizedScriptMantra(deity, matchedMantra) {
   return candidates.find(hasDevanagari) || candidates[0];
 }
 
-async function openDarshan(deity, confidence, matchedMantra = null, heardText = '') {
+async function openDarshan(deity, confidence, matchedMantra = null, heardText = '', vizCueOverride = '', breathAnchorOverride = '') {
   stopMicrophoneCompletely();
   stopSlideshow();
 
@@ -1448,10 +1452,15 @@ async function openDarshan(deity, confidence, matchedMantra = null, heardText = 
   if (els.darshanTradition) els.darshanTradition.textContent = '';
   const nativeScript = pickLocalizedScriptMantra(deity, matchedMantra);
   const englishMantra = matchedMantra?.text || deity.primaryMantra;
+  const vizCue = (vizCueOverride || deity.visualizationCue || '').trim();
   els.darshanName.textContent = deity.name;
   els.darshanSanskrit.textContent = nativeScript;
   els.darshanMantra.textContent = englishMantra;
-  if (els.dockMantraNative) els.dockMantraNative.textContent = nativeScript;
+  if (els.darshanVizCue) {
+    els.darshanVizCue.textContent = vizCue;
+    els.darshanVizCue.classList.toggle('hidden', !vizCue);
+  }
+  if (els.dockMantraNative) els.dockMantraNative.textContent = breathAnchorOverride || nativeScript;
   if (els.dockMantraEn) els.dockMantraEn.textContent = englishMantra;
   if (els.darshanMatchBadge) els.darshanMatchBadge.classList.add('hidden');
 
@@ -2125,7 +2134,7 @@ function wireEvents() {
     const deity = {
       id,
       category,
-      tradition: category === 'buddhist' ? 'Tibetan / Buddhist' : category === 'sikh' ? 'Sikh / Gurbani' : category === 'navagraha' ? 'Navagraha' : 'Custom',
+      tradition: category === 'buddhist' ? 'Tibetan / Buddhist' : category === 'sikh' ? 'Sikh / Gurbani' : category === 'saints' ? 'Saint & Sage' : category === 'navagraha' ? 'Navagraha' : 'Custom',
       name,
       sanskritName: name,
       primaryMantra: mantra,
@@ -2225,7 +2234,7 @@ async function init() {
   }
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=34').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=35').then((reg) => {
       reg.update().catch(() => {});
     }).catch(() => {});
   }

@@ -20,7 +20,8 @@ export const CATEGORIES = [
   { id: 'bhairav', label: 'Bhairav' },
   { id: 'navagraha', label: 'Navagraha' },
   { id: 'buddhist', label: 'Buddhist / Tibetan' },
-  { id: 'sikh', label: 'Sikh / Gurbani' }
+  { id: 'sikh', label: 'Sikh / Gurbani' },
+  { id: 'saints', label: 'Saints & Sages' }
 ];
 
 export const BUILTIN_DEITIES = [
@@ -1296,6 +1297,305 @@ export const BUILTIN_DEITIES = [
       { word: 'sarbat', weight: 14 }, { word: 'chardi', weight: 13 }, { word: 'patshahian', weight: 14 },
       { word: 'bhanjani', weight: 13 }, { word: 'meetha', weight: 9 }, { word: 'aukhi', weight: 13 },
       { word: 'ਗੁਰਬਾਣੀ', weight: 15 }, { word: 'अरदास', weight: 14 }
+    ]
+  },
+
+  // =========================================================================
+  // SAINTS & SAGES — VOICE-TO-DHYANA ARCHETYPES (12)
+  // =========================================================================
+  {
+    id: 'vivekananda',
+    category: 'saints',
+    tradition: 'Saint & Sage',
+    name: 'Swami Vivekananda',
+    sanskritName: 'स्वामी विवेकानन्द',
+    primaryMantra: 'Strength is Life · Uttishthat Jagrata',
+    devanagariMantra: 'उत्तिष्ठत जाग्रत प्राप्य वरान्निबोधत',
+    visualizationCue: 'आँखें बंद करें; भगवा वस्त्रों में तेजस्वी, शांत और अडिग मुद्रा में विवेकानन्द जी का ध्यान करें।',
+    breathOrMantra: 'उत्तिष्ठत जाग्रत — शक्ति मेरे भीतर है',
+    accent: '#d97828',
+    yantra: 'sun',
+    wikiQuery: 'Swami Vivekananda portrait',
+    sampleChants: ['Swami Vivekananda', 'Uttishthat Jagrata', 'Strength and Fearlessness'],
+    images: [],
+    phrases: [
+      'swami vivekananda', 'vivekananda', 'vivekanand', 'uttishthat jagrata',
+      'arise awake', 'karma yoga', 'inner strength', 'fearless', 'narendranath'
+    ],
+    keywords: [
+      { word: 'vivekananda', weight: 15 }, { word: 'vivekanand', weight: 15 }, { word: 'uttishthat', weight: 14 },
+      { word: 'jagrata', weight: 12 }, { word: 'swamiji', weight: 9 }, { word: 'karmayoga', weight: 12 },
+      { word: 'strength', weight: 9 }, { word: 'fearlessness', weight: 11 }, { word: 'courage', weight: 9 },
+      { word: 'विवेकानन्द', weight: 15 }, { word: 'विवेकानंद', weight: 15 }
+    ]
+  },
+  {
+    id: 'yogananda',
+    category: 'saints',
+    tradition: 'Saint & Sage',
+    name: 'Paramahansa Yogananda',
+    sanskritName: 'परमहंस योगानन्द',
+    primaryMantra: 'Aum Guru · Kriya Inner Light',
+    devanagariMantra: 'ॐ गुरु · अन्तर्ज्योति ध्यान',
+    visualizationCue: 'आज्ञा चक्र पर सुनहरी रोशनी देखें; मुस्कुराते शांत योगानन्द जी के साथ गहरी साँस लें।',
+    breathOrMantra: 'ॐ — भीतर शांत प्रकाश है',
+    accent: '#e8b954',
+    yantra: 'lotus',
+    wikiQuery: 'Paramahansa Yogananda portrait',
+    sampleChants: ['Paramahansa Yogananda', 'Kriya Yoga', 'Inner Light Meditation'],
+    images: [],
+    phrases: [
+      'paramahansa yogananda', 'yogananda', 'yoganand', 'kriya yoga', 'kriya',
+      'inner light', 'ajna chakra', 'autobiography of a yogi', 'lahiri mahasaya', 'yukteswar'
+    ],
+    keywords: [
+      { word: 'yogananda', weight: 15 }, { word: 'yoganand', weight: 15 }, { word: 'paramahansa', weight: 12 },
+      { word: 'kriya', weight: 13 }, { word: 'lahiri', weight: 11 }, { word: 'yukteswar', weight: 12 },
+      { word: 'योगानन्द', weight: 15 }, { word: 'योगानंद', weight: 15 }
+    ]
+  },
+  {
+    id: 'ramana_maharshi',
+    category: 'saints',
+    tradition: 'Saint & Sage',
+    name: 'Sri Ramana Maharshi',
+    sanskritName: 'श्री रमण महर्षि',
+    primaryMantra: 'Who Am I? · Arunachala Stillness',
+    devanagariMantra: 'कोऽहम् · अरुणाचल शान्ति',
+    visualizationCue: 'अरुणाचल पहाड़ी की शांति में, रमण महर्षि की स्थिर करुणामयी दृष्टि में मन को विलीन करें।',
+    breathOrMantra: 'मैं कौन हूँ — मौन में ठहरें',
+    accent: '#c9a66b',
+    yantra: 'mandala',
+    wikiQuery: 'Ramana Maharshi portrait',
+    sampleChants: ['Ramana Maharshi', 'Who Am I', 'Arunachala Shiva'],
+    images: [],
+    phrases: [
+      'ramana maharshi', 'sri ramana', 'raman maharshi', 'who am i', 'koham',
+      'arunachala', 'self inquiry', 'stillness', 'nisargadatta', 'advaita silence'
+    ],
+    keywords: [
+      { word: 'ramana', weight: 15 }, { word: 'maharshi', weight: 13 }, { word: 'arunachala', weight: 14 },
+      { word: 'koham', weight: 14 }, { word: 'stillness', weight: 10 }, { word: 'nisargadatta', weight: 13 },
+      { word: 'रमण', weight: 14 }, { word: 'महर्षि', weight: 12 }
+    ]
+  },
+  {
+    id: 'neem_karoli_baba',
+    category: 'saints',
+    tradition: 'Saint & Sage',
+    name: 'Neem Karoli Baba',
+    sanskritName: 'नीम करोली बाबा',
+    primaryMantra: 'Ram Ram · Sub Ek',
+    devanagariMantra: 'राम राम · सब एक',
+    visualizationCue: 'कंबल ओढ़े, कोमल मुस्कान लिए नीम करोली बाबा की करुणामयी कृपा को हृदय में अनुभव करें।',
+    breathOrMantra: 'राम राम — सब एक है',
+    accent: '#e08d42',
+    yantra: 'lotus',
+    wikiQuery: 'Neem Karoli Baba Kainchi Dham',
+    sampleChants: ['Neem Karoli Baba', 'Maharajji', 'Ram Ram Sub Ek'],
+    images: [],
+    phrases: [
+      'neem karoli baba', 'neeb karori baba', 'neem karoli', 'maharajji', 'maharaj ji',
+      'kainchi dham', 'sub ek', 'kambal wale baba', 'hanuman grace'
+    ],
+    keywords: [
+      { word: 'karoli', weight: 15 }, { word: 'karori', weight: 15 }, { word: 'neem', weight: 11 },
+      { word: 'kainchi', weight: 14 }, { word: 'maharajji', weight: 15 }, { word: 'blanket', weight: 10 },
+      { word: 'नीम', weight: 12 }, { word: 'करोली', weight: 15 }
+    ]
+  },
+  {
+    id: 'anandamayi_ma',
+    category: 'saints',
+    tradition: 'Saint & Sage',
+    name: 'Anandamayi Ma',
+    sanskritName: 'श्री आनन्दमयी माँ',
+    primaryMantra: 'Om · Quiet Surrender & Peace',
+    devanagariMantra: 'ॐ · सहज समर्पण और शान्ति',
+    visualizationCue: 'श्वेत वस्त्रों में, निश्छल मुस्कान लिए आनन्दमयी माँ की शांत छाया में स्वयं को समर्पित करें।',
+    breathOrMantra: 'हर साँस में समर्पण और शान्ति',
+    accent: '#ece4d8',
+    yantra: 'lotus',
+    wikiQuery: 'Anandamayi Ma portrait',
+    sampleChants: ['Anandamayi Ma', 'Quiet Peace and Surrender'],
+    images: [],
+    phrases: [
+      'anandamayi ma', 'anandamayi maa', 'anandmayi ma', 'anandamayi',
+      'quiet peace', 'complete surrender', 'sarada devi'
+    ],
+    keywords: [
+      { word: 'anandamayi', weight: 15 }, { word: 'anandmayi', weight: 15 }, { word: 'surrender', weight: 10 },
+      { word: 'sarada', weight: 11 }, { word: 'आनन्दमयी', weight: 15 }, { word: 'आनंदमयी', weight: 15 }
+    ]
+  },
+  {
+    id: 'ramakrishna',
+    category: 'saints',
+    tradition: 'Saint & Sage',
+    name: 'Ramakrishna Paramahansa',
+    sanskritName: 'श्री रामकृष्ण परमहंस',
+    primaryMantra: 'Om Shri Ramakrishnaya Namaha',
+    devanagariMantra: 'ॐ श्री रामकृष्णाय नमः',
+    visualizationCue: 'दक्षिणेश्वर के शांत आँगन में, भाव-समाधि में लीन श्री रामकृष्ण की स्नेहिल मुस्कान देखें।',
+    breathOrMantra: 'माँ — सर्वत्र एक ही ईश्वर है',
+    accent: '#e3964f',
+    yantra: 'mandala',
+    wikiQuery: 'Ramakrishna Paramahansa portrait',
+    sampleChants: ['Ramakrishna Paramahansa', 'Om Shri Ramakrishnaya Namaha'],
+    images: [],
+    phrases: [
+      'ramakrishna paramahansa', 'shri ramakrishna', 'ramakrishna', 'dakshineshwar',
+      'thakur ramakrishna', 'joto mot toto poth', 'samadhi harmony'
+    ],
+    keywords: [
+      { word: 'ramakrishna', weight: 15 }, { word: 'ramakrishnaya', weight: 15 }, { word: 'dakshineshwar', weight: 14 },
+      { word: 'samadhi', weight: 11 }, { word: 'रामकृष्ण', weight: 15 }
+    ]
+  },
+  {
+    id: 'sai_baba',
+    category: 'saints',
+    tradition: 'Saint & Sage',
+    name: 'Shirdi Sai Baba',
+    sanskritName: 'शिरडी साईं बाबा',
+    primaryMantra: 'Om Sai Ram · Sabka Malik Ek',
+    devanagariMantra: 'ॐ साईं राम · सबका मालिक एक',
+    visualizationCue: 'धूनी की हल्की ऊष्मा और सुगंध में, आशीर्वाद देते हुए शिरडी साईं बाबा का कोमल रूप देखें।',
+    breathOrMantra: 'ॐ साईं राम — सबका मालिक एक',
+    accent: '#df9c4a',
+    yantra: 'sun',
+    wikiQuery: 'Shirdi Sai Baba portrait',
+    sampleChants: ['Om Sai Ram', 'Sabka Malik Ek', 'Shirdi Sai Baba'],
+    images: [],
+    phrases: [
+      'om sai ram', 'sai ram', 'shirdi sai baba', 'sai baba', 'sabka malik ek',
+      'shraddha saburi', 'dhuni', 'om sai nathaya namaha', 'साईं राम', 'शिरडी साईं'
+    ],
+    keywords: [
+      { word: 'sai', weight: 13 }, { word: 'shirdi', weight: 14 }, { word: 'dhuni', weight: 13 },
+      { word: 'saburi', weight: 14 }, { word: 'shraddha', weight: 11 }, { word: 'sainath', weight: 14 },
+      { word: 'साईं', weight: 14 }, { word: 'शिरडी', weight: 14 }
+    ]
+  },
+  {
+    id: 'tulsidas',
+    category: 'saints',
+    tradition: 'Saint & Sage',
+    name: 'Goswami Tulsidas',
+    sanskritName: 'गोस्वामी तुलसीदास',
+    primaryMantra: 'Shri Ram Jai Ram Jai Jai Ram',
+    devanagariMantra: 'श्री राम जय राम जय जय राम',
+    visualizationCue: 'गंगा तट पर दीप की लौ में, भक्ति-भाव से रामचरितमानस लिखते तुलसीदास जी को निहारें।',
+    breathOrMantra: 'सीता राम — हृदय में भक्ति',
+    accent: '#e08b3c',
+    yantra: 'lotus',
+    wikiQuery: 'Goswami Tulsidas painting',
+    sampleChants: ['Goswami Tulsidas', 'Tulsidas Ji', 'Ramcharitmanas'],
+    images: [],
+    phrases: [
+      'goswami tulsidas', 'tulsidas', 'tulsi das', 'ramcharitmanas', 'tulsidas ji'
+    ],
+    keywords: [
+      { word: 'tulsidas', weight: 15 }, { word: 'ramcharitmanas', weight: 14 }, { word: 'goswami', weight: 11 },
+      { word: 'तुलसीदास', weight: 15 }
+    ]
+  },
+  {
+    id: 'kabir',
+    category: 'saints',
+    tradition: 'Saint & Sage',
+    name: 'Sant Kabir Das',
+    sanskritName: 'सन्त कबीर दास',
+    primaryMantra: 'Sahaj Samadhi · Direct Truth',
+    devanagariMantra: 'सहज समाधि · सत्य भीतर है',
+    visualizationCue: 'करघे की लय जैसी शांत साँस में, निर्मल और निरहंकार कबीर की सहज उपस्थिति अनुभव करें।',
+    breathOrMantra: 'सब कुछ भीतर ही है — सहज रहें',
+    accent: '#cfa86e',
+    yantra: 'mandala',
+    wikiQuery: 'Kabir saint Indian painting',
+    sampleChants: ['Sant Kabir Das', 'Kabir Ke Dohe', 'Ego Release'],
+    images: [],
+    phrases: [
+      'sant kabir', 'kabir das', 'kabir', 'kabir ke dohe', 'dohe', 'ego release', 'direct truth', 'ravidas', 'raidas'
+    ],
+    keywords: [
+      { word: 'kabir', weight: 15 }, { word: 'dohe', weight: 12 }, { word: 'ravidas', weight: 12 },
+      { word: 'raidas', weight: 12 }, { word: 'कबीर', weight: 15 }
+    ]
+  },
+  {
+    id: 'meerabai',
+    category: 'saints',
+    tradition: 'Saint & Sage',
+    name: 'Sant Meerabai',
+    sanskritName: 'सन्त मीराबाई',
+    primaryMantra: 'Mere To Giridhar Gopal',
+    devanagariMantra: 'मेरे तो गिरिधर गोपाल दूसरा न कोई',
+    visualizationCue: 'चाँदनी रात में एकतारे के कोमल स्वर संग, प्रेममग्न मीराबाई की भक्ति को हृदय में महसूस करें।',
+    breathOrMantra: 'राधे कृष्ण — प्रेम और समर्पण',
+    accent: '#8da9d4',
+    yantra: 'moon',
+    wikiQuery: 'Mirabai painting Indian art',
+    sampleChants: ['Meerabai', 'Mirabai', 'Mere To Giridhar Gopal'],
+    images: [],
+    phrases: [
+      'meerabai', 'mirabai', 'meera bai', 'mira bai', 'mere to giridhar gopal',
+      'payo ji maine ram ratan dhan payo', 'devotional longing'
+    ],
+    keywords: [
+      { word: 'meerabai', weight: 15 }, { word: 'mirabai', weight: 15 }, { word: 'meera', weight: 12 },
+      { word: 'mira', weight: 11 }, { word: 'मीराबाई', weight: 15 }, { word: 'मीरा', weight: 13 }
+    ]
+  },
+  {
+    id: 'adi_shankaracharya',
+    category: 'saints',
+    tradition: 'Saint & Sage',
+    name: 'Adi Shankaracharya',
+    sanskritName: 'आदि शङ्कराचार्य',
+    primaryMantra: 'Chidananda Rupah Shivoham Shivoham',
+    devanagariMantra: 'चिदानन्दरूपः शिवोऽहं शिवोऽहम्',
+    visualizationCue: 'श्वेत प्रकाश से घिरे, शांत और प्रखर ज्ञानी आदि शङ्कराचार्य के निर्मल स्वरूप का ध्यान करें।',
+    breathOrMantra: 'शिवोऽहम् — मैं शुद्ध चैतन्य हूँ',
+    accent: '#e6c57a',
+    yantra: 'sriyantra',
+    wikiQuery: 'Adi Shankaracharya painting',
+    sampleChants: ['Adi Shankaracharya', 'Nirvana Shatakam', 'Shivoham Shivoham'],
+    images: [],
+    phrases: [
+      'adi shankaracharya', 'shankaracharya', 'shankara', 'shivoham', 'chidananda rupah',
+      'nirvana shatakam', 'mano buddhi ahankara', 'advaita vedanta', 'aham brahmasmi'
+    ],
+    keywords: [
+      { word: 'shankaracharya', weight: 15 }, { word: 'shivoham', weight: 15 }, { word: 'chidananda', weight: 14 },
+      { word: 'advaita', weight: 13 }, { word: 'brahmasmi', weight: 14 }, { word: 'शंकराचार्य', weight: 15 },
+      { word: 'शिवोहम्', weight: 15 }
+    ]
+  },
+  {
+    id: 'varkari_saints',
+    category: 'saints',
+    tradition: 'Saint & Sage',
+    name: 'Sant Dnyaneshwar & Tukaram',
+    sanskritName: 'सन्त ज्ञानेश्वर एवं तुकाराम',
+    primaryMantra: 'Jai Jai Ram Krishna Hari · Vitthal',
+    devanagariMantra: 'विठ्ठल विठ्ठल · ज्ञानबा तुकाराम',
+    visualizationCue: 'पंढरपुर के शांत आकाश तले, ताल-मृदंग की गूँज संग विट्ठल भक्ति में लीन संतों को देखें।',
+    breathOrMantra: 'विठ्ठल विठ्ठल — सरल प्रेम और सेवा',
+    accent: '#d89d4e',
+    yantra: 'lotus',
+    wikiQuery: 'Sant Tukaram Dnyaneshwar Vitthal',
+    sampleChants: ['Sant Tukaram', 'Sant Dnyaneshwar', 'Vitthal Vitthal', 'Gyanba Tukaram'],
+    images: [],
+    phrases: [
+      'sant tukaram', 'sant dnyaneshwar', 'dnyaneshwar', 'jnaneshwar', 'tukaram',
+      'vitthal vitthal', 'pandharpur', 'abhanga', 'gyanba tukaram', 'varkari', 'namdev', 'eknath'
+    ],
+    keywords: [
+      { word: 'tukaram', weight: 15 }, { word: 'dnyaneshwar', weight: 15 }, { word: 'jnaneshwar', weight: 15 },
+      { word: 'vitthal', weight: 14 }, { word: 'pandharpur', weight: 14 }, { word: 'abhanga', weight: 14 },
+      { word: 'varkari', weight: 14 }, { word: 'namdev', weight: 12 }, { word: 'eknath', weight: 12 },
+      { word: 'तुकाराम', weight: 15 }, { word: 'ज्ञानेश्वर', weight: 15 }, { word: 'विठ्ठल', weight: 14 }
     ]
   }
 ];

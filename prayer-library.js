@@ -710,6 +710,82 @@ Tere Bhane Sarbat Da Bhala`,
 ਹਰਿ ਨਾਮੁ ਪਦਾਰਥੁ ਨਾਨਕੁ ਮਾਂਗੈ ॥
 ਨਾਨਕ ਨਾਮ ਚੜ੍ਹਦੀ ਕਲਾ
 ਤੇਰੇ ਭਾਣੇ ਸਰਬੱਤ ਦਾ ਭਲਾ ॥`
+  },
+  adi_shankaracharya: {
+    title: 'Nirvana Shatakam (Shivoham)',
+    nativeTitle: 'निर्वाण षटकम् (शिवोऽहम्)',
+    nativeLangLabel: 'संस्कृत / हिंदी',
+    en: `Mano Buddhi Ahankara Chittani Naham
+Na Cha Shrotra Jihve Na Cha Ghrana Netre
+Na Cha Vyoma Bhumir Na Tejo Na Vayuh
+Chidananda Rupah Shivoham Shivoham
+
+Na Punyam Na Papam Na Saukhyam Na Duhkham
+Na Mantro Na Tirtham Na Veda Na Yajnah
+Aham Bhojanam Naiva Bhojyam Na Bhokta
+Chidananda Rupah Shivoham Shivoham`,
+    native: `मनोबुद्ध्यहंकारचित्तानि नाहं
+न च श्रोत्रजिह्वे न च घ्राणनेत्रे।
+न च व्योम भूमिर्न तेजो न वायुः
+चिदानन्दरूपः शिवोऽहं शिवोऽहम्॥
+
+न पुण्यं न पापं न सौख्यं न दुःखं
+न मन्त्रो न तीर्थं न वेदा न यज्ञाः।
+अहं भोजनं नैव भोज्यं न भोक्ता
+चिदानन्दरूपः शिवोऽहं शिवोऽहम्॥`
+  },
+  sai_baba: {
+    title: 'Shirdi Sai Invocation',
+    nativeTitle: 'शिरडी साईं प्रार्थना',
+    nativeLangLabel: 'हिंदी',
+    en: `Om Sai Ram
+Sabka Malik Ek
+Shraddha aur Saburi
+
+Om Sai Namo Namah
+Shri Sai Namo Namah
+Jai Jai Sai Namo Namah
+Sadguru Sai Namo Namah`,
+    native: `ॐ साईं राम
+सबका मालिक एक
+श्रद्धा और सबूरी
+
+ॐ साईं नमो नमः
+श्री साईं नमो नमः
+जय जय साईं नमो नमः
+सद्गुरु साईं नमो नमः॥`
+  },
+  neem_karoli_baba: {
+    title: 'Ram Ram — Grace Anchor',
+    nativeTitle: 'नीम करोली बाबा — राम राम',
+    nativeLangLabel: 'हिंदी',
+    en: `Ram Ram
+Sub Ek
+
+Close your eyes gently and rest in warm unconditional grace.
+Let every breath softly repeat:
+Ram Ram — Sub Ek.`,
+    native: `राम राम
+सब एक
+
+आँखें कोमलता से बंद करें और निश्छल कृपा में विश्राम करें।
+हर श्वास के साथ सहज भाव से जपें:
+राम राम — सब एक॥`
+  },
+  meerabai: {
+    title: 'Mere To Giridhar Gopal',
+    nativeTitle: 'मेरे तो गिरिधर गोपाल',
+    nativeLangLabel: 'हिंदी',
+    en: `Mere To Giridhar Gopal, Doosra Na Koi
+Jake Sir Mor Mukut, Mero Pati Soi
+
+Sadhu Sang Baithi Baithi, Lok Laj Khoi
+Ansuvan Jal Seench Seench, Prem Bel Boi`,
+    native: `मेरे तो गिरिधर गोपाल, दूसरा न कोई।
+जाके सिर मोर मुकुट, मेरो पति सोई॥
+
+साधु संग बैठि बैठि, लोक लाज खोई।
+अँसुवन जल सींचि सींचि, प्रेम बेल बोई॥`
   }
 };
 

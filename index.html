@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
   <link rel="apple-touch-icon" href="./assets/icons/icon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=34" />
+  <link rel="stylesheet" href="./styles.css?v=35" />
 </head>
 <body>
   <div id="app" class="app" data-view="home">
@@ -86,7 +86,7 @@
           <img src="./assets/icons/icon.svg" alt="" class="brand-icon" />
           <div>
             <div class="brand-title">Mantra Darshan</div>
-            <div class="brand-sub">48 Deities · v34</div>
+            <div class="brand-sub">60 Deities &amp; Sages · v35</div>
           </div>
         </div>
         <div class="top-actions">
@@ -194,7 +194,7 @@
         <div class="listen-actions">
           <button id="btn-recognize-now" class="gold-btn">Match Now</button>
           <button id="btn-retry-listen" class="ghost-btn hidden">Listen Again</button>
-          <button id="btn-pick-from-listen" class="ghost-btn">Browse All 48</button>
+          <button id="btn-pick-from-listen" class="ghost-btn">Browse All 60</button>
         </div>
       </main>
     </section>
@@ -233,6 +233,7 @@
               <h1 id="darshan-deity-name" class="darshan-name">Lord Hanuman</h1>
               <div id="darshan-sanskrit" class="darshan-sanskrit">ॐ श्री हनुमते नमः</div>
               <div id="darshan-mantra" class="darshan-mantra">Om Shri Hanumate Namaha</div>
+              <div id="darshan-viz-cue" class="darshan-viz-cue hidden"></div>
               <button type="button" id="btn-open-prayer-link" class="prayer-inline-link">Read Prayer</button>
               <div id="darshan-caption" class="darshan-caption"></div>
             </div>
@@ -325,7 +326,7 @@
         <div class="sheet-header">
           <div>
             <h2>Deity Repository</h2>
-            <p class="sheet-sub">Hindu · Bhairav · Navagraha · Buddhist · Sikh / Gurbani</p>
+            <p class="sheet-sub">Hindu · Bhairav · Navagraha · Buddhist · Sikh · Saints &amp; Sages</p>
           </div>
           <button id="btn-close-repo" class="icon-btn" aria-label="Close repository">✕</button>
         </div>
@@ -379,6 +380,7 @@
               <option value="navagraha">Navagraha</option>
               <option value="buddhist">Tibetan / Buddhist</option>
               <option value="sikh">Sikh / Gurbani</option>
+              <option value="saints">Saints &amp; Sages</option>
             </select>
           </label>
           <label class="field">
@@ -523,6 +525,6 @@
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   </div>
 
-  <script type="module" src="./app.js?v=34"></script>
+  <script type="module" src="./app.js?v=35"></script>
 </body>
 </html>

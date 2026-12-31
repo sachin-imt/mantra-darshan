@@ -929,6 +929,15 @@ html, body {
   color: var(--text-dim);
   margin-top: 2px;
 }
+.darshan-viz-cue {
+  font-family: var(--serif);
+  font-size: 13px;
+  line-height: 1.45;
+  color: rgba(252, 232, 186, 0.86);
+  margin-top: 6px;
+  max-width: 48ch;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.8);
+}
 .darshan-caption {
   font-size: 11px;
   color: var(--text-muted);
