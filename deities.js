@@ -305,6 +305,9 @@ export const BUILTIN_DEITIES = [
     sampleChants: ['Om Namo Narayanaya', 'Om Vishnave Namaha', 'Shantakaram Bhujagashayanam'],
     images: [
       { src: './assets/deities/vishnu_upload_1.jpg?v=24', caption: 'Seated on Sheshanaga', attribution: 'Uploaded Artwork' },
+      { src: './assets/deities/vishnu_upload_3.jpg?v=31', caption: 'Cosmic Ocean Sheshanaga', attribution: 'Uploaded Artwork' },
+      { src: './assets/deities/vishnu_upload_4.jpg?v=31', caption: 'Adored by Sages in Vaikuntha', attribution: 'Uploaded Artwork' },
+      { src: './assets/deities/vishnu_upload_2.jpg?v=31', caption: 'Standing with Chakra & Shankha', attribution: 'Uploaded Artwork' },
       { src: './assets/deities/vishnu_1.jpg?v=24', caption: 'Sheshanaga Cosmic Sanctuary', attribution: 'Uploaded Artwork' }
     ],
     phrases: [
@@ -562,6 +565,11 @@ export const BUILTIN_DEITIES = [
     sampleChants: ['Om Kaal Bhairavaya Namaha', 'Kalabhairava Ashtakam', 'Om Hreem Bhairavaya Namaha'],
     images: [
       { src: './assets/deities/kaal_bhairav_drive_1.jpg?v=24', caption: 'Cosmic Protector with Shvan', attribution: 'From Your Drive' },
+      { src: './assets/deities/kaal_bhairav_upload_4.jpg?v=31', caption: 'Flaming Sanctum Guardian', attribution: 'Uploaded Artwork' },
+      { src: './assets/deities/kaal_bhairav_upload_5.jpg?v=31', caption: 'Fierce Four-Armed Protector', attribution: 'Uploaded Artwork' },
+      { src: './assets/deities/kaal_bhairav_upload_2.jpg?v=31', caption: 'Before the Sacred Lingam', attribution: 'Uploaded Artwork' },
+      { src: './assets/deities/kaal_bhairav_upload_1.jpg?v=31', caption: 'Seated with Trishul & Skull Garland', attribution: 'Uploaded Artwork' },
+      { src: './assets/deities/kaal_bhairav_upload_3.jpg?v=31', caption: 'With Shvan & Golden Halo', attribution: 'Uploaded Artwork' },
       { src: './assets/deities/kaal_bhairav_1.jpg?v=24', caption: 'Seated in Temple Sanctuary Glow', attribution: 'Bundled Devotional Art' }
     ],
     phrases: [
@@ -594,6 +602,8 @@ export const BUILTIN_DEITIES = [
     sampleChants: ['Om Hreem Batukaya Apad Uddharanaya', 'Om Batuk Bhairavaya Namaha'],
     images: [
       { src: './assets/deities/batuk_bhairav_drive_1.jpg?v=24', caption: 'Youthful Protector with Damaru', attribution: 'From Your Drive' },
+      { src: './assets/deities/batuk_bhairav_upload_2.jpg?v=31', caption: 'Child Form in the Himalayas', attribution: 'Uploaded Artwork' },
+      { src: './assets/deities/batuk_bhairav_upload_1.jpg?v=31', caption: 'Golden Fire Arch & Shvan', attribution: 'Uploaded Artwork' },
       { src: './assets/deities/batuk_bhairav_1.jpg?v=24', caption: 'Calm Protective Presence', attribution: 'Bundled Devotional Art' }
     ],
     phrases: [
@@ -647,7 +657,10 @@ export const BUILTIN_DEITIES = [
     sampleChants: ['Om Ghrini Suryaya Namaha', 'Om Suryaya Namaha', 'Om Hraam Hreem Hraum Sah Suryaya Namaha'],
     images: [
       { src: './assets/deities/surya_1.jpg?v=24', caption: 'Radiant Dawn Halo', attribution: 'Bundled Devotional Art' },
-      { src: './assets/deities/surya_2.jpg?v=24', caption: 'Golden Rays Over Clouds', attribution: 'Bundled Devotional Art' }
+      { src: './assets/deities/surya_2.jpg?v=24', caption: 'Golden Rays Over Clouds', attribution: 'Bundled Devotional Art' },
+      { src: './assets/deities/surya_upload_2.jpg?v=31', caption: 'Chariot of Fiery Dawn Horses', attribution: 'Uploaded Artwork' },
+      { src: './assets/deities/surya_upload_1.jpg?v=31', caption: 'Seven White Horses Chariot', attribution: 'Uploaded Artwork' },
+      { src: './assets/deities/surya_upload_3.jpg?v=31', caption: 'Golden Sun Chariot', attribution: 'Uploaded Artwork' }
     ],
     phrases: [
       'hram hreem hraum sah suryaya', 'om ghrini suryaya', 'ghrini suryaya namaha',
@@ -858,6 +871,9 @@ export const BUILTIN_DEITIES = [
     sampleChants: ['Om Rang Rahave Namaha', 'Om Ram Rahave Namaha', 'Om Bhram Bhreem Bhraum Sah Rahave Namaha'],
     images: [
       { src: './assets/deities/rahu_drive_1.jpg?v=24', caption: 'Serpent Throne & Cosmic Sky', attribution: 'From Your Drive' },
+      { src: './assets/deities/rahu_upload_3.jpg?v=31', caption: 'Golden Aura Serpent Form', attribution: 'Uploaded Artwork' },
+      { src: './assets/deities/rahu_upload_1.jpg?v=31', caption: 'Beneath the Stormy Moon', attribution: 'Uploaded Artwork' },
+      { src: './assets/deities/rahu_upload_2.jpg?v=31', caption: 'Lion & Golden Mandala Throne', attribution: 'Uploaded Artwork' },
       { src: './assets/deities/rahu_1.jpg?v=24', caption: 'Beneath the Shadowed Moon', attribution: 'Bundled Devotional Art' },
       { src: './assets/deities/rahu_2.jpg?v=24', caption: 'Deep Indigo Meditation', attribution: 'Bundled Devotional Art' }
     ],
@@ -890,6 +906,9 @@ export const BUILTIN_DEITIES = [
     sampleChants: ['Om Kem Ketave Namaha', 'Om Kem Ketve Namaha', 'Om Stram Streem Straum Sah Ketave Namaha'],
     images: [
       { src: './assets/deities/ketu_drive_1.jpg?v=24', caption: 'Cosmic Lotus Meditation', attribution: 'From Your Drive' },
+      { src: './assets/deities/ketu_upload_3.jpg?v=31', caption: 'Cosmic Starry Sanctuary', attribution: 'Uploaded Artwork' },
+      { src: './assets/deities/ketu_upload_2.jpg?v=31', caption: 'Five-Hooded Serpent Form', attribution: 'Uploaded Artwork' },
+      { src: './assets/deities/ketu_upload_1.jpg?v=31', caption: 'Golden Cobra & Sacred Eagle', attribution: 'Uploaded Artwork' },
       { src: './assets/deities/ketu_1.jpg?v=24', caption: 'Serene Cosmic Meditation', attribution: 'Bundled Devotional Art' },
       { src: './assets/deities/ketu_2.jpg?v=24', caption: 'Smoky Indigo Temple Glow', attribution: 'Bundled Devotional Art' }
     ],

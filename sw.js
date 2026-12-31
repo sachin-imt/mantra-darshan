@@ -1,13 +1,13 @@
-const CACHE_NAME = 'mantra-darshan-v30';
+const CACHE_NAME = 'mantra-darshan-v31';
 const ASSETS = [
   './',
   './index.html',
   './styles.css?v=29',
-  './app.js?v=30',
+  './app.js?v=31',
   './browser-whisper-worker.js?v=27',
-  './deities.js?v=30',
-  './matcher.js?v=30',
-  './mantra-library.js?v=30',
+  './deities.js?v=31',
+  './matcher.js?v=31',
+  './mantra-library.js?v=31',
   './gallery.js',
   './storage.js',
   './manifest.webmanifest',
@@ -53,7 +53,26 @@ const ASSETS = [
   './assets/deities/rahu_2.jpg?v=24',
   './assets/deities/ketu_drive_1.jpg?v=24',
   './assets/deities/ketu_1.jpg?v=24',
-  './assets/deities/ketu_2.jpg?v=24'
+  './assets/deities/ketu_2.jpg?v=24',
+  './assets/deities/vishnu_upload_2.jpg?v=31',
+  './assets/deities/vishnu_upload_3.jpg?v=31',
+  './assets/deities/vishnu_upload_4.jpg?v=31',
+  './assets/deities/kaal_bhairav_upload_1.jpg?v=31',
+  './assets/deities/kaal_bhairav_upload_2.jpg?v=31',
+  './assets/deities/kaal_bhairav_upload_3.jpg?v=31',
+  './assets/deities/kaal_bhairav_upload_4.jpg?v=31',
+  './assets/deities/kaal_bhairav_upload_5.jpg?v=31',
+  './assets/deities/batuk_bhairav_upload_1.jpg?v=31',
+  './assets/deities/batuk_bhairav_upload_2.jpg?v=31',
+  './assets/deities/surya_upload_1.jpg?v=31',
+  './assets/deities/surya_upload_2.jpg?v=31',
+  './assets/deities/surya_upload_3.jpg?v=31',
+  './assets/deities/rahu_upload_1.jpg?v=31',
+  './assets/deities/rahu_upload_2.jpg?v=31',
+  './assets/deities/rahu_upload_3.jpg?v=31',
+  './assets/deities/ketu_upload_1.jpg?v=31',
+  './assets/deities/ketu_upload_2.jpg?v=31',
+  './assets/deities/ketu_upload_3.jpg?v=31'
 ];
 
 self.addEventListener('install', (event) => {

@@ -8,9 +8,9 @@
  *    after the 5–10s window or immediately upon a confident match.
  */
 
-import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=30';
-import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=30';
-import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=30';
+import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=31';
+import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=31';
+import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=31';
 import {
   getAllCustomImages,
   addCustomImage,
@@ -1385,20 +1385,11 @@ async function openDarshan(deity, confidence, matchedMantra = null, heardText = 
   els.iconPause.classList.remove('hidden');
   els.iconPlay.classList.add('hidden');
 
-  els.darshanTradition.textContent = matchedMantra?.type
-    ? `${deity.tradition} · ${matchedMantra.type}`
-    : deity.tradition;
+  if (els.darshanTradition) els.darshanTradition.textContent = '';
   els.darshanName.textContent = deity.name;
   els.darshanSanskrit.textContent = matchedMantra?.devanagari || deity.devanagariMantra || deity.sanskritName || '';
   els.darshanMantra.textContent = matchedMantra?.text || deity.primaryMantra;
-  if (confidence) {
-    els.darshanMatchBadge.textContent = state.lastHeardText
-      ? `${confidence}% · Heard: “${state.lastHeardText.slice(0, 38)}”`
-      : `${confidence}% match`;
-    els.darshanMatchBadge.classList.remove('hidden');
-  } else {
-    els.darshanMatchBadge.classList.add('hidden');
-  }
+  if (els.darshanMatchBadge) els.darshanMatchBadge.classList.add('hidden');
 
   // Assemble initial instant slides: bundled + custom user photos (or procedural sacred yantra)
   const localSlides = [
@@ -2115,7 +2106,7 @@ async function init() {
   }
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=30').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=31').then((reg) => {
       reg.update().catch(() => {});
     }).catch(() => {});
   }
