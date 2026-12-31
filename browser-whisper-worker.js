@@ -168,8 +168,8 @@ async function loadModel(modelId) {
     type: 'status',
     fromCache: cached,
     message: cached
-      ? 'Loading saved model from device (no download)…'
-      : `Downloading ${modelId} (one-time)…`
+      ? 'Preparing offline listening…'
+      : 'Setting up offline listening…'
   });
   const progressCb = (info) => {
     if (info && (info.status === 'progress' || info.status === 'download' || info.status === 'ready')) {

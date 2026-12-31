@@ -877,7 +877,7 @@ async function startListeningSession() {
     refreshObMicButton();
   }
   if (state.browserWhisperLoading && !isGeminiActive()) {
-    showToast('Offline Whisper is finishing download — try again in a few seconds', 3200);
+    showToast('Getting ready — please try again in a moment.', 3000);
     return;
   }
 
@@ -1259,7 +1259,7 @@ function initBrowserWhisper(force = false) {
   if (!force && !state.settings.browserWhisperEnabled) return;
   if (state.browserWhisperReady || state.browserWhisperLoading) return;
   if (typeof Worker === 'undefined') {
-    showToast('Web Workers unavailable in this browser');
+    showToast('Offline listening isn’t available here.');
     return;
   }
 
@@ -1290,8 +1290,8 @@ function initBrowserWhisper(force = false) {
   }
 
   const initialMsg = alreadyCached
-    ? 'Loading saved offline Whisper from device (no download)…'
-    : 'Downloading offline Whisper (one-time setup)…';
+    ? 'Preparing offline listening…'
+    : 'Setting up offline listening…';
 
   if (els.browserWhisperProgress) els.browserWhisperProgress.classList.remove('hidden');
   if (els.browserWhisperLabel) els.browserWhisperLabel.textContent = initialMsg;
@@ -1301,7 +1301,7 @@ function initBrowserWhisper(force = false) {
   if (els.obProgressFill) els.obProgressFill.style.width = alreadyCached ? '45%' : '8%';
 
   try {
-    const worker = new Worker('./browser-whisper-worker.js?v=27', { type: 'module' });
+    const worker = new Worker('./browser-whisper-worker.js?v=55', { type: 'module' });
     state.browserWhisperWorker = worker;
 
     worker.addEventListener('message', (event) => {
@@ -1314,8 +1314,8 @@ function initBrowserWhisper(force = false) {
         if (pct !== null) {
           const w = `${Math.max(8, pct)}%`;
           const lbl = msg.fromCache
-            ? `Loading saved Whisper from device… ${pct}%`
-            : `Downloading offline Whisper (one-time)… ${pct}%`;
+            ? `Preparing offline listening… ${pct}%`
+            : `Setting up offline listening… ${pct}%`;
           if (els.browserWhisperFill) els.browserWhisperFill.style.width = w;
           if (els.browserWhisperLabel) els.browserWhisperLabel.textContent = lbl;
           if (els.obProgressFill) els.obProgressFill.style.width = w;
@@ -1330,14 +1330,13 @@ function initBrowserWhisper(force = false) {
         saveSettings();
         if (els.browserWhisperFill) els.browserWhisperFill.style.width = '100%';
         if (els.obProgressFill) els.obProgressFill.style.width = '100%';
-        if (els.obProgressLabel) els.obProgressLabel.textContent = 'Offline Whisper ready!';
+        if (els.obProgressLabel) els.obProgressLabel.textContent = 'Ready to listen offline.';
         setTimeout(() => {
           if (els.browserWhisperProgress) els.browserWhisperProgress.classList.add('hidden');
         }, 500);
         applySettingsToUI();
         if (!msg.fromCache) {
-          const pInfo = msg.promptTokenCount ? ` (mantra bias: ${msg.promptTokenCount} tokens)` : '';
-          showToast(`Offline Whisper saved locally${pInfo}! Zero future downloads.`);
+          showToast('Offline listening is ready.');
         }
         if (state.view === 'onboarding') {
           try { localStorage.setItem(ONBOARDING_KEY, '1'); } catch {}
@@ -1351,12 +1350,12 @@ function initBrowserWhisper(force = false) {
         state.browserWhisperLoading = false;
         state.browserWhisperReady = false;
         if (els.browserWhisperProgress) els.browserWhisperProgress.classList.add('hidden');
-        if (els.obProgressLabel) els.obProgressLabel.textContent = `Download error: ${msg.error}`;
+        if (els.obProgressLabel) els.obProgressLabel.textContent = 'Setup didn’t finish. You can still use the app.';
         if (els.btnObDownload) {
           els.btnObDownload.disabled = false;
-          els.btnObDownload.textContent = 'Continue without Offline Model';
+          els.btnObDownload.textContent = 'Continue';
         }
-        showToast(`Offline Whisper failed: ${msg.error} — cloud/basic matching stays active.`, 3800);
+        showToast('Offline setup didn’t finish. Online listening still works.', 3200);
         applySettingsToUI();
       } else if (msg.type === 'result' && msg.requestId) {
         const pending = state.browserWhisperPending[msg.requestId];
@@ -1376,7 +1375,7 @@ function initBrowserWhisper(force = false) {
       state.browserWhisperLoading = false;
       state.browserWhisperReady = false;
       if (els.browserWhisperProgress) els.browserWhisperProgress.classList.add('hidden');
-      showToast(`Whisper worker error: ${err?.message || 'load failed'}`, 3500);
+      showToast('Offline setup paused. Online listening still works.', 3200);
       applySettingsToUI();
     });
 
@@ -1388,7 +1387,7 @@ function initBrowserWhisper(force = false) {
     }
     state.browserWhisperLoading = false;
     if (els.browserWhisperProgress) els.browserWhisperProgress.classList.add('hidden');
-    showToast(`Could not start offline Whisper: ${err.message}`, 3500);
+    showToast('Offline listening isn’t available on this device.', 3200);
     applySettingsToUI();
   }
 }
@@ -1675,7 +1674,7 @@ async function classifyClipWithGemini(blob) {
   if (!canCloud) {
     if (state.browserWhisperReady) {
       if ((apiKey || proxyUrl) && !isWithinMonthlyBudget()) {
-        showToast('Monthly limit reached — using offline mode', 3200);
+        showToast('Using offline listening right now.', 2800);
       }
       const res = await fallbackToLocalWhisper(navigator.onLine === false ? 'offline' : 'budget-or-no-cloud');
       if (res) return res;
@@ -1909,7 +1908,7 @@ function startSpeechRecognition() {
       } else if (event.error === 'language-not-supported' && state.settings.lang !== 'en-IN') {
         state.settings.lang = 'en-IN';
         saveSettings();
-        showToast('Switched to English (IN) — browser lacked Hindi pack');
+        showToast('Switched to English listening.');
       } else if (event.error === 'network') {
         els.listenStatus.textContent = 'Speech service unreachable';
         els.listenErrorMsg.textContent = 'Browser speech recognition needs internet. Try typing a mantra below:';
@@ -2781,7 +2780,7 @@ function bindSettingsControls() {
       .forEach((k) => localStorage.removeItem(k));
     await reloadRepository();
   updateRepoSubtitle();
-    showToast('Cleared custom photos and museum cache');
+    showToast('Cleared added photos.');
   });
 }
 
@@ -2839,7 +2838,7 @@ function wireEvents() {
       els.manualMantraInput.value = '';
       openDarshan(res.deity, res.confidence, res.matchedMantra);
     } else {
-      showToast('No matching entry found — try browsing Sacred Traditions & Gurus');
+      showToast('Couldn’t match that chant — try browsing the list.');
     }
   });
   els.manualMantraInput.addEventListener('keydown', (e) => {
@@ -2918,7 +2917,7 @@ function wireEvents() {
       const bw = el('set-browser-whisper');
       if (bw) bw.checked = true;
       els.btnListenEnableWhisper.classList.add('hidden');
-      showToast('Downloading free offline Whisper (~75 MB once)…', 3000);
+      showToast('Setting up offline listening…', 2600);
     });
   }
   el('btn-close-settings').addEventListener('click', () => closeSheet(els.sheetSettings));
@@ -3027,7 +3026,7 @@ function wireEvents() {
       const bwToggle = el('set-browser-whisper');
       if (bwToggle) bwToggle.checked = true;
       els.btnObDownload.disabled = true;
-      els.btnObDownload.textContent = 'Downloading Model…';
+      els.btnObDownload.textContent = 'Setting up…';
       if (els.btnObContinue) els.btnObContinue.classList.remove('hidden');
       try { localStorage.setItem(ONBOARDING_KEY, '1'); } catch {}
       initBrowserWhisper(true);
