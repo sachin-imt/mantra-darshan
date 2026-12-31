@@ -48,8 +48,8 @@ import {
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const APP_VERSION = 62;
-const APP_VERSION_LABEL = 'v62';
+const APP_VERSION = 63;
+const APP_VERSION_LABEL = 'v63';
 const REMOTE_VERSION_URL = 'https://sachin-imt.github.io/mantra-darshan/version.json';
 const SETTINGS_KEY = 'md_settings_v5';
 const ONBOARDING_KEY = 'md_onboarding_done_v1';
@@ -345,7 +345,7 @@ function applyUiLanguage() {
     btn.classList.toggle('active', btn.dataset.uiLang === code);
   });
   const brandSub = el('home-brand-sub');
-  if (brandSub) brandSub.textContent = `${tr('brandSub')} · ${APP_VERSION_LABEL}`;
+  if (brandSub) brandSub.textContent = tr('brandSub');
   const updTxt = el('update-status-text');
   if (updTxt) updTxt.textContent = tr('currentVersion', { v: APP_VERSION_LABEL });
   const liveTx = el('live-transcript');
@@ -3211,7 +3211,7 @@ async function init() {
   if (els.btnDismissUpdate) els.btnDismissUpdate.addEventListener('click', () => els.updateBanner?.classList.add('hidden'));
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=62').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=63').then((reg) => {
       reg.update().catch(() => {});
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;
