@@ -712,10 +712,16 @@ function renderRepoList() {
 /* ============================================================================
    PRIVACY-FIRST SHORT LISTENING WINDOW (STRICTLY NOT ALWAYS-ON)
    ============================================================================ */
-function startListeningSession() {
+async function startListeningSession() {
   if (state.settings.micEnabled === false) {
-    showToast('Microphone is disabled — enable it in Setup to chant.', 3000);
-    return;
+    const allowed = await ensureMicPermissionNow();
+    if (!allowed) {
+      showToast('Please allow Microphone access to begin chanting.', 3200);
+      return;
+    }
+    state.settings.micEnabled = true;
+    saveSettings();
+    refreshObMicButton();
   }
   if (state.browserWhisperLoading && !isGeminiActive()) {
     showToast('Offline Whisper is finishing download — try again in a few seconds', 3200);
