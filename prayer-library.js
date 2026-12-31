@@ -806,7 +806,7 @@ Om — Peace to all beings.`,
   }
 };
 
-// Extra full-length categorized prayers (Aarti, Bajrang Baan, Beej, Stotram, etc.)
+// Extra curated, most-popular categorized prayers (capped at 5 total per deity)
 export const EXTRA_PRAYERS = {
   hanuman: [
     {
@@ -884,6 +884,40 @@ Marehu Laat Gayi Sur Loka`,
 
 आगे जाय लंकिनी रोका।
 मारेहु लात गई सुर लोका॥`
+    },
+    {
+      id: 'sundarkand',
+      tabLabel: 'Sundarkand',
+      title: 'Sundarkand Opening',
+      nativeTitle: 'श्री सुन्दरकाण्ड (प्रारम्भ)',
+      nativeLangLabel: 'हिंदी',
+      en: `Shantam Shashvatam Aprameyam Anagham
+Nirvana Shantipradam
+
+Atulit Baladhamam Hemashailabhadeham
+Danujavana Krishanum Gyaninam Agraganyam
+
+Prabisi Nagar Kije Sab Kaja
+Hriday Rakhi Kausalpur Raja`,
+      native: `शान्तं शाश्वतमप्रमेयमनघं
+निर्वाणशान्तिप्रदम्॥
+
+अतुलितबलधामं हेमशैलाभदेहं
+दनुजवनकृशानुं ज्ञानिनामग्रगण्यम्॥
+
+प्रबिसि नगर कीजे सब काजा।
+हृदयँ राखि कोसलपुर राजा॥`
+    },
+    {
+      id: 'hanuman_beej',
+      tabLabel: 'Beej Mantra',
+      title: 'Hanuman Beej Mantra',
+      nativeTitle: 'श्री हनुमान बीज मंत्र',
+      nativeLangLabel: 'हिंदी',
+      en: `Om Ham Hanumate Namaha
+Om Shri Hanumate Namaha`,
+      native: `ॐ हं हनुमते नमः॥
+ॐ श्री हनुमते नमः॥`
     }
   ],
   shiva: [
@@ -924,6 +958,42 @@ Gira Gnana Gotita Misham Girisham`,
 
 निराकारमोंकारमूलं तुरीयं
 गिरा ज्ञान गोतीतमीशं गिरीशम्॥`
+    },
+    {
+      id: 'panchakshari',
+      tabLabel: 'Panchakshari',
+      title: 'Shiva Panchakshari Mantra',
+      nativeTitle: 'शिव पंचाक्षरी मंत्र',
+      nativeLangLabel: 'हिंदी',
+      en: `Om Namah Shivaya
+
+Nagendra Haraya Trilochanaya
+Bhasmanga Ragaya Maheshvaraya
+Nityaya Shuddhaya Digambaraya
+Tasmai Na Karaya Namah Shivaya`,
+      native: `ॐ नमः शिवाय॥
+
+नागेन्द्रहाराय त्रिलोचनाय
+भस्माङ्गरागाय महेश्वराय।
+नित्याय शुद्धाय दिगम्बराय
+तस्मै नकाराय नमः शिवाय॥`
+    },
+    {
+      id: 'shiv_tandava',
+      tabLabel: 'Shiv Tandava',
+      title: 'Shiv Tandava Stotram',
+      nativeTitle: 'शिव ताण्डव स्तोत्रम्',
+      nativeLangLabel: 'हिंदी',
+      en: `Jatatavi Galajjala Pravaha Pavitasthale
+Galevalambya Lambitam Bhujangatunga Malikam
+
+Damad Damad Damad Dama Ninada Vadamarvayam
+Chakara Chanda Tandavam Tanotu Nah Shivah Shivam`,
+      native: `जटाटवीगलज्जलप्रवाहपावितस्थले
+गलेऽवलम्ब्य लम्बितां भुजङ्गतुङ्गमालिकाम्।
+
+डमड्डमड्डमड्डमन्निनादवड्डमर्वयं
+चकार चण्डताण्डवं तनोतु नः शिवः शिवम्॥`
     }
   ],
   ganesha: [
@@ -949,13 +1019,410 @@ Darshan Matre, Man Kamna Purti`,
 
 जय देव जय देव, जय मंगल मूर्ति।
 दर्शनमात्रे मन कामना पूर्ति॥`
+    },
+    {
+      id: 'ganesh_chalisa',
+      tabLabel: 'Chalisa',
+      title: 'Ganesh Chalisa',
+      nativeTitle: 'श्री गणेश चालीसा',
+      nativeLangLabel: 'हिंदी',
+      en: `Jai Ganapati Sadgun Sadan, Kavi Var Badan Kripal
+Vighna Haran Mangal Karan, Jai Jai Girijalal
+
+Jai Jai Jai Ganapati Ganaraju
+Mangal Bharan Karan Shubh Kaju`,
+      native: `जय गणपति सदगुण सदन, कविवर बदन कृपाल।
+विघ्न हरण मंगल करण, जय जय गिरिजालाल॥
+
+जय जय जय गणपति गणराजू।
+मंगल भरण करण शुभ काजू॥`
+    },
+    {
+      id: 'vakratunda',
+      tabLabel: 'Vakratunda',
+      title: 'Vakratunda Shloka',
+      nativeTitle: 'वक्रतुण्ड महाकाय श्लोक',
+      nativeLangLabel: 'हिंदी',
+      en: `Vakratunda Mahakaya
+Suryakoti Samaprabha
+Nirvighnam Kuru Me Deva
+Sarvakaryeshu Sarvada`,
+      native: `वक्रतुण्ड महाकाय
+सूर्यकोटि समप्रभ।
+निर्विघ्नं कुरु मे देव
+सर्वकार्येषु सर्वदा॥`
+    },
+    {
+      id: 'atharvashirsha',
+      tabLabel: 'Atharvashirsha',
+      title: 'Ganapati Atharvashirsha',
+      nativeTitle: 'श्री गणपति अथर्वशीर्ष',
+      nativeLangLabel: 'हिंदी',
+      en: `Om Namaste Ganapataye
+Tvameva Pratyaksham Tattvamasi
+Tvameva Kevalam Kartasi
+Tvameva Kevalam Dhartasi
+Tvameva Kevalam Hartasi`,
+      native: `ॐ नमस्ते गणपतये।
+त्वमेव प्रत्यक्षं तत्त्वमसि।
+त्वमेव केवलं कर्तासि।
+त्वमेव केवलं धर्तासि।
+त्वमेव केवलं हर्तासि॥`
+    }
+  ],
+  vishnu: [
+    {
+      id: 'vishnu_sahasranama',
+      tabLabel: 'Sahasranama',
+      title: 'Vishnu Sahasranamam',
+      nativeTitle: 'श्री विष्णु सहस्रनाम',
+      nativeLangLabel: 'हिंदी',
+      en: `Shuklam Baradharam Vishnum
+Shashi Varnam Chaturbhujam
+Prasanna Vadanam Dhyayet
+Sarva Vighnopa Shantaye
+
+Om Vishvam Vishnur Vashatkaro
+Bhuta Bhavya Bhavat Prabhuh`,
+      native: `शुक्लाम्बरधरं विष्णुं शशिवर्णं चतुर्भुजम्।
+प्रसन्नवदनं ध्यायेत्सर्वविघ्नोपशान्तये॥
+
+ॐ विश्वं विष्णुर्वषट्कारो
+भूतभव्यभवत्प्रभुः॥`
+    },
+    {
+      id: 'narayan_mantra',
+      tabLabel: 'Narayan',
+      title: 'Ashtakshari Narayan Mantra',
+      nativeTitle: 'अष्टाक्षरी नारायण मंत्र',
+      nativeLangLabel: 'हिंदी',
+      en: `Om Namo Narayanaya
+Shriman Narayan Narayan Hari Hari`,
+      native: `ॐ नमो नारायणाय॥
+श्रीमन् नारायण नारायण हरि हरि॥`
+    },
+    {
+      id: 'dwadashakshari',
+      tabLabel: 'Vasudevaya',
+      title: 'Dwadashakshari Mantra',
+      nativeTitle: 'द्वादशाक्षरी मंत्र',
+      nativeLangLabel: 'हिंदी',
+      en: `Om Namo Bhagavate Vasudevaya`,
+      native: `ॐ नमो भगवते वासुदेवाय॥`
+    },
+    {
+      id: 'vishnu_chalisa',
+      tabLabel: 'Chalisa',
+      title: 'Vishnu Chalisa',
+      nativeTitle: 'श्री विष्णु चालीसा',
+      nativeLangLabel: 'हिंदी',
+      en: `Vishnu Suniye Vinay Sevak Ki Chit Lay
+Kirat Kuchh Varnan Karun Dijai Gyan Batay
+
+Namo Namo Vishnu Bhagavana
+Nij Bhaktan Ke Tum Hitmana`,
+      native: `विष्णु सुनिए विनय सेवक की चित लाय।
+कीरत कुछ वर्णन करूँ दीजै ज्ञान बताय॥
+
+नमो नमो विष्णु भगवाना।
+निज भक्तन के तुम हितमाना॥`
+    }
+  ],
+  krishna: [
+    {
+      id: 'hare_krishna',
+      tabLabel: 'Hare Krishna',
+      title: 'Hare Krishna Mahamantra',
+      nativeTitle: 'हरे कृष्ण महामंत्र',
+      nativeLangLabel: 'हिंदी',
+      en: `Hare Krishna Hare Krishna
+Krishna Krishna Hare Hare
+Hare Rama Hare Rama
+Rama Rama Hare Hare`,
+      native: `हरे कृष्ण हरे कृष्ण
+कृष्ण कृष्ण हरे हरे।
+हरे राम हरे राम
+राम राम हरे हरे॥`
+    },
+    {
+      id: 'achyutam',
+      tabLabel: 'Achyutam',
+      title: 'Achyutam Keshavam',
+      nativeTitle: 'अच्युतम केशवम्',
+      nativeLangLabel: 'हिंदी',
+      en: `Achyutam Keshavam Krishna Damodaram
+Rama Narayanam Janaki Vallabham
+
+Kaun Kehte Hain Bhagwan Aate Nahi
+Tum Meera Ke Jaise Bulate Nahi`,
+      native: `अच्युतं केशवं कृष्ण दामोदरं
+राम नारायणं जानकी वल्लभम्॥
+
+कौन कहते हैं भगवान आते नहीं।
+तुम मीरा के जैसे बुलाते नहीं॥`
+    },
+    {
+      id: 'madhurashtakam',
+      tabLabel: 'Madhurashtakam',
+      title: 'Madhurashtakam',
+      nativeTitle: 'मधुराष्टकम्',
+      nativeLangLabel: 'हिंदी',
+      en: `Adharam Madhuram Vadanam Madhuram
+Nayanam Madhuram Hasitam Madhuram
+Hridayam Madhuram Gamanam Madhuram
+Madhuradhipater Akhilam Madhuram`,
+      native: `अधरं मधुरं वदनं मधुरं
+नयनं मधुरं हसितं मधुरम्।
+हृदयं मधुरं गमनं मधुरं
+मधुराधिपतेरखिलं मधुरम्॥`
+    },
+    {
+      id: 'krishna_chalisa',
+      tabLabel: 'Chalisa',
+      title: 'Krishna Chalisa',
+      nativeTitle: 'श्री कृष्ण चालीसा',
+      nativeLangLabel: 'हिंदी',
+      en: `Banshi Shobhit Kar Madhur, Neel Jalad Tan Shyam
+Arun Adhar Janu Bimb Phal, Nayan Kamal Abhiram`,
+      native: `बंशी शोभित कर मधुर, नील जलद तन श्याम।
+अरुण अधर जनु बिम्ब फल, नयन कमल अभिराम॥`
+    }
+  ],
+  durga: [
+    {
+      id: 'durga_chalisa',
+      tabLabel: 'Chalisa',
+      title: 'Durga Chalisa',
+      nativeTitle: 'श्री दुर्गा चालीसा',
+      nativeLangLabel: 'हिंदी',
+      en: `Namo Namo Durge Sukh Karni
+Namo Namo Ambe Dukh Harni
+
+Nirankar Hai Jyoti Tumhari
+Tihun Lok Phaili Ujiyari`,
+      native: `नमो नमो दुर्गे सुख करनी।
+नमो नमो अम्बे दुःख हरनी॥
+
+निरंकार है ज्योति तुम्हारी।
+तिहूँ लोक फैली उजियारी॥`
+    },
+    {
+      id: 'navarna',
+      tabLabel: 'Navarna',
+      title: 'Navarna Mantra',
+      nativeTitle: 'नवार्ण मंत्र',
+      nativeLangLabel: 'हिंदी',
+      en: `Om Aim Hreem Kleem
+Chamundayai Vichche`,
+      native: `ॐ ऐं ह्रीं क्लीं चामुण्डायै विच्चे॥`
+    },
+    {
+      id: 'saptashati',
+      tabLabel: 'Saptashati',
+      title: 'Durga Saptashati Shloka',
+      nativeTitle: 'दुर्गा सप्तशती श्लोक',
+      nativeLangLabel: 'हिंदी',
+      en: `Ya Devi Sarva Bhuteshu Shakti Rupena Samsthita
+Namastasyai Namastasyai Namastasyai Namo Namah
+
+Sarva Mangala Mangalye Shive Sarvartha Sadhike
+Sharanye Tryambake Gauri Narayani Namostute`,
+      native: `या देवी सर्वभूतेषु शक्तिरूपेण संस्थिता।
+नमस्तस्यै नमस्तस्यै नमस्तस्यै नमो नमः॥
+
+सर्वमङ्गलमाङ्गल्ये शिवे सर्वार्थसाधिके।
+शरण्ये त्र्यम्बके गौरि नारायणि नमोऽस्तु ते॥`
+    },
+    {
+      id: 'durga_gayatri',
+      tabLabel: 'Gayatri',
+      title: 'Durga Gayatri Mantra',
+      nativeTitle: 'दुर्गा गायत्री मंत्र',
+      nativeLangLabel: 'हिंदी',
+      en: `Om Katyayanyai Vidmahe
+Kanyakumaryai Dheemahi
+Tanno Durgah Prachodayat`,
+      native: `ॐ कात्यायन्यै विद्महे
+कन्याकुमार्यै धीमहि।
+तन्नो दुर्गः प्रचोदयात्॥`
+    }
+  ],
+  rama: [
+    {
+      id: 'ram_aarti',
+      tabLabel: 'Aarti',
+      title: 'Shri Ram Aarti',
+      nativeTitle: 'श्री रामायण जी की आरती',
+      nativeLangLabel: 'हिंदी',
+      en: `Aarti Shri Ramayan Ji Ki
+Kirti Kalit Lalit Siya Pi Ki
+
+Gavat Brahmadik Muni Narad
+Valmiki Vigyan Visharad`,
+      native: `आरती श्री रामायण जी की।
+कीरति कलित ललित सिय पी की॥
+
+गावत ब्रह्मादिक मुनि नारद।
+बालमीकि विज्ञान विशारद॥`
+    },
+    {
+      id: 'ram_raksha',
+      tabLabel: 'Ram Raksha',
+      title: 'Ram Raksha Stotram',
+      nativeTitle: 'श्री राम रक्षा स्तोत्रम्',
+      nativeLangLabel: 'हिंदी',
+      en: `Charitam Raghunathasya Shatakoti Pravistaram
+Ekaikam Aksharam Pumsam Mahapataka Nashanam`,
+      native: `चरितं रघुनाथस्य शतकोटिप्रविस्तरम्।
+एकैकमक्षरं पुंसां महापातकनाशनम्॥`
+    },
+    {
+      id: 'ram_taraka',
+      tabLabel: 'Taraka',
+      title: 'Taraka Mantra',
+      nativeTitle: 'तारक मंत्र',
+      nativeLangLabel: 'हिंदी',
+      en: `Shri Ram Jai Ram Jai Jai Ram`,
+      native: `श्री राम जय राम जय जय राम॥`
+    },
+    {
+      id: 'ram_beej',
+      tabLabel: 'Beej Mantra',
+      title: 'Ram Beej Mantra',
+      nativeTitle: 'राम बीज मंत्र',
+      nativeLangLabel: 'हिंदी',
+      en: `Om Ram Ramaya Namaha
+Om Shri Ramaya Namaha`,
+      native: `ॐ रां रामाय नमः॥
+ॐ श्री रामाय नमः॥`
+    }
+  ],
+  waheguru: [
+    {
+      id: 'japji_sahib',
+      tabLabel: 'Japji Sahib',
+      title: 'Japji Sahib Opening',
+      nativeTitle: 'ਜਪੁਜੀ ਸਾਹਿਬ',
+      nativeLangLabel: 'ਪੰਜਾਬੀ',
+      en: `Aad Sach Jugad Sach
+Hai Bhi Sach Nanak Hosi Bhi Sach`,
+      native: `ਆਦਿ ਸਚੁ ਜੁਗਾਦਿ ਸਚੁ ॥
+ਹੈ ਭੀ ਸਚੁ ਨਾਨਕ ਹੋਸੀ ਭੀ ਸਚੁ ॥`
+    },
+    {
+      id: 'chaupai_sahib',
+      tabLabel: 'Chaupai Sahib',
+      title: 'Chaupai Sahib',
+      nativeTitle: 'ਚੌਪਈ ਸਾਹਿਬ',
+      nativeLangLabel: 'ਪੰਜਾਬੀ',
+      en: `Hamri Karo Haath Dai Racha
+Puran Hoe Chit Ki Ichha`,
+      native: `ਹਮਰੀ ਕਰੋ ਹਾਥ ਦੈ ਰਛਾ ॥
+ਪੂਰਨ ਹੋਇ ਚਿਤ ਕੀ ਇਛਾ ॥`
+    },
+    {
+      id: 'sukhmani_sahib',
+      tabLabel: 'Sukhmani Sahib',
+      title: 'Sukhmani Sahib',
+      nativeTitle: 'ਸੁਖਮਨੀ ਸਾਹਿਬ',
+      nativeLangLabel: 'ਪੰਜਾਬੀ',
+      en: `Sukhmani Sukh Amrit Prabh Naam
+Bhagat Jana Kai Man Bisram`,
+      native: `ਸੁਖਮਨੀ ਸੁਖ ਅੰਮ੍ਰਿਤ ਪ੍ਰਭ ਨਾਮੁ ॥
+ਭਗਤ ਜਨਾ ਕੈ ਮਨਿ ਬਿਸ੍ਰਾਮੁ ॥`
+    },
+    {
+      id: 'anand_sahib',
+      tabLabel: 'Anand Sahib',
+      title: 'Anand Sahib',
+      nativeTitle: 'ਅਨੰਦੁ ਸਾਹਿਬ',
+      nativeLangLabel: 'ਪੰਜਾਬੀ',
+      en: `Anand Bhaya Meri Maye Satguru Main Paya
+Satgur Ta Paya Sahaj Seti Man Wajia Wadhaiya`,
+      native: `ਅਨੰਦੁ ਭਇਆ ਮੇਰੀ ਮਾਏ ਸਤਿਗੁਰੂ ਮੈ ਪਾਇਆ ॥
+ਸਤਿਗੁਰੁ ਤ ਪਾਇਆ ਸਹਜ ਸੇਤੀ ਮਨਿ ਵਜੀਆ ਵਾਧਾਈਆ ॥`
+    }
+  ],
+  guru_gobind_singh: [
+    {
+      id: 'jaap_sahib',
+      tabLabel: 'Jaap Sahib',
+      title: 'Jaap Sahib Opening',
+      nativeTitle: 'ਜਾਪੁ ਸਾਹਿਬ',
+      nativeLangLabel: 'ਪੰਜਾਬੀ',
+      en: `Chakkar Chihan Ar Baran Jat Ar Pat Nahin Jih`,
+      native: `ਚੱਕ੍ਰ ਚਿਹਨ ਅਰੁ ਬਰਨ ਜਾਤਿ ਅਰੁ ਪਾਤਿ ਨਹਿਨ ਜਿਹ ॥`
+    },
+    {
+      id: 'tav_prasad',
+      tabLabel: 'Tav Prasad',
+      title: 'Tav Prasad Savaiye',
+      nativeTitle: 'ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ',
+      nativeLangLabel: 'ਪੰਜਾਬੀ',
+      en: `Sravag Sudh Samuh Sidhan Ke
+Dekh Phirio Ghar Jog Jati Ke`,
+      native: `ਸ੍ਰਾਵਗ ਸੁੱਧ ਸਮੂਹ ਸਿਧਾਨ ਕੇ
+ਦੇਖਿ ਫਿਰਿਓ ਘਰ ਜੋਗ ਜਤੀ ਕੇ ॥`
+    },
+    {
+      id: 'mitar_pyare',
+      tabLabel: 'Mitar Pyare',
+      title: 'Mitar Pyare Nu',
+      nativeTitle: 'ਮਿਤ੍ਰ ਪਿਆਰੇ ਨੂੰ',
+      nativeLangLabel: 'ਪੰਜਾਬੀ',
+      en: `Mitar Pyare Nu Haal Mureedan Da Kehna`,
+      native: `ਮਿਤ੍ਰ ਪਿਆਰੇ ਨੂੰ ਹਾਲ ਮੁਰੀਦਾਂ ਦਾ ਕਹਿਣਾ ॥`
+    },
+    {
+      id: 'ardas',
+      tabLabel: 'Ardas',
+      title: 'Ardas Opening',
+      nativeTitle: 'ਅਰਦਾਸ',
+      nativeLangLabel: 'ਪੰਜਾਬੀ',
+      en: `Pritham Bhagauti Simar Kai Gur Nanak Layi Dhyaye`,
+      native: `ਪ੍ਰਿਥਮ ਭਗੌਤੀ ਸਿਮਰਿ ਕੈ ਗੁਰ ਨਾਨਕ ਲਈਂ ਧਿਆਇ ॥`
     }
   ]
 };
 
-function shortPrayerTabLabel(rawType, index) {
+export const MAX_PRAYERS_PER_DEITY = 5;
+
+function shortPrayerTabLabel(rawType, index = 0) {
   const s = String(rawType || '').trim();
-  if (!s) return `Mantra ${index + 1}`;
+  if (!s) return `Prayer ${index + 1}`;
+  if (/om jai shiv/i.test(s)) return 'Om Jai Shiv';
+  if (/om jai jagdish/i.test(s)) return 'Om Jai Jagdish';
+  if (/om jai lakshmi|jai lakshmi/i.test(s)) return 'Jai Lakshmi';
+  if (/jai ganesh/i.test(s)) return 'Jai Ganesh';
+  if (/kunj bihari/i.test(s)) return 'Kunj Bihari';
+  if (/ambe gauri/i.test(s)) return 'Jai Ambe Gauri';
+  if (/ramchandra|ram stuti/i.test(s)) return 'Ram Stuti';
+  if (/kalabhairav/i.test(s)) return 'Bhairavashtakam';
+  if (/madhurashtakam/i.test(s)) return 'Madhurashtakam';
+  if (/guru vandana/i.test(s)) return 'Guru Vandana';
+  if (/apad uddharana/i.test(s)) return 'Apad Uddharana';
+  if (/nirvana shatakam/i.test(s)) return 'Nirvana Shatakam';
+  if (/hare krishna/i.test(s)) return 'Hare Krishna';
+  if (/durga saptashati/i.test(s)) return 'Saptashati';
+  if (/shriman narayan/i.test(s)) return 'Shriman Narayan';
+  if (/atharva/i.test(s)) return 'Atharvashirsha';
+  if (/kanda sashti/i.test(s)) return 'Kanda Sashti';
+  if (/subramanya bhuj/i.test(s)) return 'Subramanya';
+  if (/pavan guru/i.test(s)) return 'Pavan Guru';
+  if (/deh shiva/i.test(s)) return 'Deh Shiva';
+  if (/tu mera pita/i.test(s)) return 'Tu Mera Pita';
+  if (/mool mantar/i.test(s)) return 'Mool Mantar';
+  if (/japji sahib/i.test(s)) return 'Japji Sahib';
+  if (/ram ram/i.test(s)) return 'Ram Ram';
+  if (/shirdi sai/i.test(s)) return 'Sai Invocation';
+  if (/giridhar gopal/i.test(s)) return 'Giridhar Gopal';
+  if (/sri m/i.test(s)) return 'Quiet Oneness';
+  if (/tibetan heart/i.test(s)) return 'Heart Mantra';
+  if (/tibetan/i.test(s)) return 'Tibetan Form';
+  if (/hundred-syllable/i.test(s)) return '100-Syllable';
+  if (/puranic \/ nama/i.test(s)) return 'Puranic';
+  if (/vedic mantra/i.test(s)) return 'Vedic';
+  if (/guru stotram/i.test(s)) return 'Guru Stotram';
   if (/beej/i.test(s)) return 'Beej Mantra';
   if (/mool/i.test(s)) return 'Mool Mantra';
   if (/gayatri/i.test(s)) return 'Gayatri';
@@ -968,8 +1435,15 @@ function shortPrayerTabLabel(rawType, index) {
   if (/sahasra/i.test(s)) return 'Sahasranama';
   if (/shabad/i.test(s)) return 'Shabad';
   if (/ardas/i.test(s)) return 'Ardas';
-  if (/stotram|ashtak/i.test(s)) return 'Stotram';
-  return s.length > 18 ? s.slice(0, 16) + '…' : s;
+  if (/stotram|stotra|ashtak/i.test(s)) return 'Stotram';
+  if (s.length <= 16) return s;
+  const words = s.split(/\s+/);
+  let out = '';
+  for (const w of words) {
+    if ((out ? `${out} ${w}` : w).length > 16) break;
+    out = out ? `${out} ${w}` : w;
+  }
+  return out || s.slice(0, 16);
 }
 
 export function getPopularPrayerForDeity(deity) {
@@ -988,8 +1462,9 @@ export function getPopularPrayerForDeity(deity) {
 }
 
 /**
- * Returns categorized prayers & mantras for a deity (Chalisa, Aarti, Bajrang Baan,
- * Beej Mantra, Mool Mantra, Gayatri, Stotram, etc.) for the tabbed Prayer stream.
+ * Returns up to 5 most popular categorized prayers & mantras for each deity
+ * (e.g., Chalisa, Aarti, Bajrang Baan, Sundarkand, Beej Mantra) with clean
+ * non-truncated tab labels and zero duplicates.
  */
 export function getPrayersListForDeity(deity, canonicalMantras = []) {
   if (!deity) return [];
@@ -999,46 +1474,58 @@ export function getPrayersListForDeity(deity, canonicalMantras = []) {
 
   const items = [];
   const seenLabels = new Set();
+  const seenNorm = new Set();
+
+  const register = (item) => {
+    const label = shortPrayerTabLabel(item.tabLabel || item.title, items.length);
+    const key = label.toLowerCase();
+    const norm = key.replace(/[^a-z0-9]/g, '');
+    if (seenLabels.has(key) || seenNorm.has(norm)) return false;
+    if (norm === 'stotram' && items.some((x) => /stotram|ashtak/i.test(x.tabLabel))) return false;
+    seenLabels.add(key);
+    seenNorm.add(norm);
+    items.push({ ...item, tabLabel: label });
+    return true;
+  };
 
   const main = POPULAR_PRAYERS[deity.id];
   if (main) {
-    const tab = shortPrayerTabLabel(main.title);
-    seenLabels.add(tab.toLowerCase());
-    items.push({ id: 'main', tabLabel: tab, ...main });
+    register({ id: 'main', ...main });
   }
 
   for (const extra of EXTRA_PRAYERS[deity.id] || []) {
-    const key = extra.tabLabel.toLowerCase();
-    if (seenLabels.has(key)) continue;
-    seenLabels.add(key);
-    items.push(extra);
+    if (items.length >= MAX_PRAYERS_PER_DEITY) break;
+    register(extra);
   }
 
-  // Group canonical library items by readable category (Beej Mantra, Mool Mantra, Gayatri, etc.)
-  const grouped = new Map();
-  canonicalMantras.forEach((m, idx) => {
-    const label = shortPrayerTabLabel(m.type, idx);
-    if (seenLabels.has(label.toLowerCase())) return;
-    if (!grouped.has(label)) grouped.set(label, []);
-    grouped.get(label).push(m);
-  });
-
-  for (const [label, list] of grouped.entries()) {
-    if (items.length >= 7) break;
-    items.push({
-      id: `lib_${label.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`,
-      tabLabel: label,
-      title: `${deity.name} · ${label}`,
-      nativeTitle: `${(deity.sanskritName || deity.name).split('·')[0].trim()} · ${label}`,
-      nativeLangLabel: main?.nativeLangLabel || defaultLangLabel,
-      en: list.map((m) => m.text).filter(Boolean).join('\n\n'),
-      native: list.map((m) => m.devanagari || m.text).filter(Boolean).join('\n\n')
+  // Group remaining canonical library items by readable category (Beej Mantra, Gayatri, etc.)
+  if (items.length < MAX_PRAYERS_PER_DEITY) {
+    const grouped = new Map();
+    canonicalMantras.forEach((m, idx) => {
+      const label = shortPrayerTabLabel(m.type, idx);
+      const norm = label.toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (seenLabels.has(label.toLowerCase()) || seenNorm.has(norm)) return;
+      if (!grouped.has(label)) grouped.set(label, []);
+      grouped.get(label).push(m);
     });
+
+    for (const [label, list] of grouped.entries()) {
+      if (items.length >= MAX_PRAYERS_PER_DEITY) break;
+      register({
+        id: `lib_${label.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`,
+        tabLabel: label,
+        title: `${deity.name} · ${label}`,
+        nativeTitle: `${(deity.sanskritName || deity.name).split('·')[0].trim()} · ${label}`,
+        nativeLangLabel: main?.nativeLangLabel || defaultLangLabel,
+        en: list.map((m) => m.text).filter(Boolean).join('\n\n'),
+        native: list.map((m) => m.devanagari || m.text).filter(Boolean).join('\n\n')
+      });
+    }
   }
 
   if (!items.length) {
     const fb = getPopularPrayerForDeity(deity);
     items.push({ id: 'fallback', tabLabel: 'Mantra', ...fb });
   }
-  return items;
+  return items.slice(0, MAX_PRAYERS_PER_DEITY);
 }
