@@ -8,9 +8,9 @@
  *    after the 5–10s window or immediately upon a confident match.
  */
 
-import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=27';
-import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=27';
-import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=27';
+import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=28';
+import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=28';
+import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=28';
 import {
   getAllCustomImages,
   addCustomImage,
@@ -169,12 +169,20 @@ function saveSettings() {
   applySettingsToUI();
 }
 
+function isNativeAndroidSpeechAvailable() {
+  return Boolean(window.Capacitor?.isNativePlatform?.() && window.Capacitor?.Plugins?.MantraSpeech);
+}
+
+function hasUserGeminiKey() {
+  return Boolean((state.settings.geminiApiKey || '').trim());
+}
+
 function isAudioServerMode() {
   return state.hasLocalWhisper || state.hasServerGeminiKey;
 }
 
 function isGeminiActive() {
-  return isAudioServerMode() || state.browserWhisperReady || Boolean((state.settings.geminiApiKey || '').trim());
+  return hasUserGeminiKey() || isAudioServerMode() || state.browserWhisperReady;
 }
 
 function collapseRepeatedPhrases(rawText) {
@@ -195,24 +203,28 @@ function applySettingsToUI() {
   if (els.homeEngineText) {
     const modelId = state.settings.browserWhisperModel || 'Xenova/whisper-base.en';
     const isCached = (state.settings.browserWhisperCachedModels || []).includes(modelId);
-    els.homeEngineText.innerHTML = state.hasLocalWhisper
-      ? `Local Whisper Ready (FREE · Offline) · Listens <strong>${state.settings.listenSec}s</strong>`
-      : state.browserWhisperReady
-        ? `In-Browser Whisper Ready (FREE · Offline) · Listens <strong>${state.settings.listenSec}s</strong>`
-        : (state.browserWhisperLoading && isCached)
-          ? `Loading saved Whisper from device (no download)…`
-          : state.browserWhisperLoading
-            ? `Saving offline Whisper (one-time setup)…`
-            : state.hasServerGeminiKey
-              ? `Gemini Audio Ready (env) · Mic off until tap · Listens <strong>${state.settings.listenSec}s</strong>`
-              : Boolean((state.settings.geminiApiKey || '').trim())
-                ? `Gemini Audio Ready · Mic off until tap · Listens <strong>${state.settings.listenSec}s</strong>`
-                : `Basic Browser Mic · Mic off until tap · Listens <strong>${state.settings.listenSec}s</strong>`;
+    els.homeEngineText.innerHTML = hasUserGeminiKey()
+      ? `Gemini 2.5 Flash Audio Ready · Mic off until tap · Listens <strong>${state.settings.listenSec}s</strong>`
+      : state.hasLocalWhisper
+        ? `Local Whisper Ready (FREE · Offline) · Listens <strong>${state.settings.listenSec}s</strong>`
+        : state.hasServerGeminiKey
+          ? `Gemini Audio Ready (env) · Mic off until tap · Listens <strong>${state.settings.listenSec}s</strong>`
+          : isNativeAndroidSpeechAvailable()
+            ? `Native Android Speech Ready (FREE) · Listens <strong>${state.settings.listenSec}s</strong>`
+            : state.browserWhisperReady
+              ? `In-Browser Whisper Ready (FREE · Offline) · Listens <strong>${state.settings.listenSec}s</strong>`
+              : (state.browserWhisperLoading && isCached)
+                ? `Loading saved Whisper from device (no download)…`
+                : state.browserWhisperLoading
+                  ? `Saving offline Whisper (one-time setup)…`
+                  : `Basic Browser Mic · Mic off until tap · Listens <strong>${state.settings.listenSec}s</strong>`;
   }
   if (els.btnHomeSetupGemini) {
-    els.btnHomeSetupGemini.classList.toggle('hidden', hasEngine || state.browserWhisperLoading);
+    els.btnHomeSetupGemini.classList.toggle('hidden', hasEngine || isNativeAndroidSpeechAvailable() || state.browserWhisperLoading);
   }
-  if (els.geminiKeyStatus && state.hasLocalWhisper) {
+  if (els.geminiKeyStatus && hasUserGeminiKey()) {
+    els.geminiKeyStatus.textContent = '✓ Gemini 2.5 Flash Audio is active and prioritized over Whisper for maximum chanting accuracy.';
+  } else if (els.geminiKeyStatus && state.hasLocalWhisper) {
     els.geminiKeyStatus.textContent = `✓ Local offline Whisper (${state.whisperModel || 'base'}) is active — 100% free, zero API key needed.`;
   } else if (els.geminiKeyStatus && state.browserWhisperReady) {
     els.geminiKeyStatus.textContent = `✓ In-browser offline Whisper (${state.settings.browserWhisperModel}) is ready & cached locally.`;
@@ -507,24 +519,33 @@ function startListeningSession() {
   state.listenActive = true;
 
   const usingGemini = isGeminiActive();
+  const usingNativeSpeech = !hasUserGeminiKey() && !isAudioServerMode() && isNativeAndroidSpeechAvailable();
   const windowSec = Number(state.settings.listenSec) || 7;
   const circumference = 2 * Math.PI * 108;
 
   els.listenCountdown.textContent = String(windowSec);
   els.countdownArc.style.strokeDasharray = String(circumference);
   els.countdownArc.style.strokeDashoffset = '0';
-  els.listenStatus.textContent = state.hasLocalWhisper
-    ? 'Recording continuous clip for Local Whisper…'
-    : state.browserWhisperReady
-      ? 'Recording continuous clip for Offline Whisper…'
-      : usingGemini
+  els.listenStatus.textContent = hasUserGeminiKey()
+    ? 'Recording continuous clip for Gemini 2.5 Flash…'
+    : state.hasLocalWhisper
+      ? 'Recording continuous clip for Local Whisper…'
+      : state.hasServerGeminiKey
         ? 'Recording continuous clip for Gemini…'
-        : `Browser Speech API (${state.settings.lang}) — basic mode`;
-  els.liveTranscript.textContent = (state.hasLocalWhisper || state.browserWhisperReady)
-    ? 'Chant continuously — your unbroken recording is transcribed 100% offline right after the mic stops.'
-    : usingGemini
-      ? 'Chant continuously for the full window — the entire unbroken recording is sent once to Gemini when the mic stops.'
-      : 'Chant now… (Tip: enable free In-Browser Offline Whisper on Home for zero network errors.)';
+        : usingNativeSpeech
+          ? `Listening with Native Android Speech (${state.settings.lang})…`
+          : state.browserWhisperReady
+            ? 'Recording continuous clip for Offline Whisper…'
+            : `Browser Speech API (${state.settings.lang}) — basic mode`;
+  els.liveTranscript.textContent = hasUserGeminiKey()
+    ? 'Chant continuously — the unbroken clip goes straight to Gemini 2.5 Flash when the mic stops.'
+    : (state.hasLocalWhisper || state.browserWhisperReady)
+      ? 'Chant continuously — your unbroken recording is transcribed 100% offline right after the mic stops.'
+      : usingNativeSpeech
+        ? 'Chant now — using native Android on-device speech recognition (zero browser crashes).'
+        : usingGemini
+          ? 'Chant continuously for the full window — the entire unbroken recording is sent once to Gemini when the mic stops.'
+          : 'Chant now… (Tip: add a Gemini key in Settings for best accuracy, or enable Offline Whisper.)';
   els.listenFallbackBox.classList.add('hidden');
   if (els.btnListenEnableWhisper) els.btnListenEnableWhisper.classList.add('hidden');
   if (els.debugAudioPlayer) {
@@ -555,10 +576,53 @@ function startListeningSession() {
     finishListeningWindow();
   }, windowSec * 1000);
 
-  if (usingGemini) {
+  if (usingNativeSpeech) {
+    startNativeAndroidListening(windowSec);
+  } else if (usingGemini) {
     startGeminiClipRecording();
   } else {
     startSpeechRecognition();
+  }
+}
+
+async function startNativeAndroidListening(windowSec) {
+  const plugin = window.Capacitor?.Plugins?.MantraSpeech;
+  if (!plugin) {
+    startSpeechRecognition();
+    return;
+  }
+  setSpeakingVisual(true);
+  try {
+    const res = await plugin.listenOnce({
+      durationSec: windowSec,
+      locale: state.settings.lang || 'hi-IN',
+      preferOffline: true
+    });
+    if (!state.listenActive && state.view !== 'listening') return;
+    stopMicrophoneCompletely();
+    const raw = (res?.transcript || '').trim();
+    const candidates = raw.split(/\s*·\s*/).filter(Boolean);
+    state.transcript = candidates[0] || raw;
+    if (state.transcript) els.liveTranscript.textContent = `“${state.transcript}”`;
+    const match = matchBestCandidate(candidates.length ? candidates : [raw], state.allDeities);
+    if (match) {
+      openDarshan(match.deity, match.confidence, match.matchedMantra, match.transcript || state.transcript);
+    } else {
+      els.listenStatus.textContent = state.transcript ? 'Could not match chant confidently' : 'No chant heard — mic is now off';
+      els.listenErrorMsg.textContent = state.transcript
+        ? `Heard “${state.transcript}”. For best Sanskrit accuracy, paste your Gemini API key in Settings — or try again:`
+        : 'Native Android speech did not catch the chant. Check mic permission, switch language, or add a Gemini key in Settings:';
+      els.listenFallbackBox.classList.remove('hidden');
+      els.btnRetryListen.classList.remove('hidden');
+      els.btnRecognizeNow.classList.add('hidden');
+    }
+  } catch (err) {
+    stopMicrophoneCompletely();
+    els.listenStatus.textContent = 'Native speech unavailable';
+    els.listenErrorMsg.textContent = `${err?.message || err}. Paste your Gemini API key in Settings for best accuracy, or type below:`;
+    els.listenFallbackBox.classList.remove('hidden');
+    els.btnRetryListen.classList.remove('hidden');
+    els.btnRecognizeNow.classList.add('hidden');
   }
 }
 
@@ -762,7 +826,7 @@ function initBrowserWhisper(force = false) {
       applySettingsToUI();
     });
 
-    worker.postMessage({ type: 'load', model: state.settings.browserWhisperModel || 'Xenova/whisper-base.en' });
+    worker.postMessage({ type: 'load', model: modelId });
   } catch (err) {
     state.browserWhisperLoading = false;
     if (els.browserWhisperProgress) els.browserWhisperProgress.classList.add('hidden');
@@ -819,7 +883,9 @@ async function transcribeWithBrowserWhisper(blob) {
 }
 
 async function classifyClipWithGemini(blob) {
-  if (state.browserWhisperReady && !isAudioServerMode()) {
+  const apiKey = (state.settings.geminiApiKey || '').trim();
+  // User's Gemini API key ALWAYS takes top priority over offline Whisper!
+  if (!apiKey && state.browserWhisperReady && !isAudioServerMode()) {
     const res = await transcribeWithBrowserWhisper(blob);
     return {
       deityId: null,
@@ -829,7 +895,6 @@ async function classifyClipWithGemini(blob) {
       diag: res
     };
   }
-  const apiKey = (state.settings.geminiApiKey || '').trim();
   const base64 = await blobToBase64(blob);
   const mimeType = (blob.type || 'audio/webm').split(';')[0];
 
@@ -854,7 +919,12 @@ async function classifyClipWithGemini(blob) {
     '- "Om Bram Breem Braum" / "Om Bum Budhaya Namah" => budha',
     '- "Om Gram Greem Graum" / "Om Brim Brihaspataye Namah" => brihaspati',
     '- "Om Dram Dreem Draum" / "Om Shum Shukraya Namah" => shukra',
-    '- "Om Ham/Han Hanumate Namah" / "Om Shri Hanumate Namah" => hanuman (NEVER parvati!)',
+    '- "Om Ham/Han Hanumate Namah" / "Om Shri Hanumate Namah" / "Sundarkand" / "Shri Guru Charan Saroj Raj" => hanuman (NEVER parvati or brihaspati!)',
+    '- "Om Namo Bhagavate Vasudevaya" / "Shriman Narayan Narayan Hari Hari" / "Om Jai Jagdish Hare" => vishnu',
+    '- "Om Bhur Bhuvah Svah Tat Savitur Varenyam" (Gayatri Mahamantra) => surya',
+    '- "Jaidev Jaidev Jai Mangal Murti" / "Sukh Karta Dukh Harta" => ganesha',
+    '- "Namamisha Mishana Nirvana Rupam" / "Om Tryambakam Yajamahe" / "Om Jai Shiv Omkara" => shiva',
+    '- "Ik Onkar Satnam" / "Waheguru" => waheguru; "Dhan Guru Nanak" => guru_nanak; "Deh Shiva Bar Mohe Ehai" => guru_gobind_singh',
     '- "Om Bhairavaya Namah" / "Om Kaal Bhairavaya Namah" => kaal_bhairav; "Batukaya" => batuk_bhairav; "Swarna Akarshana" => swarna_bhairav',
     'If the audio is silence, unrelated speech, or matches none of the deities, set deityId to null.',
     'Return ONLY valid JSON: {"deityId": string|null, "transcript": string, "confidence": number (0-100)}.',
@@ -1064,6 +1134,10 @@ function stopMicrophoneCompletely() {
   state.analyserRaf = null;
   setSpeakingVisual(false);
 
+  if (window.Capacitor?.Plugins?.MantraSpeech) {
+    try { window.Capacitor.Plugins.MantraSpeech.stop(); } catch {}
+  }
+
   if (state.recognition) {
     try {
       state.recognition.onresult = null;
@@ -1125,7 +1199,7 @@ async function finishListeningWindow() {
 
     stopMicrophoneCompletely();
     els.listenCountdown.textContent = '0';
-    els.listenStatus.textContent = (state.hasLocalWhisper || state.browserWhisperReady)
+    els.listenStatus.textContent = (!hasUserGeminiKey() && (state.hasLocalWhisper || state.browserWhisperReady))
       ? 'Mic off · Transcribing offline with Whisper…'
       : 'Mic off · Analyzing chant with Gemini…';
     els.btnRecognizeNow.classList.add('hidden');
@@ -1150,7 +1224,7 @@ async function finishListeningWindow() {
     const txStart = performance.now();
     const txTimer = setInterval(() => {
       const s = Math.max(1, Math.round((performance.now() - txStart) / 1000));
-      els.listenStatus.textContent = (state.hasLocalWhisper || state.browserWhisperReady)
+      els.listenStatus.textContent = (!hasUserGeminiKey() && (state.hasLocalWhisper || state.browserWhisperReady))
         ? `Mic off · Transcribing offline (${s}s)…`
         : `Mic off · Analyzing chant (${s}s)…`;
     }, 500);
@@ -1555,7 +1629,7 @@ function bindSettingsControls() {
   if (btnTestGemini) {
     btnTestGemini.addEventListener('click', async () => {
       saveGeminiKey(true);
-      if (isAudioServerMode()) {
+      if (!apiKey && isAudioServerMode()) {
         els.geminiKeyStatus.textContent = 'Testing server GEMINI_API_KEY…';
         try {
           const res = await fetch('./api/test-gemini', { method: 'POST' });
@@ -1939,7 +2013,7 @@ async function init() {
   }
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=27').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=28').then((reg) => {
       reg.update().catch(() => {});
     }).catch(() => {});
   }
