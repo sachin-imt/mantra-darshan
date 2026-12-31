@@ -8,9 +8,9 @@
  *    after the 5–10s window or immediately upon a confident match.
  */
 
-import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=29';
-import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=29';
-import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=29';
+import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=30';
+import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=30';
+import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=30';
 import {
   getAllCustomImages,
   addCustomImage,
@@ -507,6 +507,7 @@ function startListeningSession() {
   }
 
   stopSlideshow();
+  clearInfoFadeTimer();
   stopMicrophoneCompletely();
 
   state.transcript = '';
@@ -1383,7 +1384,6 @@ async function openDarshan(deity, confidence, matchedMantra = null, heardText = 
   els.darshanChrome.classList.remove('minimal-chrome', 'hidden-chrome');
   els.iconPause.classList.remove('hidden');
   els.iconPlay.classList.add('hidden');
-  scheduleInfoAutoFade();
 
   els.darshanTradition.textContent = matchedMantra?.type
     ? `${deity.tradition} · ${matchedMantra.type}`
@@ -1433,6 +1433,8 @@ async function openDarshan(deity, confidence, matchedMantra = null, heardText = 
   showSlide(0, true);
   renderSlideDots();
   startSlideshowTimer();
+  // Start 5s auto-fade AFTER slideshow timer setup so it is never cancelled
+  scheduleInfoAutoFade();
 
   // Lazily enrich slideshow with free-to-use public-domain museum artwork (Wikimedia Commons)
   if (state.settings.wikiEnabled) {
@@ -1506,8 +1508,13 @@ function showSlide(index, instant = false) {
   state.slideStartedAt = performance.now();
 }
 
-function scheduleInfoAutoFade() {
+function clearInfoFadeTimer() {
   clearTimeout(state.infoFadeTimer);
+  state.infoFadeTimer = null;
+}
+
+function scheduleInfoAutoFade() {
+  clearInfoFadeTimer();
   state.infoFadeTimer = setTimeout(() => {
     if (state.view === 'darshan') {
       state.chromeVisible = false;
@@ -1569,8 +1576,6 @@ function restartSlideshowIfPlaying() {
 
 function stopSlideshow() {
   clearTimeout(state.slideTimer);
-  clearTimeout(state.infoFadeTimer);
-  state.infoFadeTimer = null;
   cancelAnimationFrame(state.progressRaf);
   state.slideTimer = null;
   state.progressRaf = null;
@@ -1628,7 +1633,7 @@ function setupStageGestures() {
       if (state.chromeVisible) {
         scheduleInfoAutoFade();
       } else {
-        clearTimeout(state.infoFadeTimer);
+        clearInfoFadeTimer();
       }
     }, state.settings.eyesFreeGesture ? 280 : 0);
   };
@@ -1921,6 +1926,7 @@ function wireEvents() {
 
   el('btn-darshan-home').addEventListener('click', () => {
     stopSlideshow();
+    clearInfoFadeTimer();
     stopMicrophoneCompletely();
     switchView('home');
   });
@@ -2109,7 +2115,7 @@ async function init() {
   }
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=29').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=30').then((reg) => {
       reg.update().catch(() => {});
     }).catch(() => {});
   }
