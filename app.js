@@ -12,6 +12,7 @@ import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=52';
 import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=49';
 import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=49';
 import { getPopularPrayerForDeity, getPrayersListForDeity } from './prayer-library.js?v=59';
+import { detectDefaultUiLang, normalizeUiLang, t } from './i18n.js?v=60';
 import { startSacredDrone, stopSacredDrone, transitionSacredDroneForNewDeity } from './ambient-drone.js?v=36';
 import {
   getAllCustomImages,
@@ -47,8 +48,8 @@ import {
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const APP_VERSION = 59;
-const APP_VERSION_LABEL = 'v59';
+const APP_VERSION = 60;
+const APP_VERSION_LABEL = 'v60';
 const REMOTE_VERSION_URL = 'https://sachin-imt.github.io/mantra-darshan/version.json';
 const SETTINGS_KEY = 'md_settings_v5';
 const ONBOARDING_KEY = 'md_onboarding_done_v1';
@@ -64,6 +65,7 @@ const DEFAULT_SETTINGS = {
   slideSec: 12,
   fadeSec: 2.5,
   lang: 'en-IN',
+  uiLang: detectDefaultUiLang(),
   geminiApiKey: '',
   proxyUrl: '',
   twoStepTranscriptAudit: false,
@@ -318,6 +320,54 @@ function applySettingsToUI() {
   const setLangEl = el('set-lang');
   if (setLangEl) setLangEl.value = state.settings.lang;
   if (els.gestureHint) els.gestureHint.textContent = '';
+}
+
+function getUiLang() {
+  return normalizeUiLang(state.settings?.uiLang);
+}
+
+function tr(key, vars = null) {
+  return t(getUiLang(), key, vars);
+}
+
+function applyUiLanguage() {
+  const code = getUiLang();
+  document.documentElement.lang = code;
+  document.querySelectorAll('[data-i18n]').forEach((node) => {
+    const k = node.getAttribute('data-i18n');
+    if (k) node.textContent = tr(k);
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((node) => {
+    const k = node.getAttribute('data-i18n-placeholder');
+    if (k) node.setAttribute('placeholder', tr(k));
+  });
+  document.querySelectorAll('.ui-lang-pill').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.uiLang === code);
+  });
+  const brandSub = el('home-brand-sub');
+  if (brandSub) brandSub.textContent = `${tr('brandSub')} · ${APP_VERSION_LABEL}`;
+  const updTxt = el('update-status-text');
+  if (updTxt) updTxt.textContent = tr('currentVersion', { v: APP_VERSION_LABEL });
+  const liveTx = el('live-transcript');
+  if (liveTx && !state.transcript) liveTx.textContent = tr('listenPlaceholder');
+  updateJapaCounterUI(false);
+  if (state.allDeities?.length) {
+    renderQuickChips();
+    renderRepoTabs();
+  }
+  refreshObMicButton();
+  refreshSpeechTierPickers();
+}
+
+function setUiLanguage(nextLang) {
+  const code = normalizeUiLang(nextLang);
+  state.settings.uiLang = code;
+  state.prayerLang = code === 'hi' ? 'native' : 'en';
+  saveSettings();
+  applyUiLanguage();
+  if (!els.prayerSheath?.classList.contains('hidden')) {
+    renderPrayerSheathContent();
+  }
 }
 
 function showToast(msg, ms = 2400) {
@@ -627,7 +677,8 @@ function updateJapaCounterUI(animateCelebrate = false) {
   }
   if (els.japaMalaBadge) {
     if (completedMalas > 0) {
-      els.japaMalaBadge.textContent = `${completedMalas} mala${completedMalas === 1 ? '' : 's'}`;
+      const unit = completedMalas === 1 ? tr('malaSingle') : tr('malaPlural');
+      els.japaMalaBadge.textContent = `${completedMalas} ${unit}`;
       els.japaMalaBadge.classList.remove('hidden');
     } else {
       els.japaMalaBadge.textContent = '';
@@ -704,7 +755,7 @@ function renderQuickChips() {
     <div class="quick-group">
       <div class="quick-group-row">
         ${items.map(renderChip).join('')}
-        <button type="button" class="quick-chip quick-chip-more" id="btn-quick-browse-all">View All (${getVisibleDeities(true).length}) →</button>
+        <button type="button" class="quick-chip quick-chip-more" id="btn-quick-browse-all">${escapeHtml(tr('viewAll', { n: getVisibleDeities(true).length }))}</button>
       </div>
     </div>
   `;
@@ -732,10 +783,21 @@ function renderRepoTabs() {
     recitations: visible.filter((d) => d.category === 'recitations').length
   };
 
+  const catLabelMap = {
+    all: tr('catAll'),
+    hindu: tr('catHindu'),
+    bhairav: tr('catBhairav'),
+    navagraha: tr('catNavagraha'),
+    buddhist: tr('catBuddhist'),
+    sikh: tr('catSikh'),
+    saints: tr('catSaints'),
+    recitations: tr('catRecitations')
+  };
+
   els.repoTabs.innerHTML = CATEGORIES.map(
     (c) =>
       `<button class="repo-tab ${state.repoCategory === c.id ? 'active' : ''}" data-cat="${c.id}">
-        ${c.id === 'all' ? `All (${counts.all})` : `${c.label} (${counts[c.id] || 0})`}
+        ${escapeHtml(catLabelMap[c.id] || c.label)} (${counts[c.id] || 0})
       </button>`
   ).join('');
 
@@ -1052,19 +1114,19 @@ async function refreshObMicButton() {
   els.btnObMic.classList.toggle('granted', isAllowed);
   els.btnObMic.disabled = isAllowed;
   if (!appEnabled) {
-    els.obMicLabel.textContent = 'Microphone Disabled';
+    els.obMicLabel.textContent = tr('micDisabled');
     if (els.btnObMicToggle) {
-      els.btnObMicToggle.textContent = 'Enable';
+      els.btnObMicToggle.textContent = tr('enable');
       els.btnObMicToggle.classList.remove('hidden');
     }
   } else if (isAllowed) {
-    els.obMicLabel.textContent = 'Microphone Allowed';
+    els.obMicLabel.textContent = tr('micAllowed');
     if (els.btnObMicToggle) {
-      els.btnObMicToggle.textContent = 'Disable';
+      els.btnObMicToggle.textContent = tr('disable');
       els.btnObMicToggle.classList.remove('hidden');
     }
   } else {
-    els.obMicLabel.textContent = 'Allow Microphone';
+    els.obMicLabel.textContent = tr('allowMic');
     if (els.btnObMicToggle) els.btnObMicToggle.classList.add('hidden');
   }
 }
@@ -1204,17 +1266,24 @@ async function refreshSpeechTierPickers() {
   const containers = [els.obTierPicker, els.setTierPicker].filter(Boolean);
   for (const container of containers) {
     container.innerHTML = PRIMARY_TIER_ORDER.map((id) => {
-      const t = matrix.tiers[id];
+      const tier = matrix.tiers[id];
       const isSelected = activeTier === id;
-      const badgeCls = t.status === 'recommended' ? 'recommended' : t.status === 'eligible' ? 'eligible' : 'warning';
+      const badgeCls = tier.status === 'recommended' ? 'recommended' : tier.status === 'eligible' ? 'eligible' : 'warning';
+      const localizedTitle = id === 'balanced_hybrid' ? tr('tierBalancedTitle') : tr('tierSmallTitle');
+      const localizedBadge = id === 'balanced_hybrid'
+        ? tr('tierBalancedBadge')
+        : (tier.status === 'warning' ? tr('tierSmallBadgeWarn') : tr('tierSmallBadgeReady'));
+      const localizedDesc = id === 'balanced_hybrid'
+        ? tr('tierBalancedDesc')
+        : (tier.status === 'warning' ? tr('tierSmallDescWarn') : tr('tierSmallDescReady'));
       return `
-        <button type="button" class="tier-card ${isSelected ? 'selected' : ''} ${t.status === 'warning' ? 'warning-tier' : ''}" data-tier="${t.id}" role="radio" aria-checked="${isSelected}">
+        <button type="button" class="tier-card ${isSelected ? 'selected' : ''} ${tier.status === 'warning' ? 'warning-tier' : ''}" data-tier="${tier.id}" role="radio" aria-checked="${isSelected}">
           <div class="tier-card-top">
-            <span class="tier-card-title">${escapeHtml(t.label)}</span>
-            <span class="tier-badge ${badgeCls}">${escapeHtml(t.badge)}</span>
+            <span class="tier-card-title">${escapeHtml(localizedTitle)}</span>
+            <span class="tier-badge ${badgeCls}">${escapeHtml(localizedBadge)}</span>
           </div>
-          <div class="tier-card-sub">${escapeHtml(t.subtitle)} · ~${t.approxSizeMB} MB</div>
-          <div class="tier-card-reason">${escapeHtml(t.reason)}</div>
+          <div class="tier-card-sub">~${tier.approxSizeMB} MB</div>
+          <div class="tier-card-reason">${escapeHtml(localizedDesc)}</div>
         </button>
       `;
     }).join('');
@@ -1330,13 +1399,13 @@ function initBrowserWhisper(force = false) {
         saveSettings();
         if (els.browserWhisperFill) els.browserWhisperFill.style.width = '100%';
         if (els.obProgressFill) els.obProgressFill.style.width = '100%';
-        if (els.obProgressLabel) els.obProgressLabel.textContent = 'Ready to listen offline.';
+        if (els.obProgressLabel) els.obProgressLabel.textContent = tr('readyOffline');
         setTimeout(() => {
           if (els.browserWhisperProgress) els.browserWhisperProgress.classList.add('hidden');
         }, 500);
         applySettingsToUI();
         if (!msg.fromCache) {
-          showToast('Offline listening is ready.');
+          showToast(tr('toastOfflineReady'));
         }
         if (state.view === 'onboarding') {
           try { localStorage.setItem(ONBOARDING_KEY, '1'); } catch {}
@@ -1350,12 +1419,12 @@ function initBrowserWhisper(force = false) {
         state.browserWhisperLoading = false;
         state.browserWhisperReady = false;
         if (els.browserWhisperProgress) els.browserWhisperProgress.classList.add('hidden');
-        if (els.obProgressLabel) els.obProgressLabel.textContent = 'Setup didn’t finish. You can still use the app.';
+        if (els.obProgressLabel) els.obProgressLabel.textContent = tr('setupFailed');
         if (els.btnObDownload) {
           els.btnObDownload.disabled = false;
-          els.btnObDownload.textContent = 'Continue';
+          els.btnObDownload.textContent = tr('continueBtn');
         }
-        showToast('Offline setup didn’t finish. Online listening still works.', 3200);
+        showToast(tr('toastOfflineFailed'), 3200);
         applySettingsToUI();
       } else if (msg.type === 'result' && msg.requestId) {
         const pending = state.browserWhisperPending[msg.requestId];
@@ -1375,7 +1444,7 @@ function initBrowserWhisper(force = false) {
       state.browserWhisperLoading = false;
       state.browserWhisperReady = false;
       if (els.browserWhisperProgress) els.browserWhisperProgress.classList.add('hidden');
-      showToast('Offline setup paused. Online listening still works.', 3200);
+      showToast(tr('toastOfflinePaused'), 3200);
       applySettingsToUI();
     });
 
@@ -1387,7 +1456,7 @@ function initBrowserWhisper(force = false) {
     }
     state.browserWhisperLoading = false;
     if (els.browserWhisperProgress) els.browserWhisperProgress.classList.add('hidden');
-    showToast('Offline listening isn’t available on this device.', 3200);
+    showToast(tr('toastOfflineUnavailable'), 3200);
     applySettingsToUI();
   }
 }
@@ -2896,7 +2965,10 @@ function wireEvents() {
       navigator.vibrate(isMalaDone ? [40, 60, 40] : 10);
     }
     if (isMalaDone) {
-      showToast(`${formatOrdinal(malasDone)} Mala Complete 🙏`, 2800);
+      const msg = getUiLang() === 'hi'
+        ? tr('malaCompleteToast', { n: malasDone })
+        : tr('malaCompleteToast', { ord: formatOrdinal(malasDone) });
+      showToast(msg, 2800);
     }
   });
 
@@ -2992,13 +3064,17 @@ function wireEvents() {
     showToast(`Saved ${name} to your repository`);
   });
 
+  document.querySelectorAll('.ui-lang-pill').forEach((btn) => {
+    btn.addEventListener('click', () => setUiLanguage(btn.dataset.uiLang));
+  });
+
   if (els.btnObMic) {
     els.btnObMic.addEventListener('click', async () => {
       state.settings.micEnabled = true;
       saveSettings();
       const ok = await ensureMicPermissionNow();
       await refreshObMicButton();
-      showToast(ok ? 'Microphone allowed' : 'Please allow Microphone in phone settings');
+      showToast(ok ? tr('toastMicAllowed') : tr('toastMicSettings'));
     });
   }
   if (els.btnObMicToggle) {
@@ -3009,7 +3085,7 @@ function wireEvents() {
       if (next) await ensureMicPermissionNow();
       else stopMicrophoneCompletely();
       await refreshObMicButton();
-      showToast(next ? 'Microphone enabled' : 'Microphone disabled in app');
+      showToast(next ? tr('toastMicEnabled') : tr('toastMicDisabled'));
     });
   }
   if (els.btnObDownload) {
@@ -3132,7 +3208,7 @@ async function init() {
   if (els.btnDismissUpdate) els.btnDismissUpdate.addEventListener('click', () => els.updateBanner?.classList.add('hidden'));
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=59').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=60').then((reg) => {
       reg.update().catch(() => {});
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;
@@ -3147,6 +3223,9 @@ async function init() {
       });
     }).catch(() => {});
   }
+
+  state.prayerLang = getUiLang() === 'hi' ? 'native' : 'en';
+  applyUiLanguage();
 
   // Hydrate silent lifetime Japa (108) telemetry across all persistent stores
   hydrateLifetimeJapaLedger();

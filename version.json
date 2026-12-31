@@ -1,7 +1,7 @@
 {
-  "version": 59,
-  "label": "v59",
+  "version": 60,
+  "label": "v60",
   "apkUrl": "https://github.com/sachin-imt/mantra-darshan-android/releases/download/latest-apk/mantra-darshan.apk",
   "webUrl": "https://sachin-imt.github.io/mantra-darshan/",
-  "notes": "Show only genuine popular prayers per deity (fewer than 5 when appropriate, no filler variants)."
+  "notes": "Full English and Hindi (हिंदी) localization with language selector in First-Run Setup and Settings."
 }

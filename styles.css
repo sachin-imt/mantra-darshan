@@ -1810,6 +1810,42 @@ html, body {
 .onboarding-skip { align-self: center; font-size: 13px; color: var(--text-muted); padding: 4px 10px; }
 .full-width { width: 100%; }
 
+.ob-lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.ob-lang-label {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.ui-lang-toggle {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid rgba(252, 225, 166, 0.2);
+  background: rgba(255, 244, 219, 0.05);
+  gap: 2px;
+  flex-shrink: 0;
+}
+.ui-lang-pill {
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+.ui-lang-pill.active {
+  background: linear-gradient(135deg, #f3cb74, #cf9135);
+  color: #1c1208;
+  font-weight: 600;
+}
 .ob-mic-row {
   display: flex;
   align-items: center;

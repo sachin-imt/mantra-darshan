@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
   <link rel="apple-touch-icon" href="./assets/icons/icon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=57" />
+  <link rel="stylesheet" href="./styles.css?v=60" />
 </head>
 <body>
   <div id="app" class="app" data-view="home">
@@ -25,10 +25,18 @@
     <section id="view-onboarding" class="view view-onboarding" aria-label="Welcome">
       <div class="onboarding-wrap">
         <img src="./assets/icons/icon.svg" alt="" class="onboarding-icon" />
-        <h1 class="onboarding-title">Mantra Darshan</h1>
-        <p class="onboarding-sub">Chant a mantra. See the sacred image.</p>
+        <h1 class="onboarding-title" data-i18n="appTitle">Mantra Darshan</h1>
+        <p class="onboarding-sub" data-i18n="obSub">Chant a mantra. See the sacred image.</p>
 
         <div class="onboarding-card">
+          <div class="ob-lang-row">
+            <span class="ob-lang-label" data-i18n="chooseLanguage">Language</span>
+            <div class="ui-lang-toggle" role="radiogroup" aria-label="Choose language">
+              <button type="button" class="ui-lang-pill" data-ui-lang="en">English</button>
+              <button type="button" class="ui-lang-pill" data-ui-lang="hi">हिंदी</button>
+            </div>
+          </div>
+
           <div id="ob-mic-row" class="ob-mic-row">
             <button id="btn-ob-mic" type="button" class="ob-mic-btn">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -48,13 +56,13 @@
             <div class="whisper-progress-bar"><div id="ob-progress-fill" class="whisper-progress-fill"></div></div>
           </div>
 
-          <button id="btn-ob-download" type="button" class="gold-btn full-width">
+          <button id="btn-ob-download" type="button" class="gold-btn full-width" data-i18n="start">
             Start
           </button>
-          <button id="btn-ob-continue" type="button" class="ghost-btn full-width hidden">
+          <button id="btn-ob-continue" type="button" class="ghost-btn full-width hidden" data-i18n="openApp">
             Open App
           </button>
-          <button id="btn-ob-skip" type="button" class="text-btn onboarding-skip">
+          <button id="btn-ob-skip" type="button" class="text-btn onboarding-skip" data-i18n="skip">
             Skip
           </button>
         </div>
@@ -69,8 +77,8 @@
         <div class="brand">
           <img src="./assets/icons/icon.svg" alt="" class="brand-icon" />
           <div>
-            <div class="brand-title">Mantra Darshan</div>
-            <div class="brand-sub">Sacred Traditions &amp; Gurus · v59</div>
+            <div class="brand-title" data-i18n="appTitle">Mantra Darshan</div>
+            <div class="brand-sub" id="home-brand-sub">Sacred Traditions &amp; Gurus · v60</div>
           </div>
         </div>
         <div class="top-actions">
@@ -109,24 +117,24 @@
               <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
               <line x1="12" y1="19" x2="12" y2="22"/>
             </svg>
-            <span class="cta-label">Tap to Chant</span>
-            <span class="cta-sub">Speak any mantra</span>
+            <span class="cta-label" data-i18n="ctaLabel">Tap to Chant</span>
+            <span class="cta-sub" data-i18n="ctaSub">Speak any mantra</span>
           </button>
         </div>
 
-        <p class="home-hint">
+        <p class="home-hint" data-i18n="homeHint">
           Chant your deity’s name, and the image of your deity appears.
         </p>
 
         <div class="quick-divider" aria-hidden="true">
-          <span>or choose directly</span>
+          <span data-i18n="orChooseDirectly">or choose directly</span>
         </div>
 
         <div class="quick-try">
           <div id="quick-chips" class="quick-groups"></div>
         </div>
       </main>
-      <footer class="home-privacy-footer">
+      <footer class="home-privacy-footer" data-i18n="privacyFooter">
         Private · Your mic turns off automatically after listening.
       </footer>
     </section>
@@ -138,9 +146,9 @@
       <header class="top-bar">
         <div class="listening-pill">
           <span class="live-dot"></span>
-          <span>Mic active · Auto-stops in <strong id="listen-countdown">6</strong>s</span>
+          <span><span data-i18n="micActiveAutoStops">Mic active · Auto-stops in</span> <strong id="listen-countdown">6</strong>s</span>
         </div>
-        <button id="btn-cancel-listen" class="text-btn">Cancel</button>
+        <button id="btn-cancel-listen" class="text-btn" data-i18n="cancel">Cancel</button>
       </header>
 
       <main class="listen-center">
@@ -159,8 +167,8 @@
         </div>
 
         <div class="transcript-card">
-          <div class="transcript-label">Heard so far</div>
-          <div id="live-transcript" class="live-transcript">Begin chanting “Om Shri Hanumate Namaha”, “Om Bhairavaya Namaha”, “Om Mani Padme Hum”…</div>
+          <div class="transcript-label" data-i18n="heardSoFar">Heard so far</div>
+          <div id="live-transcript" class="live-transcript">Chant a mantra or your deity’s name…</div>
         </div>
 
         <div id="listen-fallback-box" class="listen-fallback hidden">
@@ -170,14 +178,14 @@
           </button>
           <audio id="debug-audio-player" class="debug-audio hidden" controls></audio>
           <div class="fallback-input-row">
-            <input id="manual-mantra-input" type="text" placeholder="Type a mantra (e.g. Kaal Bhairav, Shani, Green Tara)…" />
-            <button id="btn-manual-match" class="gold-btn-sm">Find</button>
+            <input id="manual-mantra-input" type="text" data-i18n-placeholder="manualPlaceholder" placeholder="Type a deity or mantra (e.g. Hanuman, Shiva, Rahu)…" />
+            <button id="btn-manual-match" class="gold-btn-sm" data-i18n="findBtn">Find</button>
           </div>
         </div>
 
         <div class="listen-actions">
-          <button id="btn-retry-listen" class="ghost-btn hidden">Listen Again</button>
-          <button id="btn-pick-from-listen" class="ghost-btn">Browse All</button>
+          <button id="btn-retry-listen" class="ghost-btn hidden" data-i18n="listenAgain">Listen Again</button>
+          <button id="btn-pick-from-listen" class="ghost-btn" data-i18n="browseAll">Browse All</button>
         </div>
       </main>
     </section>
@@ -203,7 +211,7 @@
 
           <div class="mic-off-pill" title="Microphone hardware is fully released">
             <span class="mic-off-dot"></span>
-            <span>Mic Off</span>
+            <span data-i18n="micOff">Mic Off</span>
           </div>
 
           <div class="darshan-top-spacer" aria-hidden="true"></div>
@@ -220,7 +228,7 @@
                     <path d="M2 5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14a1.5 1.5 0 0 0-1.5-1.5H4a2 2 0 0 1-2-2V5Z"/>
                     <path d="M22 5a2 2 0 0 0-2-2h-6a2 2 0 0 0-2 2v14a1.5 1.5 0 0 1 1.5-1.5H20a2 2 0 0 0 2-2V5Z"/>
                   </svg>
-                  <span>Prayer</span>
+                  <span data-i18n="prayerBtn">Prayer</span>
                 </button>
               </div>
               <div id="darshan-sanskrit" class="darshan-sanskrit">ॐ श्री हनुमते नमः</div>
@@ -242,7 +250,7 @@
                   <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
                   <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
                 </svg>
-                <span>Next Chant</span>
+                <span data-i18n="nextChant">Next Chant</span>
               </button>
             </div>
           </footer>
@@ -257,7 +265,7 @@
           <div id="darshan-mini-dock-wrap" class="darshan-mini-dock-wrap">
             <div id="darshan-mini-dock" class="darshan-mini-dock" role="toolbar" aria-label="Darshan controls">
             <button id="btn-dock-next" class="glass-icon-btn dock-next-btn" title="Home" aria-label="Go to Home">
-              <span class="dock-next-label">Home</span>
+              <span class="dock-next-label" data-i18n="homeBtn">Home</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="6 17 11 12 6 7"/>
                 <polyline points="13 17 18 12 13 7"/>
@@ -287,7 +295,7 @@
                 <line x1="6" y1="8" x2="9.5" y2="8"/>
                 <line x1="14.5" y1="8" x2="18" y2="8"/>
               </svg>
-              <span class="dock-prayer-label">Prayer</span>
+              <span class="dock-prayer-label" data-i18n="prayerBtn">Prayer</span>
             </button>
           </div>
           </div>
@@ -326,14 +334,14 @@
         <div class="sheet-handle"></div>
         <div class="sheet-header">
           <div>
-            <h2>Sacred Traditions &amp; Gurus</h2>
+            <h2 data-i18n="repoTitle">Sacred Traditions &amp; Gurus</h2>
             <p class="sheet-sub" id="repo-dynamic-sub">Loading catalog…</p>
           </div>
           <button id="btn-close-repo" class="icon-btn" aria-label="Close repository">✕</button>
         </div>
 
         <div class="repo-search-wrap">
-          <input id="repo-search" type="search" placeholder="Search deity, guru, saint, or test any mantra phrase…" />
+          <input id="repo-search" type="search" data-i18n-placeholder="repoSearchPlaceholder" placeholder="Search deity, guru, saint, or mantra…" />
           <div id="repo-match-preview" class="repo-match-preview hidden"></div>
         </div>
 
@@ -342,9 +350,9 @@
         <div class="repo-toolbar">
           <label class="advanced-toggle-label" title="Show secondary Tibetan/Buddhist entries & include them in voice matching">
             <input id="toggle-advanced-traditions" type="checkbox" />
-            <span>Advanced / All Traditions</span>
+            <span data-i18n="advancedTraditions">Advanced / All Traditions</span>
           </label>
-          <button id="btn-open-add-deity" class="ghost-btn-sm">+ Add Custom Deity</button>
+          <button id="btn-open-add-deity" class="ghost-btn-sm" data-i18n="addCustomDeity">+ Add Custom Deity</button>
         </div>
 
         <div id="repo-list" class="repo-list"></div>
@@ -405,35 +413,46 @@
       <div class="sheet-panel sheet-compact">
         <div class="sheet-handle"></div>
         <div class="sheet-header">
-          <h2>Session Settings</h2>
+          <h2 data-i18n="settingsTitle">Settings</h2>
           <button id="btn-close-settings" class="icon-btn" aria-label="Close settings">✕</button>
         </div>
         <div class="settings-body">
+          <div class="setting-row">
+            <div>
+              <div class="setting-title" data-i18n="languageTitle">Language / भाषा</div>
+              <div class="setting-desc" data-i18n="languageDesc">Choose English or Hindi for the app</div>
+            </div>
+            <div class="ui-lang-toggle" role="radiogroup" aria-label="App language">
+              <button type="button" class="ui-lang-pill" data-ui-lang="en">English</button>
+              <button type="button" class="ui-lang-pill" data-ui-lang="hi">हिंदी</button>
+            </div>
+          </div>
+
           <label class="setting-row">
             <div>
-              <div class="setting-title">Listening Window</div>
-              <div class="setting-desc">Seconds the mic listens before auto-stopping</div>
+              <div class="setting-title" data-i18n="listenWindowTitle">Listening Window</div>
+              <div class="setting-desc" data-i18n="listenWindowDesc">Seconds the mic listens before auto-stopping</div>
             </div>
             <div class="range-val"><input id="set-listen-sec" type="range" min="5" max="20" step="1" /><span id="val-listen-sec">5s</span></div>
           </label>
 
           <label class="setting-row">
             <div>
-              <div class="setting-title">Image Transition Interval</div>
-              <div class="setting-desc">How long each deity image rests before fading</div>
+              <div class="setting-title" data-i18n="slideIntervalTitle">Image Transition Interval</div>
+              <div class="setting-desc" data-i18n="slideIntervalDesc">How long each deity image rests before fading</div>
             </div>
             <div class="range-val"><input id="set-slide-sec" type="range" min="6" max="30" step="2" /><span id="val-slide-sec">12s</span></div>
           </label>
 
           <label class="setting-row">
             <div>
-              <div class="setting-title">Crossfade Smoothness</div>
-              <div class="setting-desc">Dissolve duration between visualizations</div>
+              <div class="setting-title" data-i18n="crossfadeTitle">Crossfade Smoothness</div>
+              <div class="setting-desc" data-i18n="crossfadeDesc">Dissolve duration between visualizations</div>
             </div>
             <select id="set-fade-sec">
-              <option value="1.2">Quick (1.2s)</option>
-              <option value="2.5">Gentle (2.5s)</option>
-              <option value="4">Slow (4s)</option>
+              <option value="1.2" data-i18n="fadeQuick">Quick (1.2s)</option>
+              <option value="2.5" data-i18n="fadeGentle">Gentle (2.5s)</option>
+              <option value="4" data-i18n="fadeSlow">Slow (4s)</option>
             </select>
           </label>
 
@@ -462,54 +481,54 @@
 
           <label class="setting-row toggle-row">
             <div>
-              <div class="setting-title">Eyes-Free Next Chant Gesture</div>
-              <div class="setting-desc">Long-press or double-tap artwork to listen again</div>
+              <div class="setting-title" data-i18n="eyesFreeTitle">Eyes-Free Next Chant</div>
+              <div class="setting-desc" data-i18n="eyesFreeDesc">Long-press or double-tap artwork to listen again</div>
             </div>
             <input id="set-eyesfree" type="checkbox" class="toggle" />
           </label>
 
           <label class="setting-row toggle-row">
             <div>
-              <div class="setting-title">Keep Screen Awake</div>
-              <div class="setting-desc">Prevent phone screen dimming during Darshan</div>
+              <div class="setting-title" data-i18n="wakeLockTitle">Keep Screen Awake</div>
+              <div class="setting-desc" data-i18n="wakeLockDesc">Prevent phone screen dimming during Darshan</div>
             </div>
             <input id="set-wakelock" type="checkbox" class="toggle" />
           </label>
 
           <label class="setting-row toggle-row">
             <div>
-              <div class="setting-title">Japa / Mala Counter (108)</div>
-              <div class="setting-desc">Show tap-to-count chant pill on Darshan screen</div>
+              <div class="setting-title" data-i18n="japaToggleTitle">Japa / Mala Counter (108)</div>
+              <div class="setting-desc" data-i18n="japaToggleDesc">Show tap-to-count chant pill on Darshan screen</div>
             </div>
             <input id="set-japa" type="checkbox" class="toggle" />
           </label>
 
           <div class="setting-row">
             <div>
-              <div class="setting-title">Privacy</div>
-              <div class="setting-desc">Your mic turns off automatically right after listening. It never listens in the background.</div>
+              <div class="setting-title" data-i18n="privacyTitle">Privacy</div>
+              <div class="setting-desc" data-i18n="privacyDesc">Your mic turns off automatically right after listening. It never listens in the background.</div>
             </div>
           </div>
 
           <div class="setting-row">
             <div>
-              <div class="setting-title">App Updates</div>
-              <div id="update-status-text" class="setting-desc">Current version: v59</div>
+              <div class="setting-title" data-i18n="appUpdatesTitle">App Updates</div>
+              <div id="update-status-text" class="setting-desc">Current version: v60</div>
             </div>
-            <button id="btn-check-update" type="button" class="gold-btn-sm">Check</button>
+            <button id="btn-check-update" type="button" class="gold-btn-sm" data-i18n="checkBtn">Check</button>
           </div>
 
-          <button id="btn-replay-onboarding" type="button" class="ghost-btn-sm">Open First-Run Setup Page</button>
-          <button id="btn-force-refresh" type="button" class="ghost-btn-sm">Force Refresh App &amp; Images (Clears Cache)</button>
-          <button id="btn-clear-custom" class="danger-link">Clear custom photos &amp; cached museum links</button>
+          <button id="btn-replay-onboarding" type="button" class="ghost-btn-sm" data-i18n="replayOnboarding">Open First-Run Setup</button>
+          <button id="btn-force-refresh" type="button" class="ghost-btn-sm" data-i18n="forceRefresh">Refresh App &amp; Images</button>
+          <button id="btn-clear-custom" class="danger-link" data-i18n="clearCustom">Clear added photos</button>
         </div>
       </div>
     </div>
 
     <!-- Non-blocking update banner (Web PWA & Android APK) -->
     <div id="update-banner" class="update-banner hidden" role="status" aria-live="polite">
-      <span id="update-banner-text">Update available</span>
-      <button id="btn-apply-update" type="button" class="gold-btn-sm">Update</button>
+      <span id="update-banner-text" data-i18n="updateBannerText">Update available</span>
+      <button id="btn-apply-update" type="button" class="gold-btn-sm" data-i18n="updateBtn">Update</button>
       <button id="btn-dismiss-update" type="button" class="update-dismiss-btn" aria-label="Dismiss update">✕</button>
     </div>
 
@@ -517,6 +536,6 @@
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   </div>
 
-  <script type="module" src="./app.js?v=59"></script>
+  <script type="module" src="./app.js?v=60"></script>
 </body>
 </html>
