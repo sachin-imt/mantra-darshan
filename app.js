@@ -8,7 +8,7 @@
  *    after the 5–10s window or immediately upon a confident match.
  */
 
-import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=66';
+import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=76';
 import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=49';
 import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=49';
 import { getPopularPrayerForDeity, getPrayersListForDeity } from './prayer-library.js?v=65';
@@ -56,8 +56,8 @@ import {
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const APP_VERSION = 75;
-const APP_VERSION_LABEL = 'v75';
+const APP_VERSION = 76;
+const APP_VERSION_LABEL = 'v76';
 const REMOTE_VERSION_URL = 'https://sachin-imt.github.io/mantra-darshan/version.json';
 const SETTINGS_KEY = 'md_settings_v5';
 const ONBOARDING_KEY = 'md_onboarding_done_v1';
@@ -3310,7 +3310,21 @@ async function init() {
   window.__MANTRA_TELEMETRY__ = loadTelemetry();
 
   const isNative = Boolean(window.Capacitor?.isNativePlatform?.());
+  let isPlayStoreInstall = false;
+  if (isNative && window.Capacitor?.Plugins?.MantraSpeech?.getInstallInfo) {
+    try {
+      const info = await window.Capacitor.Plugins.MantraSpeech.getInstallInfo();
+      isPlayStoreInstall = Boolean(info?.isPlayStore);
+    } catch {}
+  }
+
   async function checkForAppUpdates(manual = false) {
+    if (isPlayStoreInstall) {
+      if (els.updateBanner) els.updateBanner.classList.add('hidden');
+      if (els.updateStatusText) els.updateStatusText.textContent = `Managed by Google Play (${APP_VERSION_LABEL})`;
+      if (manual) showToast(`Updates arrive via Google Play (${APP_VERSION_LABEL})`);
+      return;
+    }
     if (manual && els.updateStatusText) els.updateStatusText.textContent = 'Checking for updates…';
     try {
       const url = `${isNative ? REMOTE_VERSION_URL : './version.json'}?t=${Date.now()}`;
@@ -3337,6 +3351,10 @@ async function init() {
   }
 
   async function applyAvailableUpdate() {
+    if (isPlayStoreInstall) {
+      showToast('Updates arrive automatically via Google Play');
+      return;
+    }
     if (isNative && state.pendingUpdate?.apkUrl) {
       window.open(state.pendingUpdate.apkUrl, '_blank', 'noopener');
       return;
@@ -3361,7 +3379,7 @@ async function init() {
   if (els.btnDismissUpdate) els.btnDismissUpdate.addEventListener('click', () => els.updateBanner?.classList.add('hidden'));
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=75').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=76').then((reg) => {
       reg.update().catch(() => {});
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;

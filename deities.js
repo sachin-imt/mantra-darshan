@@ -12,7 +12,7 @@
  */
 
 import { DHYANA_BY_ID } from './dhyana-core.js?v=49';
-import { BUNDLED_WIKI_ART } from './bundled-wiki-art.js?v=49';
+import { BUNDLED_WIKI_ART } from './bundled-wiki-art.js?v=76';
 
 export const CATEGORIES = [
   { id: 'all', label: 'All' },

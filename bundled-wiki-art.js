@@ -104,16 +104,6 @@ export const BUNDLED_WIKI_ART = {
       "sizeKB": 168.2
     }
   ],
-  "swarna_bhairav": [
-    {
-      "src": "./assets/deities/swarna_bhairav_wiki_1.jpg?v=40",
-      "caption": "Shiva as Bhairava LACMA M.70.42.4 (2 of 7)",
-      "attribution": "Wikimedia Commons · Public domain",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Shiva_as_Bhairava_LACMA_M.70.42.4_(2_of_7).jpg",
-      "license": "Public domain",
-      "sizeKB": 151.2
-    }
-  ],
   "budha": [
     {
       "src": "./assets/deities/budha_wiki_1.jpg?v=40",
@@ -224,46 +214,6 @@ export const BUNDLED_WIKI_ART = {
       "sizeKB": 198.6
     }
   ],
-  "vajrapani": [
-    {
-      "src": "./assets/deities/vajrapani_wiki_1.jpg?v=40",
-      "caption": "Vajrapani from Rig Sum Gonpo (Lords of the Three Famil",
-      "attribution": "Daderot · CC0",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vajrapani_from_Rig_Sum_Gonpo_(Lords_of_the_Three_Families),_view_1,_collected_by_Sven_Hedin_in_1930,_Efi_Khalkha_temple,_Chahar,_Inner_Mongolia_-_%C3%96stasiatiska_museet,_Stockholm_-_DSC09310.JPG",
-      "license": "CC0",
-      "sizeKB": 214.7
-    }
-  ],
-  "vajrasattva": [
-    {
-      "src": "./assets/deities/vajrasattva_wiki_1.jpg?v=40",
-      "caption": "Vajrasattva, Ancient Kingdom of Kashmir, Jammu and Kas",
-      "attribution": "Metropolitan Museum of Art · CC0",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vajrasattva,_Ancient_Kingdom_of_Kashmir,_Jammu_and_Kashmir,_8th_century_CE.jpg",
-      "license": "CC0",
-      "sizeKB": 168.7
-    }
-  ],
-  "dzambhala": [
-    {
-      "src": "./assets/deities/dzambhala_wiki_1.jpg?v=40",
-      "caption": "Nationalmuseum Neu-Delhi 2017-12-27m",
-      "attribution": "Rabe! · CC BY-SA 4.0",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nationalmuseum_Neu-Delhi_2017-12-27m.jpg",
-      "license": "CC BY-SA 4.0",
-      "sizeKB": 165.5
-    }
-  ],
-  "mahakala": [
-    {
-      "src": "./assets/deities/mahakala_wiki_1.jpg?v=40",
-      "caption": "Mahakala and Companions LACMA M.77.19.11",
-      "attribution": "anonymous · Public domain",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mahakala_and_Companions_LACMA_M.77.19.11.jpg",
-      "license": "Public domain",
-      "sizeKB": 308.1
-    }
-  ],
   "waheguru": [
     {
       "src": "./assets/deities/waheguru_wiki_1.jpg?v=40",
@@ -292,16 +242,6 @@ export const BUNDLED_WIKI_ART = {
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Painting_of_Guru_Gobind_Singh,_found_within_the_Anandpuri_Hazuri_Bir_codex_of_the_Dasam_Granth,_ca.1690%27s%E2%80%931700%27s_(detail).jpg",
       "license": "Public domain",
       "sizeKB": 111.2
-    }
-  ],
-  "harmandir_gurbani": [
-    {
-      "src": "./assets/deities/harmandir_gurbani_wiki_1.jpg?v=40",
-      "caption": "Sri Guru Granth Sahib Nishan",
-      "attribution": "Unknown authorUnknown author · Public domain",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sri_Guru_Granth_Sahib_Nishan.jpg",
-      "license": "Public domain",
-      "sizeKB": 380.4
     }
   ],
   "vivekananda": [
