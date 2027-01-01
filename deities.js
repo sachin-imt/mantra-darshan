@@ -40,10 +40,9 @@ export const BUILTIN_DEITIES = [
     wikiQuery: 'Hanuman painting Indian art',
     sampleChants: ['Om Shri Hanumate Namaha', 'Om Ham Hanumate Namaha', 'Jai Bajrang Bali'],
     images: [
+      { src: './assets/deities/hanuman_2.jpg?v=24', caption: 'Serene Dhyana in Saffron Glow', attribution: 'Bundled Devotional Art' },
       { src: './assets/deities/hanuman_upload_1.jpg?v=24', caption: 'Seated in Temple Sanctum', attribution: 'Uploaded Artwork' },
       { src: './assets/deities/hanuman_drive_2.jpg?v=24', caption: 'Golden Dawn Namaste', attribution: 'Uploaded Artwork' },
-      { src: './assets/deities/hanuman_drive_1.jpg?v=24', caption: 'Journey to Ashoka Vatika', attribution: 'Uploaded Artwork' },
-      { src: './assets/deities/hanuman_2.jpg?v=24', caption: 'Serene Dhyana in Saffron Glow', attribution: 'Bundled Devotional Art' },
       { src: './assets/deities/hanuman_1.jpg?v=24', caption: 'Bearing Sanjeevani at Sunrise', attribution: 'Bundled Devotional Art' }
     ],
     phrases: [

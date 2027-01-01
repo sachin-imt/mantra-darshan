@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mantra-darshan-v76';
+const CACHE_NAME = 'mantra-darshan-v77';
 const ASSETS = [
   './',
   './index.html',
@@ -6,7 +6,7 @@ const ASSETS = [
   './gallery-manifest.json',
   './version.json',
   './styles.css?v=74',
-  './app.js?v=76',
+  './app.js?v=77',
   './i18n.js?v=74',
   './telemetry.js?v=69',
   './remote-gallery.js?v=72',
@@ -16,7 +16,7 @@ const ASSETS = [
   './ambient-drone.js?v=36',
   './browser-whisper-worker.js?v=55',
   './dhyana-core.js?v=49',
-  './deities.js?v=76',
+  './deities.js?v=77',
   './matcher.js?v=49',
   './mantra-library.js?v=49',
   './prayer-library.js?v=65',
@@ -34,7 +34,6 @@ const ASSETS = [
   './assets/icons/icon.svg',
   './assets/deities/hanuman_upload_1.jpg?v=24',
   './assets/deities/hanuman_drive_2.jpg?v=24',
-  './assets/deities/hanuman_drive_1.jpg?v=24',
   './assets/deities/hanuman_1.jpg?v=24',
   './assets/deities/hanuman_2.jpg?v=24',
   './assets/deities/shiva_drive_1.jpg?v=24',

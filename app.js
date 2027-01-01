@@ -8,7 +8,7 @@
  *    after the 5–10s window or immediately upon a confident match.
  */
 
-import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=76';
+import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=77';
 import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=49';
 import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=49';
 import { getPopularPrayerForDeity, getPrayersListForDeity } from './prayer-library.js?v=65';
@@ -56,8 +56,8 @@ import {
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const APP_VERSION = 76;
-const APP_VERSION_LABEL = 'v76';
+const APP_VERSION = 77;
+const APP_VERSION_LABEL = 'v77';
 const REMOTE_VERSION_URL = 'https://sachin-imt.github.io/mantra-darshan/version.json';
 const SETTINGS_KEY = 'md_settings_v5';
 const ONBOARDING_KEY = 'md_onboarding_done_v1';
@@ -3146,7 +3146,7 @@ function wireEvents() {
     });
   }
   el('btn-close-settings').addEventListener('click', () => closeSheet(els.sheetSettings));
-  el('btn-open-add-deity').addEventListener('click', () => openSheet(els.sheetAddDeity));
+  el('btn-open-add-deity')?.addEventListener('click', () => openSheet(els.sheetAddDeity));
   el('btn-close-add-deity').addEventListener('click', () => closeSheet(els.sheetAddDeity));
 
   [els.sheetRepo, els.sheetSettings, els.sheetAddDeity].forEach((backdrop) => {
@@ -3379,7 +3379,7 @@ async function init() {
   if (els.btnDismissUpdate) els.btnDismissUpdate.addEventListener('click', () => els.updateBanner?.classList.add('hidden'));
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=76').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=77').then((reg) => {
       reg.update().catch(() => {});
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;

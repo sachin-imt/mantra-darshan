@@ -1,7 +1,7 @@
 {
-  "version": 76,
-  "label": "v76",
+  "version": 77,
+  "label": "v77",
   "apkUrl": "https://github.com/sachin-imt/mantra-darshan-android/releases/download/latest-apk/mantra-darshan.apk",
   "webUrl": "https://sachin-imt.github.io/mantra-darshan/",
-  "notes": "Play Store ready: hides external APK update banner on Google Play installs and removes 6 retired deity images."
+  "notes": "Cleaner gallery modal (removed +Add Custom Deity & Advanced toggle) and replaced text-heavy Hanuman art with serene meditating portrait as default."
 }
