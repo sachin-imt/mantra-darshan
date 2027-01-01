@@ -12,7 +12,7 @@ import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=66';
 import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=49';
 import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=49';
 import { getPopularPrayerForDeity, getPrayersListForDeity } from './prayer-library.js?v=65';
-import { detectDefaultUiLang, normalizeUiLang, t } from './i18n.js?v=71';
+import { detectDefaultUiLang, normalizeUiLang, t } from './i18n.js?v=73';
 import { initDiagnostics, trackEvent } from './telemetry.js?v=69';
 import {
   readCachedGalleryManifest,
@@ -36,10 +36,12 @@ import {
   normalizeLedger,
   mergeLedgers,
   incrementDeityClick,
+  recordDeityDarshan,
+  getDashboardData,
   summarizeLedger,
   getDisplayMalaProgress,
   formatOrdinal
-} from './japa-telemetry.js?v=55';
+} from './japa-telemetry.js?v=73';
 import { fetchPublicDomainImages, generateSacredYantraDataUri } from './gallery.js?v=36';
 import {
   PRIMARY_TIER_ORDER,
@@ -54,8 +56,8 @@ import {
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const APP_VERSION = 72;
-const APP_VERSION_LABEL = 'v72';
+const APP_VERSION = 73;
+const APP_VERSION_LABEL = 'v73';
 const REMOTE_VERSION_URL = 'https://sachin-imt.github.io/mantra-darshan/version.json';
 const SETTINGS_KEY = 'md_settings_v5';
 const ONBOARDING_KEY = 'md_onboarding_done_v1';
@@ -104,6 +106,7 @@ const state = {
   japaSessionId: null,
   japaSessionStartedAt: null,
   repoCategory: 'all',
+  dashTab: 'deity',
   uploadTargetDeityId: null,
 
   // Timers & audio resources
@@ -212,6 +215,13 @@ const els = {
   iconPlay: el('icon-play'),
   gestureHint: el('gesture-hint'),
   sheetRepo: el('sheet-repo'),
+  sheetDashboard: el('sheet-dashboard'),
+  dashList: el('dash-list'),
+  dash24hSub: el('dash-24h-sub'),
+  dashTotalClicks: el('dash-total-clicks'),
+  dashTotalMalas: el('dash-total-malas'),
+  dashTotalDarshans: el('dash-total-darshans'),
+  home24hSummary: el('home-24h-summary'),
   repoSearch: el('repo-search'),
   repoMatchPreview: el('repo-match-preview'),
   repoTabs: el('repo-tabs'),
@@ -357,6 +367,10 @@ function applyUiLanguage() {
   const liveTx = el('live-transcript');
   if (liveTx && !state.transcript) liveTx.textContent = tr('listenPlaceholder');
   updateJapaCounterUI(false);
+  updateHome24hPill();
+  if (!els.sheetDashboard?.classList.contains('hidden')) {
+    renderSadhanaDashboard();
+  }
   if (state.allDeities?.length) {
     renderQuickChips();
     renderRepoTabs();
@@ -660,7 +674,110 @@ async function hydrateLifetimeJapaLedger() {
   lifetimeJapaLedger = mergeLedgers(fromLS, fromIDB, fromNative, lifetimeJapaLedger);
   exposeJapaTelemetrySnapshot();
   // Re-sync all available layers so a wiped layer immediately self-heals
+  updateHome24hPill();
   await flushLifetimeJapaLedger();
+}
+
+function recordLifetimeDarshan(deityId) {
+  lifetimeJapaLedger = recordDeityDarshan(lifetimeJapaLedger, deityId, APP_VERSION_LABEL);
+  writeJapaLedgerToLocalStorage(lifetimeJapaLedger);
+  exposeJapaTelemetrySnapshot();
+  updateHome24hPill();
+  scheduleLifetimeJapaPersist();
+}
+
+function updateHome24hPill() {
+  if (!els.home24hSummary) return;
+  const { last24h } = getDashboardData(lifetimeJapaLedger);
+  els.home24hSummary.textContent = tr('home24hSummary', { d: last24h.darshans, c: last24h.clicks });
+}
+
+function formatDashDate(dateKey) {
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const y = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+  const yesterday = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`;
+  if (dateKey === today) return tr('dashToday');
+  if (dateKey === yesterday) return tr('dashYesterday');
+  try {
+    const [yr, mo, da] = dateKey.split('-').map(Number);
+    return new Date(yr, mo - 1, da).toLocaleDateString(getUiLang() === 'hi' ? 'hi-IN' : 'en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  } catch {
+    return dateKey;
+  }
+}
+
+function renderSadhanaDashboard() {
+  const dash = getDashboardData(lifetimeJapaLedger);
+  if (els.dashTotalClicks) els.dashTotalClicks.textContent = String(dash.totalClicks);
+  if (els.dashTotalMalas) els.dashTotalMalas.textContent = String(dash.totalMalas);
+  if (els.dashTotalDarshans) els.dashTotalDarshans.textContent = String(dash.totalDarshans);
+  if (els.dash24hSub) els.dash24hSub.textContent = tr('dash24hSub', { c: dash.last24h.clicks, d: dash.last24h.darshans });
+
+  document.querySelectorAll('.dash-tab').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.dashTab === state.dashTab);
+  });
+  if (!els.dashList) return;
+
+  if (state.dashTab === 'date') {
+    if (!dash.byDate.length) {
+      els.dashList.innerHTML = `<div class="dash-empty">${escapeHtml(tr('dashEmpty'))}</div>`;
+      return;
+    }
+    els.dashList.innerHTML = dash.byDate.map((row) => {
+      const malaLabel = `${row.malas} ${row.malas === 1 ? tr('malaSingle') : tr('malaPlural')}`;
+      return `
+        <div class="dash-row date-row">
+          <div class="dash-row-main">
+            <div class="dash-row-title">${escapeHtml(formatDashDate(row.date))}</div>
+            <div class="dash-row-sub">${row.darshans} ${escapeHtml(tr('dashVizWord'))} · ${escapeHtml(malaLabel)}</div>
+          </div>
+          <div class="dash-row-right">
+            <div class="dash-row-count">${row.clicks}</div>
+            <div class="dash-row-mala">${escapeHtml(tr('dashChantsWord'))}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+    return;
+  }
+
+  if (!dash.byDeity.length) {
+    els.dashList.innerHTML = `<div class="dash-empty">${escapeHtml(tr('dashEmpty'))}</div>`;
+    return;
+  }
+  const maxVal = Math.max(1, ...dash.byDeity.map((r) => r.clicks || r.darshans));
+  els.dashList.innerHTML = dash.byDeity.map((row) => {
+    const deity = state.allDeities.find((d) => d.id === row.deityId);
+    const name = deity ? deity.name : row.deityId;
+    const thumb = deity ? getPreviewThumb(deity) : '';
+    const pct = Math.min(100, Math.round(((row.clicks || row.darshans) / maxVal) * 100));
+    const malaLabel = `${row.malas} ${row.malas === 1 ? tr('malaSingle') : tr('malaPlural')}`;
+    return `
+      <div class="dash-row" data-dash-open="${escapeHtml(row.deityId)}">
+        ${thumb ? `<img class="dash-row-thumb" src="${thumb}" alt="" loading="lazy" />` : ''}
+        <div class="dash-row-main">
+          <div class="dash-row-title">${escapeHtml(name)}</div>
+          <div class="dash-row-sub">${row.darshans} ${escapeHtml(tr('dashVizWord'))} · ${escapeHtml(malaLabel)}</div>
+          <div class="dash-row-bar"><div class="dash-row-bar-fill" style="width:${pct}%"></div></div>
+        </div>
+        <div class="dash-row-right">
+          <div class="dash-row-count">${row.clicks}</div>
+          <div class="dash-row-mala">${escapeHtml(tr('dashChantsWord'))}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  els.dashList.querySelectorAll('[data-dash-open]').forEach((row) => {
+    row.addEventListener('click', () => {
+      const deity = state.allDeities.find((d) => d.id === row.dataset.dashOpen);
+      if (deity) {
+        closeSheet(els.sheetDashboard);
+        openDarshan(deity, null);
+      }
+    });
+  });
 }
 
 function recordLifetimeJapaClick(deityId, sessionCtx) {
@@ -675,6 +792,7 @@ function recordLifetimeJapaClick(deityId, sessionCtx) {
   writeJapaLedgerToLocalStorage(lifetimeJapaLedger);
   exposeJapaTelemetrySnapshot();
   // Coalesce IndexedDB + native SharedPreferences writes
+  updateHome24hPill();
   scheduleLifetimeJapaPersist();
 }
 
@@ -2283,6 +2401,7 @@ async function openDarshan(deity, confidence, matchedMantra = null, heardText = 
 
   state.activeDeity = deity;
   recordRecentDeity(deity.id);
+  recordLifetimeDarshan(deity.id);
   state.lastHeardText = (heardText || '').trim();
   state.isPlaying = true;
   state.chromeVisible = true;
@@ -2997,6 +3116,23 @@ function wireEvents() {
   el('btn-open-repo').addEventListener('click', () => openSheet(els.sheetRepo));
   el('btn-darshan-repo').addEventListener('click', () => openSheet(els.sheetRepo));
   el('btn-close-repo').addEventListener('click', () => closeSheet(els.sheetRepo));
+
+  const openDashboard = () => {
+    renderSadhanaDashboard();
+    openSheet(els.sheetDashboard);
+  };
+  const btnOpenDash = el('btn-open-dashboard');
+  if (btnOpenDash) btnOpenDash.addEventListener('click', openDashboard);
+  const btnHomePill = el('btn-home-sadhana-pill');
+  if (btnHomePill) btnHomePill.addEventListener('click', openDashboard);
+  const btnCloseDash = el('btn-close-dashboard');
+  if (btnCloseDash) btnCloseDash.addEventListener('click', () => closeSheet(els.sheetDashboard));
+  document.querySelectorAll('.dash-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      state.dashTab = tab.dataset.dashTab === 'date' ? 'date' : 'deity';
+      renderSadhanaDashboard();
+    });
+  });
   el('btn-open-settings').addEventListener('click', () => openSheet(els.sheetSettings));
   if (els.btnHomeSetupGemini) {
     els.btnHomeSetupGemini.addEventListener('click', () => {
@@ -3230,7 +3366,7 @@ async function init() {
   if (els.btnDismissUpdate) els.btnDismissUpdate.addEventListener('click', () => els.updateBanner?.classList.add('hidden'));
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=72').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=73').then((reg) => {
       reg.update().catch(() => {});
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;

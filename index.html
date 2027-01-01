@@ -14,7 +14,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png?v=68" />
   <link rel="apple-touch-icon" sizes="512x512" href="./assets/icons/icon-512.png?v=68" />
-  <link rel="stylesheet" href="./styles.css?v=71" />
+  <link rel="stylesheet" href="./styles.css?v=73" />
 </head>
 <body>
   <div id="app" class="app" data-view="home">
@@ -30,7 +30,7 @@
         <img src="./assets/icons/icon-512.png?v=68" alt="Mantra Darshan" class="onboarding-icon" />
         <h1 class="onboarding-title" data-i18n="appTitle">Mantra Darshan</h1>
         <div class="sacred-ornament" aria-hidden="true"><span></span><i>✦</i><span></span></div>
-        <p class="onboarding-sub" data-i18n="obSub">Chant a mantra. See the sacred image.</p>
+        <p class="onboarding-sub" data-i18n="obSub">Chant. Visualize. Track every mala.</p>
 
         <div class="onboarding-card">
           <div class="ob-lang-row">
@@ -42,7 +42,7 @@
           </div>
 
           <div class="ob-intro">
-            <p class="ob-intro-main" data-i18n="obWhatAppDoes">Chant your deity’s name or mantra — sacred imagery, complete prayers, and a 108 japa mala appear right away.</p>
+            <p class="ob-intro-main" data-i18n="obWhatAppDoes">Chant your deity’s name or mantra to reveal sacred art, read complete prayers, and track your chants and 108 malas by deity and day.</p>
             <p class="ob-intro-perm" data-i18n="obWhyMic">We only use the microphone to hear your chant when you tap. It turns off automatically right after.</p>
           </div>
 
@@ -89,6 +89,13 @@
           </div>
         </div>
         <div class="top-actions">
+          <button id="btn-open-dashboard" class="icon-btn" title="My Chants" aria-label="Open My Chants Dashboard">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 20V10"/>
+              <path d="M12 20V4"/>
+              <path d="M6 20v-6"/>
+            </svg>
+          </button>
           <button id="btn-open-repo" class="icon-btn" title="Deity Repository" aria-label="Open Deity Repository">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="3" width="7" height="7" rx="1.5"/>
@@ -166,6 +173,9 @@
           <div id="quick-chips" class="quick-groups"></div>
         </div>
       </main>
+      <button id="btn-home-sadhana-pill" type="button" class="sadhana-home-pill" aria-label="Open chant dashboard">
+        <span id="home-24h-summary">0 visualizations · 0 chants (24h)</span>
+      </button>
       <footer class="home-privacy-footer" data-i18n="privacyFooter">
         Private · Your mic turns off automatically after listening.
       </footer>
@@ -365,6 +375,45 @@
     </section>
 
     <!-- ================================================================
+         SHEET: MY CHANTS / SADHANA DASHBOARD
+         ================================================================ -->
+    <div id="sheet-dashboard" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="My Chants Dashboard">
+      <div class="sheet-panel sheet-compact">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <div>
+            <h2 data-i18n="dashTitle">My Chants</h2>
+            <p id="dash-24h-sub" class="sheet-sub">Last 24h: 0 chants · 0 visualizations</p>
+          </div>
+          <button id="btn-close-dashboard" class="icon-btn" aria-label="Close dashboard">✕</button>
+        </div>
+        <div class="dash-body">
+          <div class="dash-hero-grid">
+            <div class="dash-stat-card">
+              <div id="dash-total-clicks" class="dash-stat-num">0</div>
+              <div class="dash-stat-lbl" data-i18n="dashAllChants">All Chants</div>
+            </div>
+            <div class="dash-stat-card">
+              <div id="dash-total-malas" class="dash-stat-num">0</div>
+              <div class="dash-stat-lbl" data-i18n="dashMalas">Malas (108)</div>
+            </div>
+            <div class="dash-stat-card">
+              <div id="dash-total-darshans" class="dash-stat-num">0</div>
+              <div class="dash-stat-lbl" data-i18n="dashVisualizations">Visualizations</div>
+            </div>
+          </div>
+
+          <div class="dash-tabs" role="tablist">
+            <button type="button" id="btn-dash-tab-deity" class="dash-tab active" data-dash-tab="deity" data-i18n="dashByDeity">By Deity</button>
+            <button type="button" id="btn-dash-tab-date" class="dash-tab" data-dash-tab="date" data-i18n="dashByDate">By Date</button>
+          </div>
+
+          <div id="dash-list" class="dash-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================
          SHEET: DEITY REPOSITORY (44+ DEITIES + CUSTOM UPLOAD)
          ================================================================ -->
     <div id="sheet-repo" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="Deity Repository">
@@ -549,7 +598,7 @@
           <div class="setting-row">
             <div>
               <div class="setting-title" data-i18n="appUpdatesTitle">App Updates</div>
-              <div id="update-status-text" class="setting-desc">Current version: v72</div>
+              <div id="update-status-text" class="setting-desc">Current version: v73</div>
             </div>
             <button id="btn-check-update" type="button" class="gold-btn-sm" data-i18n="checkBtn">Check</button>
           </div>
@@ -572,6 +621,6 @@
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   </div>
 
-  <script type="module" src="./app.js?v=72"></script>
+  <script type="module" src="./app.js?v=73"></script>
 </body>
 </html>

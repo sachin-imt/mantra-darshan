@@ -5,6 +5,8 @@ import {
   normalizeLedger,
   mergeLedgers,
   incrementDeityClick,
+  recordDeityDarshan,
+  getDashboardData,
   summarizeLedger,
   getDisplayMalaProgress,
   formatOrdinal
@@ -116,4 +118,42 @@ test('summarizes deities sorted by click count', () => {
   assert.equal(summary.topDeities[0].deityId, 'shiva');
   assert.equal(summary.topDeities[0].clicks, 3);
   assert.equal(summary.topDeities[1].deityId, 'ganesha');
+});
+
+test('tracks daily history, deity visualizations, and exact rolling 24h stats', () => {
+  const now = Date.parse('2027-01-01T12:00:00.000Z');
+  const twoDaysAgo = '2026-12-30T10:00:00.000Z';
+  const twoHoursAgo = '2027-01-01T10:00:00.000Z';
+
+  let ledger = createEmptyLedger();
+  ledger = recordDeityDarshan(ledger, 'hanuman', 'v73', twoDaysAgo);
+  ledger = incrementDeityClick(ledger, 'hanuman', 'v73', twoDaysAgo);
+
+  ledger = recordDeityDarshan(ledger, 'shiva', 'v73', twoHoursAgo);
+  ledger = recordDeityDarshan(ledger, 'shiva', 'v73', twoHoursAgo);
+  for (let i = 0; i < 108; i++) {
+    ledger = incrementDeityClick(ledger, 'shiva', 'v73', twoHoursAgo);
+  }
+
+  const dash = getDashboardData(ledger, now);
+  assert.equal(dash.totalClicks, 109);
+  assert.equal(dash.totalMalas, 1);
+  assert.equal(dash.totalDarshans, 3);
+  assert.equal(dash.last24h.clicks, 108);
+  assert.equal(dash.last24h.darshans, 2);
+  assert.equal(dash.last24h.malas, 1);
+  assert.equal(dash.byDate.length, 2);
+  assert.equal(dash.byDeity[0].deityId, 'shiva');
+  assert.equal(dash.byDeity[0].malas, 1);
+  assert.equal(dash.byDeity[0].darshans, 2);
+  assert.equal(dash.byDeity[1].deityId, 'hanuman');
+  assert.equal(dash.byDeity[1].darshans, 1);
+
+  // Merge preserves darshans and daily buckets monotonically
+  let stale = createEmptyLedger();
+  stale = recordDeityDarshan(stale, 'hanuman', 'v72', twoDaysAgo);
+  const merged = mergeLedgers(ledger, stale);
+  assert.equal(merged.totalClicks, 109);
+  assert.equal(merged.totalDarshans, 3);
+  assert.equal(Object.keys(merged.byDate).length, 2);
 });
