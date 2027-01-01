@@ -12,7 +12,7 @@ import { BUILTIN_DEITIES, CATEGORIES } from './deities.js?v=66';
 import { matchMantraToDeity, matchBestCandidate } from './matcher.js?v=49';
 import { getMantrasForDeity, getTotalMantraCount } from './mantra-library.js?v=49';
 import { getPopularPrayerForDeity, getPrayersListForDeity } from './prayer-library.js?v=65';
-import { detectDefaultUiLang, normalizeUiLang, t } from './i18n.js?v=73';
+import { detectDefaultUiLang, normalizeUiLang, t } from './i18n.js?v=74';
 import { initDiagnostics, trackEvent } from './telemetry.js?v=69';
 import {
   readCachedGalleryManifest,
@@ -56,8 +56,8 @@ import {
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const APP_VERSION = 73;
-const APP_VERSION_LABEL = 'v73';
+const APP_VERSION = 74;
+const APP_VERSION_LABEL = 'v74';
 const REMOTE_VERSION_URL = 'https://sachin-imt.github.io/mantra-darshan/version.json';
 const SETTINGS_KEY = 'md_settings_v5';
 const ONBOARDING_KEY = 'md_onboarding_done_v1';
@@ -688,8 +688,14 @@ function recordLifetimeDarshan(deityId) {
 
 function updateHome24hPill() {
   if (!els.home24hSummary) return;
-  const { last24h } = getDashboardData(lifetimeJapaLedger);
-  els.home24hSummary.textContent = tr('home24hSummary', { d: last24h.darshans, c: last24h.clicks });
+  const dash = getDashboardData(lifetimeJapaLedger);
+  if (dash.last24h.darshans > 0 || dash.last24h.clicks > 0) {
+    els.home24hSummary.textContent = tr('home24hSummary', { d: dash.last24h.darshans, c: dash.last24h.clicks });
+  } else if (dash.totalClicks > 0 || dash.totalDarshans > 0) {
+    els.home24hSummary.textContent = tr('homeJourneySummary', { c: dash.totalClicks, m: dash.totalMalas });
+  } else {
+    els.home24hSummary.textContent = tr('homeJourneyEmpty');
+  }
 }
 
 function formatDashDate(dateKey) {
@@ -712,35 +718,8 @@ function renderSadhanaDashboard() {
   if (els.dashTotalClicks) els.dashTotalClicks.textContent = String(dash.totalClicks);
   if (els.dashTotalMalas) els.dashTotalMalas.textContent = String(dash.totalMalas);
   if (els.dashTotalDarshans) els.dashTotalDarshans.textContent = String(dash.totalDarshans);
-  if (els.dash24hSub) els.dash24hSub.textContent = tr('dash24hSub', { c: dash.last24h.clicks, d: dash.last24h.darshans });
-
-  document.querySelectorAll('.dash-tab').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.dashTab === state.dashTab);
-  });
+  if (els.dash24hSub) els.dash24hSub.textContent = tr('dashSavedNote');
   if (!els.dashList) return;
-
-  if (state.dashTab === 'date') {
-    if (!dash.byDate.length) {
-      els.dashList.innerHTML = `<div class="dash-empty">${escapeHtml(tr('dashEmpty'))}</div>`;
-      return;
-    }
-    els.dashList.innerHTML = dash.byDate.map((row) => {
-      const malaLabel = `${row.malas} ${row.malas === 1 ? tr('malaSingle') : tr('malaPlural')}`;
-      return `
-        <div class="dash-row date-row">
-          <div class="dash-row-main">
-            <div class="dash-row-title">${escapeHtml(formatDashDate(row.date))}</div>
-            <div class="dash-row-sub">${row.darshans} ${escapeHtml(tr('dashVizWord'))} · ${escapeHtml(malaLabel)}</div>
-          </div>
-          <div class="dash-row-right">
-            <div class="dash-row-count">${row.clicks}</div>
-            <div class="dash-row-mala">${escapeHtml(tr('dashChantsWord'))}</div>
-          </div>
-        </div>
-      `;
-    }).join('');
-    return;
-  }
 
   if (!dash.byDeity.length) {
     els.dashList.innerHTML = `<div class="dash-empty">${escapeHtml(tr('dashEmpty'))}</div>`;
@@ -3366,7 +3345,7 @@ async function init() {
   if (els.btnDismissUpdate) els.btnDismissUpdate.addEventListener('click', () => els.updateBanner?.classList.add('hidden'));
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=73').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=74').then((reg) => {
       reg.update().catch(() => {});
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;

@@ -14,7 +14,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png?v=68" />
   <link rel="apple-touch-icon" sizes="512x512" href="./assets/icons/icon-512.png?v=68" />
-  <link rel="stylesheet" href="./styles.css?v=73" />
+  <link rel="stylesheet" href="./styles.css?v=74" />
 </head>
 <body>
   <div id="app" class="app" data-view="home">
@@ -42,7 +42,7 @@
           </div>
 
           <div class="ob-intro">
-            <p class="ob-intro-main" data-i18n="obWhatAppDoes">Chant your deity’s name or mantra to reveal sacred art, read complete prayers, and track your chants and 108 malas by deity and day.</p>
+            <p class="ob-intro-main" data-i18n="obWhatAppDoes">Chant your deity’s name or mantra to reveal sacred art, read complete prayers, and track your chants and 108 malas for each deity.</p>
             <p class="ob-intro-perm" data-i18n="obWhyMic">We only use the microphone to hear your chant when you tap. It turns off automatically right after.</p>
           </div>
 
@@ -173,8 +173,9 @@
           <div id="quick-chips" class="quick-groups"></div>
         </div>
       </main>
-      <button id="btn-home-sadhana-pill" type="button" class="sadhana-home-pill" aria-label="Open chant dashboard">
-        <span id="home-24h-summary">0 visualizations · 0 chants (24h)</span>
+      <button id="btn-home-sadhana-pill" type="button" class="sadhana-home-pill" aria-label="View your journey">
+        <span class="sadhana-pill-dot" aria-hidden="true"></span>
+        <span id="home-24h-summary">Begin your practice today</span>
       </button>
       <footer class="home-privacy-footer" data-i18n="privacyFooter">
         Private · Your mic turns off automatically after listening.
@@ -375,37 +376,32 @@
     </section>
 
     <!-- ================================================================
-         SHEET: MY CHANTS / SADHANA DASHBOARD
+         SHEET: MY JOURNEY / SADHANA SUMMARY (BY DEITY, SAVED ON DEVICE)
          ================================================================ -->
-    <div id="sheet-dashboard" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="My Chants Dashboard">
+    <div id="sheet-dashboard" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-label="My Journey">
       <div class="sheet-panel sheet-compact">
         <div class="sheet-handle"></div>
         <div class="sheet-header">
           <div>
-            <h2 data-i18n="dashTitle">My Chants</h2>
-            <p id="dash-24h-sub" class="sheet-sub">Last 24h: 0 chants · 0 visualizations</p>
+            <h2 data-i18n="dashTitle">My Journey</h2>
+            <p id="dash-24h-sub" class="sheet-sub" data-i18n="dashSavedNote">Saved safely on this device across updates</p>
           </div>
-          <button id="btn-close-dashboard" class="icon-btn" aria-label="Close dashboard">✕</button>
+          <button id="btn-close-dashboard" class="icon-btn" aria-label="Close">✕</button>
         </div>
         <div class="dash-body">
           <div class="dash-hero-grid">
             <div class="dash-stat-card">
               <div id="dash-total-clicks" class="dash-stat-num">0</div>
-              <div class="dash-stat-lbl" data-i18n="dashAllChants">All Chants</div>
+              <div class="dash-stat-lbl" data-i18n="dashAllChants">Chants</div>
             </div>
             <div class="dash-stat-card">
               <div id="dash-total-malas" class="dash-stat-num">0</div>
-              <div class="dash-stat-lbl" data-i18n="dashMalas">Malas (108)</div>
+              <div class="dash-stat-lbl" data-i18n="dashMalas">Malas</div>
             </div>
             <div class="dash-stat-card">
               <div id="dash-total-darshans" class="dash-stat-num">0</div>
-              <div class="dash-stat-lbl" data-i18n="dashVisualizations">Visualizations</div>
+              <div class="dash-stat-lbl" data-i18n="dashVisualizations">Darshans</div>
             </div>
-          </div>
-
-          <div class="dash-tabs" role="tablist">
-            <button type="button" id="btn-dash-tab-deity" class="dash-tab active" data-dash-tab="deity" data-i18n="dashByDeity">By Deity</button>
-            <button type="button" id="btn-dash-tab-date" class="dash-tab" data-dash-tab="date" data-i18n="dashByDate">By Date</button>
           </div>
 
           <div id="dash-list" class="dash-list"></div>
@@ -598,7 +594,7 @@
           <div class="setting-row">
             <div>
               <div class="setting-title" data-i18n="appUpdatesTitle">App Updates</div>
-              <div id="update-status-text" class="setting-desc">Current version: v73</div>
+              <div id="update-status-text" class="setting-desc">Current version: v74</div>
             </div>
             <button id="btn-check-update" type="button" class="gold-btn-sm" data-i18n="checkBtn">Check</button>
           </div>
@@ -621,6 +617,6 @@
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   </div>
 
-  <script type="module" src="./app.js?v=73"></script>
+  <script type="module" src="./app.js?v=74"></script>
 </body>
 </html>
