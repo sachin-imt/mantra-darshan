@@ -56,8 +56,8 @@ import {
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const APP_VERSION = 74;
-const APP_VERSION_LABEL = 'v74';
+const APP_VERSION = 75;
+const APP_VERSION_LABEL = 'v75';
 const REMOTE_VERSION_URL = 'https://sachin-imt.github.io/mantra-darshan/version.json';
 const SETTINGS_KEY = 'md_settings_v5';
 const ONBOARDING_KEY = 'md_onboarding_done_v1';
@@ -689,10 +689,23 @@ function recordLifetimeDarshan(deityId) {
 function updateHome24hPill() {
   if (!els.home24hSummary) return;
   const dash = getDashboardData(lifetimeJapaLedger);
+  const isHi = getUiLang() === 'hi';
   if (dash.last24h.darshans > 0 || dash.last24h.clicks > 0) {
-    els.home24hSummary.textContent = tr('home24hSummary', { d: dash.last24h.darshans, c: dash.last24h.clicks });
+    const d = dash.last24h.darshans;
+    const c = dash.last24h.clicks;
+    if (isHi) {
+      els.home24hSummary.textContent = `आज · ${d} दर्शन · ${c} जप`;
+    } else {
+      els.home24hSummary.textContent = `Today · ${d} ${d === 1 ? 'darshan' : 'darshans'} · ${c} ${c === 1 ? 'chant' : 'chants'}`;
+    }
   } else if (dash.totalClicks > 0 || dash.totalDarshans > 0) {
-    els.home24hSummary.textContent = tr('homeJourneySummary', { c: dash.totalClicks, m: dash.totalMalas });
+    const c = dash.totalClicks;
+    const m = dash.totalMalas;
+    if (isHi) {
+      els.home24hSummary.textContent = `मेरी साधना · ${c} जप · ${m} माला`;
+    } else {
+      els.home24hSummary.textContent = `My Journey · ${c} ${c === 1 ? 'chant' : 'chants'} · ${m} ${m === 1 ? 'mala' : 'malas'}`;
+    }
   } else {
     els.home24hSummary.textContent = tr('homeJourneyEmpty');
   }
@@ -732,17 +745,20 @@ function renderSadhanaDashboard() {
     const thumb = deity ? getPreviewThumb(deity) : '';
     const pct = Math.min(100, Math.round(((row.clicks || row.darshans) / maxVal) * 100));
     const malaLabel = `${row.malas} ${row.malas === 1 ? tr('malaSingle') : tr('malaPlural')}`;
+    const isHi = getUiLang() === 'hi';
+    const darshanLabel = isHi ? `${row.darshans} दर्शन` : `${row.darshans} ${row.darshans === 1 ? 'darshan' : 'darshans'}`;
+    const chantUnit = isHi ? 'जप' : (row.clicks === 1 ? 'chant' : 'chants');
     return `
       <div class="dash-row" data-dash-open="${escapeHtml(row.deityId)}">
         ${thumb ? `<img class="dash-row-thumb" src="${thumb}" alt="" loading="lazy" />` : ''}
         <div class="dash-row-main">
           <div class="dash-row-title">${escapeHtml(name)}</div>
-          <div class="dash-row-sub">${row.darshans} ${escapeHtml(tr('dashVizWord'))} · ${escapeHtml(malaLabel)}</div>
+          <div class="dash-row-sub">${escapeHtml(darshanLabel)} · ${escapeHtml(malaLabel)}</div>
           <div class="dash-row-bar"><div class="dash-row-bar-fill" style="width:${pct}%"></div></div>
         </div>
         <div class="dash-row-right">
           <div class="dash-row-count">${row.clicks}</div>
-          <div class="dash-row-mala">${escapeHtml(tr('dashChantsWord'))}</div>
+          <div class="dash-row-mala">${escapeHtml(chantUnit)}</div>
         </div>
       </div>
     `;
@@ -2962,7 +2978,7 @@ function bindSettingsControls() {
         // continue with forced reload
       }
       const u = new URL(location.href);
-      u.searchParams.set('v', '24');
+      u.searchParams.set('v', String(APP_VERSION));
       location.replace(u.toString());
     });
   }
@@ -3345,7 +3361,7 @@ async function init() {
   if (els.btnDismissUpdate) els.btnDismissUpdate.addEventListener('click', () => els.updateBanner?.classList.add('hidden'));
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=74').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=75').then((reg) => {
       reg.update().catch(() => {});
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;
