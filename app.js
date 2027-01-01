@@ -16,9 +16,13 @@ import { detectDefaultUiLang, normalizeUiLang, t } from './i18n.js?v=74';
 import { initDiagnostics, trackEvent } from './telemetry.js?v=69';
 import {
   readCachedGalleryManifest,
+  readCachedCatalogOverrides,
   fetchRemoteGalleryManifest,
-  mergeRemoteGalleryIntoDeities
-} from './remote-gallery.js?v=72';
+  fetchRemoteCatalogOverrides,
+  mergeRemoteGalleryIntoDeities,
+  applyCatalogOverridesToDeities,
+  applyRemotePrayerOverrides
+} from './remote-gallery.js?v=78';
 import { startSacredDrone, stopSacredDrone, transitionSacredDroneForNewDeity } from './ambient-drone.js?v=36';
 import {
   getAllCustomImages,
@@ -56,8 +60,8 @@ import {
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const APP_VERSION = 77;
-const APP_VERSION_LABEL = 'v77';
+const APP_VERSION = 78;
+const APP_VERSION_LABEL = 'v78';
 const REMOTE_VERSION_URL = 'https://sachin-imt.github.io/mantra-darshan/version.json';
 const SETTINGS_KEY = 'md_settings_v5';
 const ONBOARDING_KEY = 'md_onboarding_done_v1';
@@ -483,24 +487,54 @@ async function reloadRepository() {
     state.customImagesByDeity[img.deityId].push(img);
   }
 
-  state.allDeities = [...BUILTIN_DEITIES.map((d) => ({ ...d, images: [...(d.images || [])] })), ...customDeities];
   const cachedManifest = readCachedGalleryManifest();
-  if (cachedManifest) mergeRemoteGalleryIntoDeities(state.allDeities, cachedManifest);
+  const cachedOverrides = readCachedCatalogOverrides();
+  state.remoteManifest = cachedManifest;
+  state.catalogOverrides = cachedOverrides;
+
+  state.allDeities = [...BUILTIN_DEITIES.map((d) => ({ ...d, images: [...(d.images || [])] })), ...customDeities];
+  if (cachedManifest) {
+    mergeRemoteGalleryIntoDeities(state.allDeities, cachedManifest, cachedOverrides?.deletedImageSrcs);
+  }
+  if (cachedOverrides) {
+    state.allDeities = applyCatalogOverridesToDeities(state.allDeities, cachedOverrides, cachedManifest);
+  }
   renderQuickChips();
   renderRepoTabs();
   renderRepoList();
 }
 
 async function syncRemoteGalleryInBackground() {
-  const manifest = await fetchRemoteGalleryManifest();
-  if (!manifest) return;
-  const added = mergeRemoteGalleryIntoDeities(state.allDeities, manifest);
-  if (added > 0) {
-    renderQuickChips();
-    renderRepoList();
-    updateRepoSubtitle();
-    trackEvent('remote_gallery_synced', { severity: 'info', meta: { added, manifestVersion: manifest.manifestVersion || 1 } });
+  const [manifest, overrides] = await Promise.all([
+    fetchRemoteGalleryManifest(),
+    fetchRemoteCatalogOverrides()
+  ]);
+  if (!manifest && !overrides) return;
+  state.remoteManifest = manifest || state.remoteManifest;
+  state.catalogOverrides = overrides || state.catalogOverrides;
+
+  const [customDeities] = await Promise.all([getAllCustomDeities()]);
+  let rebuilt = [...BUILTIN_DEITIES.map((d) => ({ ...d, images: [...(d.images || [])] })), ...customDeities];
+  let added = 0;
+  if (state.remoteManifest) {
+    added = mergeRemoteGalleryIntoDeities(rebuilt, state.remoteManifest, state.catalogOverrides?.deletedImageSrcs);
   }
+  if (state.catalogOverrides) {
+    rebuilt = applyCatalogOverridesToDeities(rebuilt, state.catalogOverrides, state.remoteManifest);
+  }
+  state.allDeities = rebuilt;
+  renderQuickChips();
+  renderRepoTabs();
+  renderRepoList();
+  updateRepoSubtitle();
+  trackEvent('remote_catalog_synced', {
+    severity: 'info',
+    meta: {
+      addedImages: added,
+      addedDeities: state.catalogOverrides?.addedDeities?.length || 0,
+      deletedDeities: state.catalogOverrides?.deletedDeityIds?.length || 0
+    }
+  });
 }
 
 function getPreviewThumb(deity) {
@@ -2555,7 +2589,8 @@ function showSlide(index, instant = false) {
 function renderPrayerSheathContent() {
   const deity = state.activeDeity;
   if (!deity || !els.prayerSheathBody) return;
-  const prayers = getPrayersListForDeity(deity, getMantrasForDeity(deity.id));
+  const basePrayers = getPrayersListForDeity(deity, getMantrasForDeity(deity.id));
+  const prayers = applyRemotePrayerOverrides(basePrayers, deity.id, state.catalogOverrides);
   if (!prayers.length) return;
   const activeIdx = Math.max(0, Math.min(prayers.length - 1, Number(state.prayerTabIdx) || 0));
   const prayer = prayers[activeIdx];
@@ -3379,7 +3414,7 @@ async function init() {
   if (els.btnDismissUpdate) els.btnDismissUpdate.addEventListener('click', () => els.updateBanner?.classList.add('hidden'));
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=77').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=78').then((reg) => {
       reg.update().catch(() => {});
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;

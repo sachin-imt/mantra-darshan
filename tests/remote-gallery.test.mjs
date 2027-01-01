@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mergeRemoteGalleryIntoDeities } from '../remote-gallery.js';
+import {
+  mergeRemoteGalleryIntoDeities,
+  applyCatalogOverridesToDeities,
+  applyRemotePrayerOverrides
+} from '../remote-gallery.js';
 
-test('merges remote R2 images cleanly without duplicating bundled art', () => {
+test('merges remote images cleanly without duplicating bundled art', () => {
   const deities = [
     { id: 'hanuman', images: [{ src: './assets/deities/hanuman_1.jpg?v=24' }] },
     { id: 'shiva', images: [] }
@@ -13,7 +17,8 @@ test('merges remote R2 images cleanly without duplicating bundled art', () => {
     images: {
       hanuman: [
         { src: 'hanuman/new_1.webp', sourceUrl: '' },
-        { src: './assets/deities/hanuman_1.jpg?v=99' } // duplicate should be skipped
+        { src: './assets/deities/hanuman_1.jpg?v=99' },
+        { src: 'deities/hanuman_1.jpg' }
       ],
       shiva: [
         'shiva/kailash_1.jpg',
@@ -32,4 +37,54 @@ test('merges remote R2 images cleanly without duplicating bundled art', () => {
 
   // Re-running with same manifest adds 0 duplicates
   assert.equal(mergeRemoteGalleryIntoDeities(deities, manifest), 0);
+});
+
+test('applies remote catalog overrides: add/delete deities, delete images, add/delete prayers', () => {
+  const baseDeities = [
+    {
+      id: 'hanuman',
+      name: 'Lord Hanuman',
+      images: [{ src: './assets/deities/hanuman_2.jpg?v=24' }, { src: './assets/deities/hanuman_1.jpg?v=24' }]
+    },
+    { id: 'old_deity', name: 'Old Deity', images: [] }
+  ];
+  const overrides = {
+    deletedDeityIds: ['old_deity'],
+    deletedImageSrcs: { hanuman: ['hanuman_1.jpg'] },
+    addedDeities: [
+      {
+        id: 'new_saint',
+        name: 'Sri Ramakrishna Test',
+        category: 'saints',
+        primaryMantra: 'Om Shanti',
+        images: ['deities/new_saint_1.jpg']
+      }
+    ],
+    deletedPrayerLabels: { hanuman: ['Beej Mantra'] },
+    addedPrayers: {
+      hanuman: [
+        { tabLabel: 'Custom Stuti', title: 'Hanuman Stuti', nativeTitle: 'हनुमान स्तुति', en: 'Om Hanumate Namaha', native: 'ॐ हनुमते नमः' }
+      ]
+    }
+  };
+  const manifest = { baseUrl: 'https://sachin-imt.github.io/mantra-darshan-art', images: {} };
+  const merged = applyCatalogOverridesToDeities(baseDeities, overrides, manifest);
+  assert.equal(merged.length, 2);
+  assert.equal(merged.find((d) => d.id === 'old_deity'), undefined);
+  assert.equal(merged.find((d) => d.id === 'hanuman').images.length, 1);
+  assert.equal(merged.find((d) => d.id === 'hanuman').images[0].src, './assets/deities/hanuman_2.jpg?v=24');
+  assert.equal(merged.find((d) => d.id === 'new_saint').images[0].src, 'https://sachin-imt.github.io/mantra-darshan-art/deities/new_saint_1.jpg');
+
+  const prayers = applyRemotePrayerOverrides(
+    [
+      { tabLabel: 'Chalisa', title: 'Hanuman Chalisa', nativeTitle: 'हनुमान चालीसा', en: 'a', native: 'अ' },
+      { tabLabel: 'Beej Mantra', title: 'Hanuman Beej', nativeTitle: 'हनुमान बीज', en: 'b', native: 'ब' }
+    ],
+    'hanuman',
+    overrides
+  );
+  assert.equal(prayers.length, 2);
+  assert.equal(prayers[0].tabLabel, 'Chalisa');
+  assert.equal(prayers[1].tabLabel, 'Custom Stuti');
+  assert.equal(prayers[1].native, 'ॐ हनुमते नमः');
 });

@@ -1,7 +1,7 @@
 {
-  "version": 77,
-  "label": "v77",
+  "version": 78,
+  "label": "v78",
   "apkUrl": "https://github.com/sachin-imt/mantra-darshan-android/releases/download/latest-apk/mantra-darshan.apk",
   "webUrl": "https://sachin-imt.github.io/mantra-darshan/",
-  "notes": "Cleaner gallery modal (removed +Add Custom Deity & Advanced toggle) and replaced text-heavy Hanuman art with serene meditating portrait as default."
+  "notes": "Live remote Admin Portal support (catalog-overrides.json): add/delete deities, pictures, and prayers without requiring app updates."
 }
