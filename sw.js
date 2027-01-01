@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mantra-darshan-v71';
+const CACHE_NAME = 'mantra-darshan-v72';
 const ASSETS = [
   './',
   './index.html',
@@ -6,10 +6,10 @@ const ASSETS = [
   './gallery-manifest.json',
   './version.json',
   './styles.css?v=71',
-  './app.js?v=71',
+  './app.js?v=72',
   './i18n.js?v=71',
   './telemetry.js?v=69',
-  './remote-gallery.js?v=71',
+  './remote-gallery.js?v=72',
   './japa-telemetry.js?v=55',
   './speechCapability.js?v=43',
   './bundled-wiki-art.js?v=49',

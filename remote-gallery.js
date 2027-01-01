@@ -12,7 +12,8 @@
  */
 
 export const REMOTE_GALLERY_CACHE_KEY = 'md_remote_gallery_manifest_v1';
-export const DEFAULT_GALLERY_MANIFEST_URL = 'https://sachin-imt.github.io/mantra-darshan/gallery-manifest.json';
+export const DEFAULT_GALLERY_MANIFEST_URL = 'https://sachin-imt.github.io/mantra-darshan-art/gallery-manifest.json';
+export const BACKUP_GALLERY_MANIFEST_URL = 'https://mantra-darshan-proxy.sachin-mantra-darshan.workers.dev/gallery/gallery-manifest.json';
 export const GALLERY_CACHE_NAME = 'mantra-darshan-remote-art-v1';
 
 export function readCachedGalleryManifest() {
@@ -27,27 +28,34 @@ export function readCachedGalleryManifest() {
   return null;
 }
 
-export async function fetchRemoteGalleryManifest(manifestUrl = DEFAULT_GALLERY_MANIFEST_URL) {
-  if (!manifestUrl || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+export async function fetchRemoteGalleryManifest(
+  manifestUrl = DEFAULT_GALLERY_MANIFEST_URL,
+  backupUrl = BACKUP_GALLERY_MANIFEST_URL
+) {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
     return readCachedGalleryManifest();
   }
-  try {
-    const sep = manifestUrl.includes('?') ? '&' : '?';
-    const res = await fetch(`${manifestUrl}${sep}t=${Date.now()}`, { cache: 'no-store' });
-    if (!res.ok) return readCachedGalleryManifest();
-    const data = await res.json();
-    if (!data || typeof data !== 'object' || !data.images || typeof data.images !== 'object') {
-      return readCachedGalleryManifest();
-    }
+  const urls = [manifestUrl, backupUrl].filter(Boolean);
+  for (const url of urls) {
     try {
-      localStorage.setItem(REMOTE_GALLERY_CACHE_KEY, JSON.stringify(data));
+      const sep = url.includes('?') ? '&' : '?';
+      const res = await fetch(`${url}${sep}t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) continue;
+      const data = await res.json();
+      if (!data || typeof data !== 'object' || !data.images || typeof data.images !== 'object') {
+        continue;
+      }
+      try {
+        localStorage.setItem(REMOTE_GALLERY_CACHE_KEY, JSON.stringify(data));
+      } catch {
+        // ignore storage quota errors
+      }
+      return data;
     } catch {
-      // ignore storage quota errors
+      // try backup URL
     }
-    return data;
-  } catch {
-    return readCachedGalleryManifest();
   }
+  return readCachedGalleryManifest();
 }
 
 export function mergeRemoteGalleryIntoDeities(deities, manifest) {
