@@ -22,7 +22,7 @@ import {
   mergeRemoteGalleryIntoDeities,
   applyCatalogOverridesToDeities,
   applyRemotePrayerOverrides
-} from './remote-gallery.js?v=79';
+} from './remote-gallery.js?v=80';
 import { startSacredDrone, stopSacredDrone, transitionSacredDroneForNewDeity } from './ambient-drone.js?v=36';
 import {
   getAllCustomImages,
@@ -60,8 +60,8 @@ import {
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const APP_VERSION = 79;
-const APP_VERSION_LABEL = 'v79';
+const APP_VERSION = 80;
+const APP_VERSION_LABEL = 'v80';
 const REMOTE_VERSION_URL = 'https://sachin-imt.github.io/mantra-darshan/version.json';
 const SETTINGS_KEY = 'md_settings_v5';
 const ONBOARDING_KEY = 'md_onboarding_done_v1';
@@ -3353,6 +3353,7 @@ async function init() {
     } catch {}
   }
 
+  let lastUpdateCheckAt = 0;
   async function checkForAppUpdates(manual = false) {
     if (isPlayStoreInstall) {
       if (els.updateBanner) els.updateBanner.classList.add('hidden');
@@ -3360,10 +3361,13 @@ async function init() {
       if (manual) showToast(`Updates arrive via Google Play (${APP_VERSION_LABEL})`);
       return;
     }
+    if (!manual && Date.now() - lastUpdateCheckAt < 30 * 60_000) return;
+    lastUpdateCheckAt = Date.now();
     if (manual && els.updateStatusText) els.updateStatusText.textContent = 'Checking for updates…';
     try {
-      const url = `${isNative ? REMOTE_VERSION_URL : './version.json'}?t=${Date.now()}`;
-      const res = await fetch(url, { cache: 'no-store' });
+      const bucket = manual ? Date.now() : Math.floor(Date.now() / 300_000);
+      const url = `${isNative ? REMOTE_VERSION_URL : './version.json'}?b=${bucket}`;
+      const res = await fetch(url, manual ? { cache: 'no-store' } : undefined);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const remote = await res.json();
       const remoteVer = Number(remote?.version || 0);
@@ -3414,7 +3418,7 @@ async function init() {
   if (els.btnDismissUpdate) els.btnDismissUpdate.addEventListener('click', () => els.updateBanner?.classList.add('hidden'));
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=79').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=80').then((reg) => {
       reg.update().catch(() => {});
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;

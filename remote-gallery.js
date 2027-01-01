@@ -76,7 +76,8 @@ export async function fetchRemoteGalleryManifest(
   for (const url of urls) {
     try {
       const sep = url.includes('?') ? '&' : '?';
-      const res = await fetch(`${url}${sep}t=${Date.now()}`, { cache: 'no-store' });
+      const bucket = Math.floor(Date.now() / 120000);
+      const res = await fetch(`${url}${sep}b=${bucket}`);
       if (!res.ok) continue;
       const data = await res.json();
       if (!data || typeof data !== 'object' || !data.images || typeof data.images !== 'object') {
@@ -101,7 +102,8 @@ export async function fetchRemoteCatalogOverrides(overridesUrl = DEFAULT_OVERRID
   }
   try {
     const sep = overridesUrl.includes('?') ? '&' : '?';
-    const res = await fetch(`${overridesUrl}${sep}t=${Date.now()}`, { cache: 'no-store' });
+    const bucket = Math.floor(Date.now() / 120000);
+    const res = await fetch(`${overridesUrl}${sep}b=${bucket}`);
     if (!res.ok) return readCachedCatalogOverrides();
     const data = normalizeCatalogOverrides(await res.json());
     try {
