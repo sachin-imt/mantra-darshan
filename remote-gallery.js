@@ -1,14 +1,15 @@
 /**
  * Dynamic Remote Image Gallery & Catalog Overrides Loader (remote-gallery.js)
  *
- * Allows adding/deleting deity pictures, prayers, and deities anytime via
- * GitHub Pages (`gallery-manifest.json` + `catalog-overrides.json`, managed by
- * `admin.html`) WITHOUT requiring users to download a new app version.
+ * Allows adding, editing, reordering, and deleting deity pictures, prayers,
+ * and deities anytime via GitHub Pages (`gallery-manifest.json` +
+ * `catalog-overrides.json`, managed by `admin.html`) WITHOUT requiring users
+ * to download a new app version.
  *
  * Strategy:
  *  1. Always show bundled starter data instantaneously (works 100% offline).
  *  2. In the background, fetch remote `gallery-manifest.json` & `catalog-overrides.json`.
- *  3. Apply added/deleted deities, images, and prayers cleanly (deduplicated).
+ *  3. Apply added, edited, reordered, and deleted deities, images, and prayers cleanly.
  */
 
 export const REMOTE_GALLERY_CACHE_KEY = 'md_remote_gallery_manifest_v1';
@@ -54,9 +55,12 @@ export function normalizeCatalogOverrides(raw) {
     version: Number(obj.version || 1),
     updatedAt: obj.updatedAt || '',
     addedDeities: Array.isArray(obj.addedDeities) ? obj.addedDeities : [],
+    updatedDeities: (obj.updatedDeities && typeof obj.updatedDeities === 'object') ? obj.updatedDeities : {},
     deletedDeityIds: Array.isArray(obj.deletedDeityIds) ? obj.deletedDeityIds.filter(Boolean) : [],
     deletedImageSrcs: (obj.deletedImageSrcs && typeof obj.deletedImageSrcs === 'object') ? obj.deletedImageSrcs : {},
+    primaryImageSrcs: (obj.primaryImageSrcs && typeof obj.primaryImageSrcs === 'object') ? obj.primaryImageSrcs : {},
     addedPrayers: (obj.addedPrayers && typeof obj.addedPrayers === 'object') ? obj.addedPrayers : {},
+    updatedPrayers: (obj.updatedPrayers && typeof obj.updatedPrayers === 'object') ? obj.updatedPrayers : {},
     deletedPrayerLabels: (obj.deletedPrayerLabels && typeof obj.deletedPrayerLabels === 'object') ? obj.deletedPrayerLabels : {}
   };
 }
@@ -158,8 +162,24 @@ export function applyCatalogOverridesToDeities(deities, rawOverrides, manifest =
   const ov = normalizeCatalogOverrides(rawOverrides);
   const deletedIds = new Set(ov.deletedDeityIds);
 
-  // Filter out remotely deleted deities
-  const out = (Array.isArray(deities) ? deities : []).filter((d) => d && !deletedIds.has(d.id));
+  // Filter out remotely deleted deities and apply inline edits to built-in deities
+  const out = (Array.isArray(deities) ? deities : [])
+    .filter((d) => d && !deletedIds.has(d.id))
+    .map((d) => {
+      const patch = ov.updatedDeities[d.id];
+      if (!patch || typeof patch !== 'object') return d;
+      return {
+        ...d,
+        ...(patch.name ? { name: String(patch.name).trim() } : {}),
+        ...(patch.sanskritName !== undefined ? { sanskritName: String(patch.sanskritName).trim() } : {}),
+        ...(patch.category ? { category: String(patch.category).trim() } : {}),
+        ...(patch.primaryMantra !== undefined ? { primaryMantra: String(patch.primaryMantra).trim() } : {}),
+        ...(patch.devanagariMantra !== undefined ? { devanagariMantra: String(patch.devanagariMantra).trim() } : {}),
+        ...(Array.isArray(patch.phrases) ? { phrases: patch.phrases } : {}),
+        ...(Array.isArray(patch.keywords) ? { keywords: patch.keywords } : {}),
+        isRemoteEdited: true
+      };
+    });
   const existingIds = new Set(out.map((d) => d.id));
 
   // Add remotely added deities
@@ -193,12 +213,22 @@ export function applyCatalogOverridesToDeities(deities, rawOverrides, manifest =
     existingIds.add(raw.id);
   }
 
-  // Filter out remotely deleted images per deity
+  // Filter out remotely deleted images & honor primaryImageSrcs per deity
   for (const d of out) {
     const delList = ov.deletedImageSrcs[d.id];
-    if (!Array.isArray(delList) || !delList.length) continue;
-    const delSet = new Set(delList.map((s) => imageBaseKey(s)));
-    d.images = (d.images || []).filter((img) => !delSet.has(imageBaseKey(img.src)));
+    if (Array.isArray(delList) && delList.length) {
+      const delSet = new Set(delList.map((s) => imageBaseKey(s)));
+      d.images = (d.images || []).filter((img) => !delSet.has(imageBaseKey(img.src)));
+    }
+    const primaryFile = ov.primaryImageSrcs[d.id];
+    if (primaryFile && Array.isArray(d.images) && d.images.length > 1) {
+      const pk = imageBaseKey(primaryFile);
+      const idx = d.images.findIndex((img) => imageBaseKey(img.src) === pk);
+      if (idx > 0) {
+        const [picked] = d.images.splice(idx, 1);
+        d.images.unshift(picked);
+      }
+    }
   }
 
   return out;
@@ -211,12 +241,39 @@ export function applyRemotePrayerOverrides(prayers, deityId, rawOverrides) {
       .map((s) => String(s || '').trim().toLowerCase())
       .filter(Boolean)
   );
-  const filtered = (Array.isArray(prayers) ? prayers : []).filter((p) => {
-    const keys = [p.id, p.tabLabel, p.title, p.nativeTitle]
-      .filter(Boolean)
-      .map((s) => String(s).trim().toLowerCase());
-    return !keys.some((k) => delLabels.has(k));
-  });
+  const patchMap = (ov.updatedPrayers && ov.updatedPrayers[deityId] && typeof ov.updatedPrayers[deityId] === 'object')
+    ? ov.updatedPrayers[deityId]
+    : {};
+  const normPatchMap = {};
+  for (const [k, v] of Object.entries(patchMap)) {
+    normPatchMap[String(k || '').trim().toLowerCase()] = v;
+  }
+
+  const filtered = (Array.isArray(prayers) ? prayers : [])
+    .filter((p) => {
+      const keys = [p.id, p.tabLabel, p.title, p.nativeTitle]
+        .filter(Boolean)
+        .map((s) => String(s).trim().toLowerCase());
+      return !keys.some((k) => delLabels.has(k));
+    })
+    .map((p) => {
+      const keys = [p.tabLabel, p.title, p.id]
+        .filter(Boolean)
+        .map((s) => String(s).trim().toLowerCase());
+      const patchKey = keys.find((k) => normPatchMap[k]);
+      const patch = patchKey ? normPatchMap[patchKey] : null;
+      if (!patch || typeof patch !== 'object') return p;
+      return {
+        ...p,
+        ...(patch.tabLabel ? { tabLabel: String(patch.tabLabel).trim() } : {}),
+        ...(patch.title ? { title: String(patch.title).trim() } : {}),
+        ...(patch.nativeTitle !== undefined ? { nativeTitle: String(patch.nativeTitle).trim() } : {}),
+        ...(patch.nativeLangLabel ? { nativeLangLabel: String(patch.nativeLangLabel).trim() } : {}),
+        ...(patch.native !== undefined ? { native: String(patch.native) } : {}),
+        ...(patch.en !== undefined ? { en: String(patch.en) } : {}),
+        isRemoteEdited: true
+      };
+    });
 
   const added = Array.isArray(ov.addedPrayers[deityId]) ? ov.addedPrayers[deityId] : [];
   for (const item of added) {

@@ -22,7 +22,7 @@ import {
   mergeRemoteGalleryIntoDeities,
   applyCatalogOverridesToDeities,
   applyRemotePrayerOverrides
-} from './remote-gallery.js?v=78';
+} from './remote-gallery.js?v=79';
 import { startSacredDrone, stopSacredDrone, transitionSacredDroneForNewDeity } from './ambient-drone.js?v=36';
 import {
   getAllCustomImages,
@@ -60,8 +60,8 @@ import {
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const APP_VERSION = 78;
-const APP_VERSION_LABEL = 'v78';
+const APP_VERSION = 79;
+const APP_VERSION_LABEL = 'v79';
 const REMOTE_VERSION_URL = 'https://sachin-imt.github.io/mantra-darshan/version.json';
 const SETTINGS_KEY = 'md_settings_v5';
 const ONBOARDING_KEY = 'md_onboarding_done_v1';
@@ -3414,7 +3414,7 @@ async function init() {
   if (els.btnDismissUpdate) els.btnDismissUpdate.addEventListener('click', () => els.updateBanner?.classList.add('hidden'));
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=78').then((reg) => {
+    navigator.serviceWorker.register('./sw.js?v=79').then((reg) => {
       reg.update().catch(() => {});
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;

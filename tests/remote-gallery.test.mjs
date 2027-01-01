@@ -51,6 +51,10 @@ test('applies remote catalog overrides: add/delete deities, delete images, add/d
   const overrides = {
     deletedDeityIds: ['old_deity'],
     deletedImageSrcs: { hanuman: ['hanuman_1.jpg'] },
+    primaryImageSrcs: { hanuman: 'hanuman_2.jpg' },
+    updatedDeities: {
+      hanuman: { name: 'Shri Hanuman Ji', primaryMantra: 'Om Ham Hanumate Namaha' }
+    },
     addedDeities: [
       {
         id: 'new_saint',
@@ -61,6 +65,11 @@ test('applies remote catalog overrides: add/delete deities, delete images, add/d
       }
     ],
     deletedPrayerLabels: { hanuman: ['Beej Mantra'] },
+    updatedPrayers: {
+      hanuman: {
+        Chalisa: { title: 'Shri Hanuman Chalisa (Edited)', native: 'श्री गुरु चरण सरोज रज...' }
+      }
+    },
     addedPrayers: {
       hanuman: [
         { tabLabel: 'Custom Stuti', title: 'Hanuman Stuti', nativeTitle: 'हनुमान स्तुति', en: 'Om Hanumate Namaha', native: 'ॐ हनुमते नमः' }
@@ -71,6 +80,7 @@ test('applies remote catalog overrides: add/delete deities, delete images, add/d
   const merged = applyCatalogOverridesToDeities(baseDeities, overrides, manifest);
   assert.equal(merged.length, 2);
   assert.equal(merged.find((d) => d.id === 'old_deity'), undefined);
+  assert.equal(merged.find((d) => d.id === 'hanuman').name, 'Shri Hanuman Ji');
   assert.equal(merged.find((d) => d.id === 'hanuman').images.length, 1);
   assert.equal(merged.find((d) => d.id === 'hanuman').images[0].src, './assets/deities/hanuman_2.jpg?v=24');
   assert.equal(merged.find((d) => d.id === 'new_saint').images[0].src, 'https://sachin-imt.github.io/mantra-darshan-art/deities/new_saint_1.jpg');
@@ -84,7 +94,8 @@ test('applies remote catalog overrides: add/delete deities, delete images, add/d
     overrides
   );
   assert.equal(prayers.length, 2);
-  assert.equal(prayers[0].tabLabel, 'Chalisa');
+  assert.equal(prayers[0].title, 'Shri Hanuman Chalisa (Edited)');
+  assert.equal(prayers[0].native, 'श्री गुरु चरण सरोज रज...');
   assert.equal(prayers[1].tabLabel, 'Custom Stuti');
   assert.equal(prayers[1].native, 'ॐ हनुमते नमः');
 });
